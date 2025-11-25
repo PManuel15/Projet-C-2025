@@ -117,6 +117,12 @@ int main(void){
         //----------------------------------------------------------------------------------
         float deltaTime = GetFrameTime();
 
+        if (IsKeyDown(KEY_RIGHT)) {
+            sourceRec.width = -scarfy.width;
+        }
+        else {
+            sourceRec.width = scarfy.width;
+        }
         DrawTexturePro(scarfy, sourceRec, destRec, origin, 0, WHITE);
 
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
@@ -147,7 +153,7 @@ int main(void){
             BeginMode2D(camera);
                 DrawTexturePro(scarfy, sourceRec, destRec, origin, 0, WHITE);
                 for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
-                DrawCircleV(player.position, 5.0f, GOLD);
+                //DrawCircleV(player.position, 5.0f, GOLD);
                 
 
             EndMode2D();
