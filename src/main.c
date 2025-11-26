@@ -10,6 +10,7 @@
 //----------------------------------------------------------------------------------
 typedef struct Player {
     Vector2 position;
+    Texture2D texture;
     float speed;
     bool canJump;
     bool canX_R;
@@ -38,9 +39,17 @@ int main(void){
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
+    Texture2D Perso = LoadTexture("../image/canard/canard.png");
+    Texture2D PersoDOWN = LoadTexture("../image/canard/canard_3.png");
+    Texture2D PersoUP = LoadTexture("../image/canard/canard_2.png");
+    Texture2D PersoDeath = LoadTexture("../image/canard/canard_4.png");
+
+    Texture2D backG = LoadTexture("../image/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
+
     //les valeur du personnage sont initialisé
     Player player = { 0 };
     player.position = (Vector2){ 400, 400 };
+    player.texture = Perso;
     player.speed = 0;
     player.canJump = false;
     player.canX_L = false;
@@ -65,9 +74,8 @@ int main(void){
     camera.zoom = 1.0f;
 
     //chargement des images
-    Texture2D Perso = LoadTexture("../image/canard/canard.png");
-    Texture2D backG = LoadTexture("../image/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
 
+    
     //création des valeurs pour l'affichage du background
     Rectangle sourceRecbackG = { 0.0f, 0.0f, backG.width, backG.height };
     Rectangle destRecbackG = { 50, 50, backG.width*2, backG.height*2 };
@@ -116,26 +124,30 @@ int main(void){
                 for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
-
-                for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 //DrawCircleV(player.position, 5.0f, GOLD);
                 
 
             EndMode2D();
-            
-            if (IsKeyDown(KEY_UP)) {
-                Perso = LoadTexture("../image/canard/canard_2.png");
+
+            if (IsKeyDown(KEY_W)) {
+                player.texture = PersoUP;
+            }
+            else if (IsKeyDown(KEY_S)) {
+                player.texture = PersoDOWN;
             }
             else {
-                Perso = LoadTexture("../image/canard/canard.png");
+                player.texture = Perso;
             }
-            if (IsKeyDown(KEY_RIGHT)) {
+
+            if (IsKeyDown(KEY_D)) {
                 sourceRecPlayer.width = -Perso.width;
             }
-            if (IsKeyDown(KEY_LEFT)) {
+            else if (IsKeyDown(KEY_A)) {
                 sourceRecPlayer.width = Perso.width;
             }
-            DrawTexturePro(Perso, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
+
+            
+            DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
@@ -151,8 +163,8 @@ int main(void){
 
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta)
 {
-    if (IsKeyDown(KEY_LEFT) && player->canX_L ) player->position.x -= PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_RIGHT) && player->canX_R ) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_A) && player->canX_L ) player->position.x -= PLAYER_HOR_SPD*delta;
+    else if (IsKeyDown(KEY_D) && player->canX_R ) player->position.x += PLAYER_HOR_SPD*delta;
     if (IsKeyDown(KEY_SPACE) && player->canJump)
     {
         player->speed = -PLAYER_JUMP_SPD;
