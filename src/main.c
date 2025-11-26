@@ -1,26 +1,9 @@
-/*******************************************************************************************
-*
-*   raylib [core] example - 2d camera platformer
-*
-*   Example complexity rating: [★★★☆] 3/4
-*
-*   Example originally created with raylib 2.5, last time updated with raylib 3.0
-*
-*   Example contributed by arvyy (@arvyy) and reviewed by Ramon Santamaria (@raysan5)
-*
-*   Example licensed under an unmodified zlib/libpng license, which is an OSI-certified,
-*   BSD-like license that allows static linking with closed source software
-*
-*   Copyright (c) 2019-2025 arvyy (@arvyy)
-*
-********************************************************************************************/
-
 #include "raylib.h"
 #include "raymath.h"
 
-#define G 400
-#define PLAYER_JUMP_SPD 300.0f
-#define PLAYER_HOR_SPD 250.0f
+#define G 1000
+#define PLAYER_JUMP_SPD 600.0f
+#define PLAYER_HOR_SPD 300.0f
 
 //----------------------------------------------------------------------------------
 // Types and Structures Definition
@@ -29,6 +12,8 @@ typedef struct Player {
     Vector2 position;
     float speed;
     bool canJump;
+    bool canX_R;
+    bool canX_L;
 } Player;
 
 typedef struct EnvItem {
@@ -41,12 +26,7 @@ typedef struct EnvItem {
 // Module Functions Declaration
 //----------------------------------------------------------------------------------
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta);
-void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
-void UpdateCameraCenterInsideMap(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
-void UpdateCameraCenterSmoothFollow(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
-void UpdateCameraEvenOutOnLanding(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
-void UpdateCameraPlayerBoundsPush(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
-
+void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);void UpdateCameraCenterInsideMap(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
@@ -59,15 +39,17 @@ int main(void){
     InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
     Player player = { 0 };
-    player.position = (Vector2){ 400, 280 };
+    player.position = (Vector2){ 400, 400 };
     player.speed = 0;
     player.canJump = false;
+    player.canX_L = false;
+    player.canX_R = false;
     EnvItem envItems[] = {
-        {{ 0, 400, 1000, 200 }, 1, DARKGRAY },
+        {{ 0, 528, 10000, 200 }, 1, BLANK },
         {{ 300, 200, 400, 10 }, 1, GRAY },
-        {{ 250, 300, 100, 10 }, 1, GRAY },
-        {{ 650, 300, 100, 10 }, 1, GRAY },
-        {{ 0, 300, 100, 100 }, 1, GRAY }
+        {{ 128, 398, 192, 140 }, 1, BLANK },
+        {{ 704, 398, 192, 1 }, 1, BLANK },
+        {{ 0, 0, 10, 10000 }, 1, BLANK }
     };
 
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
@@ -78,34 +60,18 @@ int main(void){
     camera.rotation = 0.0f;
     camera.zoom = 1.0f;
 
-    // Store pointers to the multiple update camera functions
-    void (*cameraUpdaters[])(Camera2D*, Player*, EnvItem*, int, float, int, int) = {
-        UpdateCameraCenter,
-        UpdateCameraCenterInsideMap,
-        UpdateCameraCenterSmoothFollow,
-        UpdateCameraEvenOutOnLanding,
-        UpdateCameraPlayerBoundsPush
-    };
+    Texture2D scarfy = LoadTexture("../image/canard.png");
+    Texture2D backG = LoadTexture("../image/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
 
-    int cameraOption = 0;
-    int cameraUpdatersLength = sizeof(cameraUpdaters)/sizeof(cameraUpdaters[0]);
-
-    char *cameraDescriptions[] = {
-        "Follow player center",
-        "Follow player center, but clamp to map edges",
-        "Follow player center; smoothed",
-        "Follow player center horizontally; update player center vertically after landing",
-        "Player push camera on getting too close to screen edge"
-    };
-
-    Texture2D scarfy = LoadTexture("../image/canard.png");        // Texture loading
-
-    int frameWidth = scarfy.width;
-    int frameHeight = scarfy.height;
-    Rectangle sourceRec = { 0.0f, 0.0f, scarfy.width, scarfy.height };
-    Rectangle destRec = { screenWidth/2.0f, screenHeight/2.0f, frameWidth, frameHeight };
-    //Vector2 origin = { (float)frameWidth, (float)frameHeight };
-    Vector2 origin = { (float)frameWidth/2, (float)frameHeight};
+    int frameWidthPlayer = scarfy.width;
+    int frameHeightPlayer = scarfy.height;
+    Rectangle sourceRecbackG = { 0.0f, 0.0f, backG.width, backG.height };
+    Rectangle sourceRecPlayer = { 0.0f, 0.0f, scarfy.width, scarfy.height };
+    Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/2.0f, frameWidthPlayer, frameHeightPlayer };
+    Rectangle destRecbackG = { 50, 50, backG.width*2, backG.height*2 };
+    Vector2 originPlayer = { (float)frameWidthPlayer/2, (float)frameHeightPlayer };
+    //Vector2 originPlayer = { player.position.x, player.position.y };
+    Vector2 originback = { 50, 100};
 
 
     SetTargetFPS(60);
@@ -116,14 +82,6 @@ int main(void){
         // Update
         //----------------------------------------------------------------------------------
         float deltaTime = GetFrameTime();
-
-        if (IsKeyDown(KEY_RIGHT)) {
-            sourceRec.width = -scarfy.width;
-        }
-        else {
-            sourceRec.width = scarfy.width;
-        }
-        DrawTexturePro(scarfy, sourceRec, destRec, origin, 0, WHITE);
 
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
 
@@ -138,10 +96,8 @@ int main(void){
             player.position = (Vector2){ 400, 280 };
         }
 
-        if (IsKeyPressed(KEY_C)) cameraOption = (cameraOption + 1)%cameraUpdatersLength;
-
         // Call update camera function by its pointer
-        cameraUpdaters[cameraOption](&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
+        UpdateCameraCenter(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
         //----------------------------------------------------------------------------------
 
         // Draw
@@ -151,20 +107,24 @@ int main(void){
             ClearBackground(LIGHTGRAY);
 
             BeginMode2D(camera);
-                DrawTexturePro(scarfy, sourceRec, destRec, origin, 0, WHITE);
+                
+                for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
+                
+                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+
                 for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 //DrawCircleV(player.position, 5.0f, GOLD);
                 
 
             EndMode2D();
 
-            DrawText("Controls:", 20, 20, 10, BLACK);
-            DrawText("- Right/Left to move", 40, 40, 10, DARKGRAY);
-            DrawText("- Space to jump", 40, 60, 10, DARKGRAY);
-            DrawText("- Mouse Wheel to Zoom in-out, R to reset zoom", 40, 80, 10, DARKGRAY);
-            DrawText("- C to change camera mode", 40, 100, 10, DARKGRAY);
-            DrawText("Current camera mode:", 20, 120, 10, BLACK);
-            DrawText(cameraDescriptions[cameraOption], 40, 140, 10, DARKGRAY);
+            if (IsKeyDown(KEY_RIGHT)) {
+                sourceRecPlayer.width = -scarfy.width;
+            }
+            if (IsKeyDown(KEY_LEFT)) {
+                sourceRecPlayer.width = scarfy.width;
+            }
+            DrawTexturePro(scarfy, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
@@ -180,39 +140,95 @@ int main(void){
 
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta)
 {
-    if (IsKeyDown(KEY_LEFT)) player->position.x -= PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_RIGHT)) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_LEFT) && player->canX_L ) player->position.x -= PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_RIGHT) && player->canX_R ) player->position.x += PLAYER_HOR_SPD*delta;
     if (IsKeyDown(KEY_SPACE) && player->canJump)
     {
         player->speed = -PLAYER_JUMP_SPD;
         player->canJump = false;
     }
 
-    bool hitObstacle = false;
+    bool hitObstacleY = false;
     for (int i = 0; i < envItemsLength; i++)
     {
         EnvItem *ei = envItems + i;
         Vector2 *p = &(player->position);
         if (ei->blocking &&
-            ei->rect.x <= p->x &&
-            ei->rect.x + ei->rect.width >= p->x &&
+            ei->rect.x <= p->x + 20 &&
+            ei->rect.x + ei->rect.width >= p->x  - 20 &&
             ei->rect.y >= p->y &&
             ei->rect.y <= p->y + player->speed*delta)
         {
-            hitObstacle = true;
+            hitObstacleY = true;
             player->speed = 0.0f;
             p->y = ei->rect.y;
             break;
         }
     }
 
-    if (!hitObstacle)
+    
+
+    if (!hitObstacleY)
     {
         player->position.y += player->speed*delta;
         player->speed += G*delta;
         player->canJump = false;
     }
     else player->canJump = true;
+
+
+    bool hitObstacleX_R = false;
+
+    float nextX = player->position.x + PLAYER_HOR_SPD * delta;
+
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = &envItems[i];
+
+        if (!ei->blocking) continue;
+
+        // Overlap vertical entre joueur et bloc
+        bool overlapY =
+            player->position.y < ei->rect.y + ei->rect.height &&
+            player->position.y + 20 > ei->rect.y;
+
+        if (!overlapY) continue;
+
+        // Collision vers la droite
+        if (player->position.x + 20 <= ei->rect.x &&
+            nextX + 20 > ei->rect.x)
+        {
+            hitObstacleX_R = true;
+            player->position.x = ei->rect.x - 20;
+            break;
+        }
+    }
+    player->canX_R = !hitObstacleX_R;
+
+    bool hitObstacleX_L = false;
+    nextX = player->position.x - PLAYER_HOR_SPD * delta;
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = &envItems[i];
+
+        if (!ei->blocking) continue;
+
+        bool overlapY =
+            player->position.y < ei->rect.y + ei->rect.height &&
+            player->position.y + 20 > ei->rect.y;
+
+        if (!overlapY) continue;
+
+        // Collision vers la gauche
+        if (player->position.x - 20 >= ei->rect.x + ei->rect.width &&
+            nextX - 20 < ei->rect.x + ei->rect.width)
+        {
+            hitObstacleX_L = true;
+            player->position.x = ei->rect.x + ei->rect.width + 20;
+            break;
+        }
+    }
+    player->canX_L = !hitObstacleX_L;
 }
 
 void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
@@ -220,101 +236,3 @@ void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int
     camera->offset = (Vector2){ width/2.0f, height/2.0f };
     camera->target = player->position;
 }
-
-void UpdateCameraCenterInsideMap(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
-{
-    camera->target = player->position;
-    camera->offset = (Vector2){ width/2.0f, height/2.0f };
-    float minX = 1000, minY = 1000, maxX = -1000, maxY = -1000;
-
-    for (int i = 0; i < envItemsLength; i++)
-    {
-        EnvItem *ei = envItems + i;
-        minX = fminf(ei->rect.x, minX);
-        maxX = fmaxf(ei->rect.x + ei->rect.width, maxX);
-        minY = fminf(ei->rect.y, minY);
-        maxY = fmaxf(ei->rect.y + ei->rect.height, maxY);
-    }
-
-    Vector2 max = GetWorldToScreen2D((Vector2){ maxX, maxY }, *camera);
-    Vector2 min = GetWorldToScreen2D((Vector2){ minX, minY }, *camera);
-
-    if (max.x < width) camera->offset.x = width - (max.x - width/2);
-    if (max.y < height) camera->offset.y = height - (max.y - height/2);
-    if (min.x > 0) camera->offset.x = width/2 - min.x;
-    if (min.y > 0) camera->offset.y = height/2 - min.y;
-}
-
-void UpdateCameraCenterSmoothFollow(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
-{
-    static float minSpeed = 30;
-    static float minEffectLength = 10;
-    static float fractionSpeed = 0.8f;
-
-    camera->offset = (Vector2){ width/2.0f, height/2.0f };
-    Vector2 diff = Vector2Subtract(player->position, camera->target);
-    float length = Vector2Length(diff);
-
-    if (length > minEffectLength)
-    {
-        float speed = fmaxf(fractionSpeed*length, minSpeed);
-        camera->target = Vector2Add(camera->target, Vector2Scale(diff, speed*delta/length));
-    }
-}
-
-void UpdateCameraEvenOutOnLanding(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
-{
-    static float evenOutSpeed = 700;
-    static int eveningOut = false;
-    static float evenOutTarget;
-
-    camera->offset = (Vector2){ width/2.0f, height/2.0f };
-    camera->target.x = player->position.x;
-
-    if (eveningOut)
-    {
-        if (evenOutTarget > camera->target.y)
-        {
-            camera->target.y += evenOutSpeed*delta;
-
-            if (camera->target.y > evenOutTarget)
-            {
-                camera->target.y = evenOutTarget;
-                eveningOut = 0;
-            }
-        }
-        else
-        {
-            camera->target.y -= evenOutSpeed*delta;
-
-            if (camera->target.y < evenOutTarget)
-            {
-                camera->target.y = evenOutTarget;
-                eveningOut = 0;
-            }
-        }
-    }
-    else
-    {
-        if (player->canJump && (player->speed == 0) && (player->position.y != camera->target.y))
-        {
-            eveningOut = 1;
-            evenOutTarget = player->position.y;
-        }
-    }
-}
-
-void UpdateCameraPlayerBoundsPush(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
-{
-    static Vector2 bbox = { 0.2f, 0.2f };
-
-    Vector2 bboxWorldMin = GetScreenToWorld2D((Vector2){ (1 - bbox.x)*0.5f*width, (1 - bbox.y)*0.5f*height }, *camera);
-    Vector2 bboxWorldMax = GetScreenToWorld2D((Vector2){ (1 + bbox.x)*0.5f*width, (1 + bbox.y)*0.5f*height }, *camera);
-    camera->offset = (Vector2){ (1 - bbox.x)*0.5f*width, (1 - bbox.y)*0.5f*height };
-
-    if (player->position.x < bboxWorldMin.x) camera->target.x = player->position.x;
-    if (player->position.y < bboxWorldMin.y) camera->target.y = player->position.y;
-    if (player->position.x > bboxWorldMax.x) camera->target.x = bboxWorldMin.x + (player->position.x - bboxWorldMax.x);
-    if (player->position.y > bboxWorldMax.y) camera->target.y = bboxWorldMin.y + (player->position.y - bboxWorldMax.y);
-}
-//raylib example source code
