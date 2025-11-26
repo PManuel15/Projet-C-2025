@@ -43,6 +43,7 @@ int main(void){
     Texture2D PersoDOWN = LoadTexture("../image/canard/canard_3.png");
     Texture2D PersoUP = LoadTexture("../image/canard/canard_2.png");
     Texture2D PersoDeath = LoadTexture("../image/canard/canard_4.png");
+    Texture2D PersoTaunt = LoadTexture("../image/canard/canard_5.png");
 
     Texture2D backG = LoadTexture("../image/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
 
@@ -135,6 +136,9 @@ int main(void){
             else if (IsKeyDown(KEY_S)) {
                 player.texture = PersoDOWN;
             }
+            else if (IsKeyDown(KEY_E)) {
+                player.texture = PersoTaunt;
+            }
             else {
                 player.texture = Perso;
             }
@@ -164,7 +168,7 @@ int main(void){
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta)
 {
     if (IsKeyDown(KEY_A) && player->canX_L ) player->position.x -= PLAYER_HOR_SPD*delta;
-    else if (IsKeyDown(KEY_D) && player->canX_R ) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_D) && player->canX_R ) player->position.x += PLAYER_HOR_SPD*delta;
     if (IsKeyDown(KEY_SPACE) && player->canJump)
     {
         player->speed = -PLAYER_JUMP_SPD;
