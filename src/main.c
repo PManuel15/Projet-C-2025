@@ -38,40 +38,45 @@ int main(void){
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
+    //les valeur du personnage sont initialisé
     Player player = { 0 };
     player.position = (Vector2){ 400, 400 };
     player.speed = 0;
     player.canJump = false;
     player.canX_L = false;
     player.canX_R = false;
+
+    //positionnement des colitions (se sont des rectangles)
     EnvItem envItems[] = {
-        {{ 0, 528, 10000, 200 }, 1, BLANK },
-        {{ 300, 200, 400, 10 }, 1, GRAY },
+        {{ 0, 526, 10000, 200 }, 1, BLANK },
         {{ 128, 398, 192, 140 }, 1, BLANK },
         {{ 704, 398, 192, 1 }, 1, BLANK },
-        {{ 0, 0, 10, 10000 }, 1, BLANK }
+        {{ 0, 0, 10, 10000 }, 1, BLANK },
+        {{ 448, 206, 128, 70 }, 1, BLANK },
+        {{ 384, 270, 256, 64 }, 1, BLANK }
     };
-
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
+    //initialisation de la caméra
     Camera2D camera = { 0 };
     camera.target = player.position;
     camera.offset = (Vector2){ screenWidth/2.0f, screenHeight/2.0f };
     camera.rotation = 0.0f;
     camera.zoom = 1.0f;
 
-    Texture2D scarfy = LoadTexture("../image/canard.png");
+    //chargement des images
+    Texture2D Perso = LoadTexture("../image/canard/canard.png");
     Texture2D backG = LoadTexture("../image/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
 
-    int frameWidthPlayer = scarfy.width;
-    int frameHeightPlayer = scarfy.height;
+    //création des valeurs pour l'affichage du background
     Rectangle sourceRecbackG = { 0.0f, 0.0f, backG.width, backG.height };
-    Rectangle sourceRecPlayer = { 0.0f, 0.0f, scarfy.width, scarfy.height };
-    Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/2.0f, frameWidthPlayer, frameHeightPlayer };
     Rectangle destRecbackG = { 50, 50, backG.width*2, backG.height*2 };
-    Vector2 originPlayer = { (float)frameWidthPlayer/2, (float)frameHeightPlayer };
-    //Vector2 originPlayer = { player.position.x, player.position.y };
     Vector2 originback = { 50, 100};
+
+    //création des valeurs pour l'affichage du jouer
+    Rectangle sourceRecPlayer = { 0.0f, 0.0f, Perso.width, Perso.height };
+    Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/2.0f, Perso.width, Perso.height };
+    Vector2 originPlayer = { Perso.width/2, Perso.height };
 
 
     SetTargetFPS(60);
@@ -96,7 +101,7 @@ int main(void){
             player.position = (Vector2){ 400, 280 };
         }
 
-        // Call update camera function by its pointer
+        // Call camera
         UpdateCameraCenter(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
         //----------------------------------------------------------------------------------
 
@@ -117,14 +122,20 @@ int main(void){
                 
 
             EndMode2D();
-
+            
+            if (IsKeyDown(KEY_UP)) {
+                Perso = LoadTexture("../image/canard/canard_2.png");
+            }
+            else {
+                Perso = LoadTexture("../image/canard/canard.png");
+            }
             if (IsKeyDown(KEY_RIGHT)) {
-                sourceRecPlayer.width = -scarfy.width;
+                sourceRecPlayer.width = -Perso.width;
             }
             if (IsKeyDown(KEY_LEFT)) {
-                sourceRecPlayer.width = scarfy.width;
+                sourceRecPlayer.width = Perso.width;
             }
-            DrawTexturePro(scarfy, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
+            DrawTexturePro(Perso, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
@@ -148,6 +159,7 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
         player->canJump = false;
     }
 
+    //colition vertical
     bool hitObstacleY = false;
     for (int i = 0; i < envItemsLength; i++)
     {
@@ -177,10 +189,9 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
     else player->canJump = true;
 
 
+    //colition horizontale droite
     bool hitObstacleX_R = false;
-
     float nextX = player->position.x + PLAYER_HOR_SPD * delta;
-
     for (int i = 0; i < envItemsLength; i++)
     {
         EnvItem *ei = &envItems[i];
@@ -205,6 +216,8 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
     }
     player->canX_R = !hitObstacleX_R;
 
+
+    //colition horizontale gauche
     bool hitObstacleX_L = false;
     nextX = player->position.x - PLAYER_HOR_SPD * delta;
     for (int i = 0; i < envItemsLength; i++)
