@@ -130,7 +130,12 @@ int main(void)
             {
                 case LOGO:
                 {
-                    DrawText("CONNECTING...", 300, 220, 20, GRAY);
+                    ClearBackground(WHITE);
+                    DrawRectangle(screenWidth/2 - 128, screenHeight/2 - 128, 256, 256, BLACK);
+                    DrawRectangle(screenWidth/2 - 112, screenHeight/2 - 112, 224, 224, WHITE);
+                    DrawText("raylib", screenWidth/2 - 44, screenHeight/2 + 48, 50, BLACK);
+
+                    DrawText("Connecting...", 350, 370, 10, GRAY);
 
                 } break;
                 case TITLE:
