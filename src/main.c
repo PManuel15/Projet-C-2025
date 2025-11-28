@@ -39,7 +39,7 @@ int main(void){
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
-    Texture2D Perso = LoadTexture("../image/canard/canard.png");
+    Texture2D Perso = LoadTexture("../image/canard/canard_1.png");
     Texture2D PersoDOWN = LoadTexture("../image/canard/canard_3.png");
     Texture2D PersoUP = LoadTexture("../image/canard/canard_2.png");
     Texture2D PersoDeath = LoadTexture("../image/canard/canard_4.png");
@@ -49,7 +49,7 @@ int main(void){
 
     //les valeur du personnage sont initialisé
     Player player = { 0 };
-    player.position = (Vector2){ 400, 400 };
+    player.position = (Vector2){ 150, 500 };
     player.texture = Perso;
     player.speed = 0;
     player.canJump = false;
@@ -58,12 +58,15 @@ int main(void){
 
     //positionnement des colitions (se sont des rectangles)
     EnvItem envItems[] = {
-        {{ 0, 526, 10000, 200 }, 1, BLANK },
-        {{ 128, 398, 192, 140 }, 1, BLANK },
-        {{ 704, 398, 192, 1 }, 1, BLANK },
-        {{ 0, 0, 10, 10000 }, 1, BLANK },
-        {{ 448, 206, 128, 70 }, 1, BLANK },
-        {{ 384, 270, 256, 64 }, 1, BLANK }
+        {{ -410, 526, 10000, 200 }, 1, GRAY },
+        {{ 928, 398, 192, 140 }, 1, GRAY },
+        {{ 13, 305, 292, 1 }, 1, GRAY },
+        {{ 115, 65, 92, 260 }, 1, GRAY },
+        {{ 288, 462, 192, 80 }, 1, GRAY },
+        {{ 1504, 398, 192, 1 }, 1, GRAY },
+        {{ -362, 0, 10, 10000 }, 1, GRAY },
+        {{ 1248, 206, 128, 70 }, 1, GRAY },
+        {{ 1184, 270, 256, 64 }, 1, GRAY }
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
@@ -79,12 +82,12 @@ int main(void){
     
     //création des valeurs pour l'affichage du background
     Rectangle sourceRecbackG = { 0.0f, 0.0f, backG.width, backG.height };
-    Rectangle destRecbackG = { 50, 50, backG.width*2, backG.height*2 };
+    Rectangle destRecbackG = { -750, -718, backG.width*2, backG.height*2 };
     Vector2 originback = { 50, 100};
 
     //création des valeurs pour l'affichage du jouer
-    Rectangle sourceRecPlayer = { 0.0f, 0.0f, Perso.width, Perso.height };
-    Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/2.0f, Perso.width, Perso.height };
+    Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
+    Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.475f, Perso.width, Perso.height };
     Vector2 originPlayer = { Perso.width/2, Perso.height };
 
 
@@ -107,7 +110,7 @@ int main(void){
         if (IsKeyPressed(KEY_R))
         {
             camera.zoom = 1.0f;
-            player.position = (Vector2){ 400, 280 };
+            player.position = (Vector2){ 150, 500 };
         }
 
         // Call camera
@@ -121,7 +124,7 @@ int main(void){
             ClearBackground(LIGHTGRAY);
 
             BeginMode2D(camera);
-                
+                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
@@ -263,5 +266,6 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
 void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
 {
     camera->offset = (Vector2){ width/2.0f, height/2.0f };
-    camera->target = player->position;
+    camera->target.x = player->position.x;
+    camera->target.y = player->position.y-80;
 }
