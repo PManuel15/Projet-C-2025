@@ -15,6 +15,10 @@ typedef struct Player {
     bool canJump;
     bool canX_R;
     bool canX_L;
+    Rectangle cameraPlayerACT;
+    Rectangle cameraPlayer;
+    Rectangle cameraPlayerUP;
+    Rectangle cameraPlayerDOWN;
 } Player;
 
 typedef struct EnvItem {
@@ -48,6 +52,13 @@ int main(void){
 
     Texture2D backG = LoadTexture("../image/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
 
+     //création des valeurs pour l'affichage du jouer
+    Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
+    Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.475f, Perso.width, Perso.height };
+    Rectangle destRecPlayerUP = { screenWidth/2.0f, screenHeight/1.2f, Perso.width, Perso.height };
+    Rectangle destRecPlayerDown = { screenWidth/2.0f, screenHeight/2.2f, Perso.width, Perso.height };
+    Vector2 originPlayer = { Perso.width/2, Perso.height };
+
     //les valeur du personnage sont initialisé
     Player player = { 0 };
     player.position = (Vector2){ 150, 500 };
@@ -56,6 +67,10 @@ int main(void){
     player.canJump = false;
     player.canX_L = false;
     player.canX_R = false;
+    player.cameraPlayerACT = destRecPlayer;
+    player.cameraPlayer = destRecPlayer;
+    player.cameraPlayerUP = destRecPlayerUP;
+    player.cameraPlayerDOWN = destRecPlayerDown;
 
     //positionnement des colitions (se sont des rectangles)
     EnvItem envItems[] = {
@@ -86,10 +101,9 @@ int main(void){
     Rectangle destRecbackG = { -750, -718, backG.width*2, backG.height*2 };
     Vector2 originback = { 50, 100};
 
-    //création des valeurs pour l'affichage du jouer
-    Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
-    Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.475f, Perso.width, Perso.height };
-    Vector2 originPlayer = { Perso.width/2, Perso.height };
+   
+
+    
 
 
     SetTargetFPS(60);
@@ -155,7 +169,7 @@ int main(void){
             }
 
             
-            DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
+            DrawTexturePro(player.texture, sourceRecPlayer, player.cameraPlayerACT, originPlayer, 0, WHITE);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
@@ -163,9 +177,15 @@ int main(void){
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
+    UnloadTexture(Perso);
+    UnloadTexture(PersoUP);
+    UnloadTexture(PersoDOWN);
+    UnloadTexture(PersoDeath);
+    UnloadTexture(PersoTaunt);
+
     CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
-
+    
     return 0;
 }
 
@@ -266,7 +286,22 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
 
 void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
 {
-    camera->offset = (Vector2){ width/2.0f, height/2.0f };
-    camera->target.x = player->position.x;
-    camera->target.y = player->position.y-80;
+    if (IsKeyDown(KEY_W) && IsKeyDown(KEY_Q)) {
+        player->cameraPlayerACT = player->cameraPlayerUP;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y-150;
+    }
+    else if (IsKeyDown(KEY_S) && IsKeyDown(KEY_Q)) {
+        player->cameraPlayerACT = player->cameraPlayerDOWN;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y+20;
+    }
+    else {
+        player->cameraPlayerACT = player->cameraPlayer;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y-80;
+    }
 }
