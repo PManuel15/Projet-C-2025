@@ -1,8 +1,8 @@
 #include "raylib.h"
 #include "raymath.h"
 
-#define G 1000
-#define PLAYER_JUMP_SPD 600.0f
+#define G 2000
+#define PLAYER_JUMP_SPD 800.0f
 #define PLAYER_HOR_SPD 300.0f
 
 //----------------------------------------------------------------------------------
@@ -39,6 +39,7 @@ int main(void){
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
+    //chargement des textures
     Texture2D Perso = LoadTexture("../image/canard/canard_1.png");
     Texture2D PersoDOWN = LoadTexture("../image/canard/canard_3.png");
     Texture2D PersoUP = LoadTexture("../image/canard/canard_2.png");
@@ -62,7 +63,7 @@ int main(void){
         {{ 928, 398, 192, 140 }, 1, GRAY },
         {{ 13, 305, 292, 1 }, 1, GRAY },
         {{ 115, 65, 92, 260 }, 1, GRAY },
-        {{ 288, 462, 192, 80 }, 1, GRAY },
+        {{ 288, 462, 192, 1 }, 1, GRAY },
         {{ 1504, 398, 192, 1 }, 1, GRAY },
         {{ -362, 0, 10, 10000 }, 1, GRAY },
         {{ 1248, 206, 128, 70 }, 1, GRAY },
