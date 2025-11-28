@@ -9,7 +9,7 @@ int main(void)
     InitWindow(screenWidth, screenHeight, "Sol qui s'ecroule");
 
     // On découpe le sol en plusieurs blocs
-    const int nbBlocs = 1;
+    const int nbBlocs = 100;
     const int largeurBloc = screenWidth / nbBlocs;
     const int hauteurBloc = 70;
 
@@ -18,7 +18,7 @@ int main(void)
     float delais[nbBlocs];
     float timer = 0.0f;
 
-    int centre = nbBlocs / 2;
+    int centre = nbBlocs / 2; //centre est le bloc du centre 
     bool solTombe = false;
 
     // Fonction interne pour reset le sol
