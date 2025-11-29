@@ -3,7 +3,7 @@
 //------------------------------------------------------------------------------------------
 // Types and Structures Definition
 //------------------------------------------------------------------------------------------
-typedef enum GameScreen { LOGO = 0, TITLE, NB_PLAYER, PLAYER, MAP_CHOICE, COUNTDOWN, GAMEPLAY, ENDING } GameScreen;
+typedef enum GameScreen { LOGO = 0, TITLE, PLAYER, MAP_CHOICE, COUNTDOWN, GAMEPLAY, ENDING } GameScreen;
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -13,14 +13,88 @@ int main(void)
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
-    const int screenHeight = 450;
+    const int screenHeight = 600;
 
     InitWindow(screenWidth, screenHeight, "Our Game Menu");
+    InitAudioDevice();
+
+    //----------------IMAGES/TEXTURES/SOUNDS-------------------------------------------------------
+
+    //Sound fx_start_Button = LoadSound("resources/buttonfx.wav");   // Load button sound
+    Texture2D start_button = LoadTexture("/Users/macair/Desktop/startButton1.png"); // Load Start button texture
+    Texture2D exit_button = LoadTexture("/Users/macair/Desktop/exit_button.png"); // Load Exit button texture
+    Texture2D menu_button = LoadTexture("/Users/macair/Desktop/menu_button.png"); // Load Menu button texture
+    Texture2D music_button = LoadTexture("/Users/macair/Desktop/music_button.png"); // Load music button texture
+    Texture2D exitGame_button = LoadTexture("/Users/macair/Desktop/exit_game.png"); // Load Exit from Game button texture
+    Texture2D Oneplayer_button = LoadTexture("/Users/macair/Desktop/player1_button.png"); // Load 1 player button texture
+    Texture2D Twoplayers_button = LoadTexture("/Users/macair/Desktop/2player_button.png"); // Load 2 players button texture
+    Texture2D ImageEnding = LoadTexture("/Users/macair/Desktop/image_ending.png"); // Load Ending image texture
+
+
+    // Define frame rectangle for drawing start button
+    float SframeHeight = (float)start_button.height;
+    Rectangle SsourceRec = { 0, 0, (float)start_button.width, SframeHeight };
+
+    // Define frame rectangle for drawing exit button
+    float EframeHeight = (float)exit_button.height;
+    Rectangle EsourceRec = { 0, 0, (float)exit_button.width, EframeHeight };
+
+    // Define frame rectangle for drawing menu button
+    float MenuframeHeight = (float)menu_button.height;
+    Rectangle MenusourceRec = { 0, 0, (float)menu_button.width, MenuframeHeight };
+
+    // Define frame rectangle for drawing music button
+    float MframeHeight = (float)music_button.height;
+    Rectangle MsourceRec = { 0, 0, (float)music_button.width, MframeHeight };
+
+    // Define frame rectangle for drawing exit from game button
+    float EGframeHeight = (float)exitGame_button.height;
+    Rectangle EGsourceRec = { 0, 0, (float)exitGame_button.width, EGframeHeight };
+
+    // Define frame rectangle for drawing 1 player button
+    float OnePframeHeight = (float)Oneplayer_button.height;
+    Rectangle OnePsourceRec = { 0, 0, (float)Oneplayer_button.width, OnePframeHeight };
+
+    // Define frame rectangle for drawing 1 player button
+    float TwoPframeHeight = (float)Twoplayers_button.height;
+    Rectangle TwoPsourceRec = { 0, 0, (float)Twoplayers_button.width, TwoPframeHeight };
+
+    // Define frame rectangle for drawing the ending image
+    float EndingframeHeight = (float)ImageEnding.height;
+    Rectangle EndingsourceRec = { 0, 0, (float)ImageEnding.width, EndingframeHeight };
+
+
+    // Define button bounds on screen
+    Rectangle SbtnBounds = { screenWidth/2.0f - start_button.width/2.0f, screenHeight/2.0f - start_button.height/2.0f, (float)start_button.width, SframeHeight }; //Start Button
+    Rectangle EbtnBounds = { screenWidth/2.0f - exit_button.width/2.0f, (screenHeight/2.0f - start_button.height/2.0f) + SframeHeight + 20.0f, (float)exit_button.width, EframeHeight };//Exit Button
+    Rectangle MbtnBounds = { screenWidth - music_button.width, screenHeight - music_button.height, (float)music_button.width, MframeHeight }; // Music Button
+    Rectangle OnePbtnBounds = { screenWidth/4.0f - Oneplayer_button.width/4.0f, screenHeight/2.0f - Oneplayer_button.height/2.0f, (float)Oneplayer_button.width, OnePframeHeight }; // 1 Player Button
+    Rectangle TwoPbtnBounds = { screenWidth/1.2f - Twoplayers_button.width/1.2f, screenHeight/2.0f - Twoplayers_button.height/2.0f, (float)Twoplayers_button.width, TwoPframeHeight }; // 2 Players Button
+    Rectangle EGbtnBounds = { 0.0f, screenHeight - exitGame_button.height, (float)exitGame_button.width, EGframeHeight }; // Exit Game Button
+    Rectangle MenubtnBounds = { exitGame_button.width, screenHeight - menu_button.height, (float)menu_button.width, MenuframeHeight }; // Menu Button
+    
+    //Define the ending image bounds on screen
+    Rectangle EndingbtnBounds = { 0.0f, 0.0f, (float)ImageEnding.width, EndingframeHeight }; // Ending Image
+    
+    int SbtnState = 0;               // Start Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool SbtnAction = false;         // Start Button action should be activated
+    int EbtnState = 0;               // Exit Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool EbtnAction = false;         // Exit Button action should be activated
+    int MbtnState = 0;               // Music Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool MbtnAction = false;         // Music Button action should be activated
+    int OnePbtnState = 0;               // 1 player Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool OnePbtnAction = false;         // 1 player Button action should be activated
+    int TwoPbtnState = 0;               // 2 players Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool TwoPbtnAction = false;         // 2 players Button action should be activated
+    int MenubtnState = 0;               // Menu Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool MenubtnAction = false;         // Menu Button action should be activated
+    int EGbtnState = 0;               // Exit Game Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool EGbtnAction = false;         // Exit Game Button action should be activated
+
+    Vector2 mousePoint = { 0.0f, 0.0f }; // IMPORTANT POUR NOUS GUIDER
 
     GameScreen currentScreen = LOGO;
-
-    // TODO: Initialize all required variables and load all required data here!
-
+    
     int framesCounter = 0;          // Useful to count frames
 
     SetTargetFPS(60);               // Set desired framerate (frames-per-second)
@@ -31,11 +105,21 @@ int main(void)
     {
         // Update
         //----------------------------------------------------------------------------------
+        
+        mousePoint = GetMousePosition();
+        SbtnAction = false;
+        EbtnAction = false;
+        MbtnAction = false;
+        OnePbtnAction = false;
+        TwoPbtnAction = false;
+        MenubtnAction = false;
+        EGbtnAction = false;
+
+
         switch (currentScreen)
         {
             case LOGO:
             {
-                // TODO: Update LOGO screen variables here!
 
                 framesCounter++;    // Count frames
 
@@ -45,70 +129,287 @@ int main(void)
                     currentScreen = TITLE;
                 }
             } break;
+            
             case TITLE:
             {
-                // TODO: Update TITLE screen variables here!
-
-                // Press enter to change to GAMEPLAY screen
-                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
+                // Check Start button state
+                if (CheckCollisionPointRec(mousePoint, SbtnBounds))
                 {
-                    currentScreen = NB_PLAYER;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) SbtnState = 2;
+                    else SbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) SbtnAction = true;
+                }
+                else SbtnState = 0;
+
+                // Check Exit button state
+                if (CheckCollisionPointRec(mousePoint, EbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) EbtnState = 2;
+                    else EbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) EbtnAction = true;
+                }
+                else EbtnState = 0;
+
+                // Check Music button state
+                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    else MbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
+                }
+                else MbtnState = 0;
+
+                /*if (btnAction)
+                {
+                    PlaySound(fxButton);
+
+                    // TODO: Any desired action
+                }*/
+
+                // Calculate start button frame rectangle to draw depending on button state
+                SsourceRec.y = SbtnState*SframeHeight;
+                // Calculate exit button frame rectangle to draw depending on button state
+                EsourceRec.y = EbtnState*EframeHeight;
+                // Calculate music button frame rectangle to draw depending on button state
+                MsourceRec.y = MbtnState*MframeHeight;
+
+
+                if ((CheckCollisionPointRec(mousePoint, SbtnBounds))&&(SbtnState == 2))
+                {
+                    if (framesCounter > 80){
+                        currentScreen = PLAYER;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, EbtnBounds))&&(EbtnState == 2))
+                {
+                    CloseWindow();
                 }
             } break;
-            case NB_PLAYER:
-            {
-                // TODO: Update TITLE screen variables here!
-
-                // Press enter to change to GAMEPLAY screen
-                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
-                {
-                    currentScreen = PLAYER;
-                }
-            } break;
+            
             case PLAYER:
             {
-                // TODO: Update GAMEPLAY screen variables here!
-
-                // Press enter to change to ENDING screen
-                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
+                // Check 1 Player button state
+                if (CheckCollisionPointRec(mousePoint, OnePbtnBounds))
                 {
-                    currentScreen = MAP_CHOICE;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) OnePbtnState = 2;
+                    else OnePbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) OnePbtnAction = true;
                 }
+                else OnePbtnState = 0;
+
+                // Check 2 Player button state
+                if (CheckCollisionPointRec(mousePoint, TwoPbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) TwoPbtnState = 2;
+                    else TwoPbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) TwoPbtnAction = true;
+                }
+                else TwoPbtnState = 0;
+
+                // Check Music button state
+                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    else MbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
+                }
+                else MbtnState = 0;
+                
+                // Check Menu button state
+                if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnState = 2;
+                    else MenubtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnAction = true;
+                }
+                else MenubtnState = 0;
+
+                // Check Exit Game button state
+                if (CheckCollisionPointRec(mousePoint, EGbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) EGbtnState = 2;
+                    else EGbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) EGbtnAction = true;
+                }
+                else EGbtnState = 0;
+
+                // Calculate 1 player button frame rectangle to draw depending on button state
+                OnePsourceRec.y = OnePbtnState*OnePframeHeight;
+                // Calculate 2 players button frame rectangle to draw depending on button state
+                TwoPsourceRec.y = TwoPbtnState*TwoPframeHeight;
+                // Calculate music button frame rectangle to draw depending on button state
+                MsourceRec.y = MbtnState*MframeHeight;
+                // Calculate menu button frame rectangle to draw depending on button state
+                MenusourceRec.y = MenubtnState*MenuframeHeight;
+                // Calculate exit game button frame rectangle to draw depending on button state
+                EGsourceRec.y = EGbtnState*EGframeHeight;
+
+                if ((CheckCollisionPointRec(mousePoint, OnePbtnBounds))&&(OnePbtnState == 2))
+                {
+                    if (framesCounter > 80){
+                        currentScreen = MAP_CHOICE;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, TwoPbtnBounds))&&(TwoPbtnState == 2))
+                {
+                    if (framesCounter > 80){
+                        currentScreen = MAP_CHOICE;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
+                {
+                    if (framesCounter > 80){
+                        currentScreen = TITLE;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
+                {
+                    CloseWindow();
+                }
+
             } break;
+            
             case MAP_CHOICE:
             {
-                // TODO: Update GAMEPLAY screen variables here!
+                // TO COMPLETE ! 
 
-                // Press enter to change to ENDING screen
+                // Press enter to change to COUNTDOWN screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
                     currentScreen = COUNTDOWN;
                 }
+
+                // Check Music button state
+                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    else MbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
+                }
+                else MbtnState = 0;
+                
+                // Check Menu button state
+                if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnState = 2;
+                    else MenubtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnAction = true;
+                }
+                else MenubtnState = 0;
+
+                // Check Exit Game button state
+                if (CheckCollisionPointRec(mousePoint, EGbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) EGbtnState = 2;
+                    else EGbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) EGbtnAction = true;
+                }
+                else EGbtnState = 0;
+
+                // Calculate music button frame rectangle to draw depending on button state
+                MsourceRec.y = MbtnState*MframeHeight;
+                // Calculate menu button frame rectangle to draw depending on button state
+                MenusourceRec.y = MenubtnState*MenuframeHeight;
+                // Calculate exit game button frame rectangle to draw depending on button state
+                EGsourceRec.y = EGbtnState*EGframeHeight;
+
+                if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
+                {
+                    if (framesCounter > 80){
+                        currentScreen = TITLE;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
+                {
+                    CloseWindow();
+                }
+
             } break;
+
             case COUNTDOWN:
             {
-                // TODO: Update COUNTDOWN screen variables here!
-
-                // Press enter to change to ENDING screen
-                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
+                framesCounter++;
+                
+                if (framesCounter > 720)
                 {
                     currentScreen = GAMEPLAY;
                 }
             } break;
+
             case GAMEPLAY:
             {
-                // TODO: Update GAMEPLAY screen variables here!
+                // TO COMPLETE ! 
 
                 // Press enter to change to ENDING screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
                     currentScreen = ENDING;
                 }
+
+                // Check Music button state
+                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    else MbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
+                }
+                else MbtnState = 0;
+                
+                // Check Menu button state
+                if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnState = 2;
+                    else MenubtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnAction = true;
+                }
+                else MenubtnState = 0;
+
+                // Check Exit Game button state
+                if (CheckCollisionPointRec(mousePoint, EGbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) EGbtnState = 2;
+                    else EGbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) EGbtnAction = true;
+                }
+                else EGbtnState = 0;
+
+                // Calculate music button frame rectangle to draw depending on button state
+                MsourceRec.y = MbtnState*MframeHeight;
+                // Calculate menu button frame rectangle to draw depending on button state
+                MenusourceRec.y = MenubtnState*MenuframeHeight;
+                // Calculate exit game button frame rectangle to draw depending on button state
+                EGsourceRec.y = EGbtnState*EGframeHeight;
+
+                if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
+                {
+                    if (framesCounter > 80){
+                        currentScreen = TITLE;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
+                {
+                    CloseWindow();
+                }
+
             } break;
+
             case ENDING:
             {
-                // TODO: Update ENDING screen variables here!
-
+                // TO COMPLETE ! 
                 // Press enter to return to TITLE screen / the game ended so we will restart; if u want to stop playing u click on exit 
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
@@ -135,65 +436,164 @@ int main(void)
                     DrawRectangle(screenWidth/2 - 112, screenHeight/2 - 112, 224, 224, WHITE);
                     DrawText("raylib", screenWidth/2 - 44, screenHeight/2 + 48, 50, BLACK);
 
-                    DrawText("Connecting...", 350, 370, 10, GRAY);
+                    DrawText("Connecting...", screenWidth/2, screenHeight/2 + 135, 10, GRAY);
 
                 } break;
+
                 case TITLE:
                 {
-                    DrawRectangle(0, 0, screenWidth, screenHeight, PINK);
-                    DrawText("Our Game Title", 200, 20, 40, VIOLET);
-                    DrawText("START", 200, 240, 20, VIOLET);
-                    //add start logo
+                    DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
+                    DrawText("Our Game Title", 250, 20, 40, PINK);
+                    DrawText("Press START Button !", 280, 120, 20, PINK);
+                    //add start button
+                    DrawTextureRec(start_button, SsourceRec, (Vector2){ SbtnBounds.x, SbtnBounds.y}, WHITE); // Draw button frame
+                    if (SbtnState == 1)
+                    {
+                        DrawTextureRec(start_button, SsourceRec, (Vector2){ SbtnBounds.x, SbtnBounds.y }, GREEN); // Draw button frame
+                    }
+                    //add exit button
+                    DrawTextureRec(exit_button, EsourceRec, (Vector2){ EbtnBounds.x, EbtnBounds.y }, WHITE); // Draw button frame
+                    if (EbtnState == 1)
+                    {
+                        DrawTextureRec(exit_button, EsourceRec, (Vector2){ EbtnBounds.x, EbtnBounds.y }, GREEN); // Draw button frame
+                    }
+                    //add music button
+                    DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
+                    if (MbtnState == 1)
+                    {
+                        DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
+                    }
 
                 } break;
-                case NB_PLAYER:
-                {
-                    DrawRectangle(0, 0, screenWidth, screenHeight, PINK);
-                    DrawText("Player", 200, 20, 40, VIOLET);
-                    DrawText("1 Player", 200, 220, 20, VIOLET);
-                    DrawText("2 Players", 200, 300, 20, VIOLET);
 
-                } break;
                 case PLAYER:
                 {
-                    DrawRectangle(0, 0, screenWidth, screenHeight,PINK);
-                    DrawText("Choose Player", 200, 20, 40, VIOLET);
-                    DrawText("Soldier", 200, 220, 30, VIOLET);
-                    DrawText("Runner", 200, 300, 30, VIOLET);
+                    DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
+                    DrawText("Choose Player", 250, 20, 40, PINK);
+                    
+                    //add 1 player button
+                    DrawTextureRec(Oneplayer_button, OnePsourceRec, (Vector2){ OnePbtnBounds.x, OnePbtnBounds.y }, WHITE); // Draw button frame
+                    if (OnePbtnState == 1)
+                    {
+                        DrawTextureRec(Oneplayer_button, OnePsourceRec, (Vector2){ OnePbtnBounds.x, OnePbtnBounds.y }, PINK); // Draw button frame
+                    }
+
+                    //add 2 players button
+                    DrawTextureRec(Twoplayers_button, TwoPsourceRec, (Vector2){ TwoPbtnBounds.x, TwoPbtnBounds.y }, WHITE); // Draw button frame
+                    if (TwoPbtnState == 1)
+                    {
+                        DrawTextureRec(Twoplayers_button, TwoPsourceRec, (Vector2){ TwoPbtnBounds.x, TwoPbtnBounds.y }, BLUE); // Draw button frame
+                    }
+
+                    //add music button
+                    DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
+                    if (MbtnState == 1)
+                    {
+                        DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
+                    }
+
+                    //add menu button
+                    DrawTextureRec(menu_button, MenusourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, WHITE); // Draw button frame
+                    if (MenubtnState == 1)
+                    {
+                        DrawTextureRec(menu_button, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, RED); // Draw button frame
+                    }
+
+                    //add exit game button
+                    DrawTextureRec(exitGame_button, EGsourceRec, (Vector2){ EGbtnBounds.x, EGbtnBounds.y }, WHITE); // Draw button frame
+                    if (EGbtnState == 1)
+                    {
+                        DrawTextureRec(exitGame_button, EGsourceRec, (Vector2){ EGbtnBounds.x, EGbtnBounds.y }, RED); // Draw button frame
+                    }
 
                 } break;
                 case MAP_CHOICE:
                 {
-                    DrawRectangle(0, 0, screenWidth, screenHeight,PINK);
-                    DrawText("Choose MAP", 200, 20, 40, VIOLET);
-                    DrawText("Name MAP 1", 200, 100, 20, VIOLET);
-                    DrawText("Name MAP 2", 200, 200, 20, VIOLET);
-                    DrawText("Name MAP 3", 200, 300, 20, VIOLET);
-                    DrawText("Name MAP 4", 200, 400, 20, VIOLET);
+                    DrawRectangle(0, 0, screenWidth, screenHeight,DARKBLUE);
+                    DrawText("Choose MAP", 200, 20, 40, PINK);
+                    DrawText("Name MAP 1", 200, 100, 20, PINK);
+                    DrawText("Name MAP 2", 200, 200, 20, PINK);
+                    DrawText("Name MAP 3", 200, 300, 20, PINK);
+                    DrawText("Name MAP 4", 200, 400, 20, PINK);
+
+                    //add music button
+                    DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
+                    if (MbtnState == 1)
+                    {
+                        DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
+                    }
+
+                    //add menu button
+                    DrawTextureRec(menu_button, MenusourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, WHITE); // Draw button frame
+                    if (MenubtnState == 1)
+                    {
+                        DrawTextureRec(menu_button, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, RED); // Draw button frame
+                    }
+
+                    //add exit game button
+                    DrawTextureRec(exitGame_button, EGsourceRec, (Vector2){ EGbtnBounds.x, EGbtnBounds.y }, WHITE); // Draw button frame
+                    if (EGbtnState == 1)
+                    {
+                        DrawTextureRec(exitGame_button, EGsourceRec, (Vector2){ EGbtnBounds.x, EGbtnBounds.y }, RED); // Draw button frame
+                    }
 
                 } break;
 
                 case COUNTDOWN:
                 {
-                    DrawRectangle(0, 0, screenWidth, screenHeight,PINK);
-                    DrawText("Get Ready !", 200, 20, 40, VIOLET);
-                    DrawText("3...2...1", 200, 220, 20, VIOLET);
+                    framesCounter++;
+
+                    ClearBackground(DARKBLUE);
+                    if (framesCounter <= 240){
+                        DrawText("Get Ready !", screenWidth/5.0f, screenHeight/2.0f, 80, PINK);
+                    }else if (framesCounter <= 360){
+                        DrawText("3", screenWidth/2.0f - 30, screenHeight/2.0f, 100, PINK);
+                    }else if (framesCounter <= 480){
+                        DrawText("2", screenWidth/2.0f -30, screenHeight/2.0f, 100, PINK);
+                    }else if (framesCounter <= 600){
+                        DrawText("1", screenWidth/2.0f-30, screenHeight/2.0f, 100, PINK);
+                    }else{
+                        DrawText("GO!", screenWidth/2.0f-60, screenHeight/2.0f, 100, PINK);
+                    }
 
                 } break;
                 case GAMEPLAY:
                 {
                     // TODO: Draw GAMEPLAY screen here!
-                    DrawRectangle(0, 0, screenWidth, screenHeight, PINK);
-                    DrawText("GAMEPLAY SCREEN", 200, 20, 40, VIOLET);
-                    DrawText("PRESS ENTER or TAP to JUMP to ENDING SCREEN", 200, 220, 20, VIOLET);
+                    DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
+                    DrawText("GAMEPLAY SCREEN", 200, 20, 40, PINK);
+                    DrawText("PRESS ENTER or TAP to JUMP to ENDING SCREEN", 200, 220, 20, PINK);
+
+                    //add music button
+                    DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
+                    if (MbtnState == 1)
+                    {
+                        DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
+                    }
+
+                    //add menu button
+                    DrawTextureRec(menu_button, MenusourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, WHITE); // Draw button frame
+                    if (MenubtnState == 1)
+                    {
+                        DrawTextureRec(menu_button, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, RED); // Draw button frame
+                    }
+
+                    //add exit game button
+                    DrawTextureRec(exitGame_button, EGsourceRec, (Vector2){ EGbtnBounds.x, EGbtnBounds.y }, WHITE); // Draw button frame
+                    if (EGbtnState == 1)
+                    {
+                        DrawTextureRec(exitGame_button, EGsourceRec, (Vector2){ EGbtnBounds.x, EGbtnBounds.y }, RED); // Draw button frame
+                    }
 
                 } break;
                 case ENDING:
                 {
                     // TODO: Draw ENDING screen here!
-                    DrawRectangle(0, 0, screenWidth, screenHeight, PINK);
-                    DrawText("ENDING SCREEN", 200, 20, 40, VIOLET);
-                    DrawText("PRESS ENTER or TAP to RETURN to TITLE SCREEN", 200, 220, 20, VIOLET);
+                    DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
+                    DrawTextureRec(ImageEnding, EndingsourceRec, (Vector2){ EndingbtnBounds.x, EndingbtnBounds.y }, WHITE); // Draw button frame
+
+                    //DrawText("ENDING SCREEN", 200, 20, 40, PINK);
+                    //DrawText("PRESS ENTER or TAP to RETURN to TITLE SCREEN", 200, 220, 20, PINK);
 
                 } break;
                 default: break;
@@ -206,8 +606,17 @@ int main(void)
     // De-Initialization
     //--------------------------------------------------------------------------------------
 
-    // TODO: Unload all loaded data (textures, fonts, audio) here!
+    //Unloading all loaded data (textures, fonts, audio) here!
+    UnloadTexture(start_button);  // Unload start button texture
+    UnloadTexture(exit_button);  // Unload exit button texture
+    UnloadTexture(music_button);  // Unload music button texture
+    UnloadTexture(menu_button);  // Unload menu button texture
+    UnloadTexture(exitGame_button);  // Unload exit from Game button texture
+    UnloadTexture(Oneplayer_button);  // Unload 1 player button texture
+    UnloadTexture(Twoplayers_button);  // Unload 2 players button texture
+    //UnloadSound(fx_start_Button);  // Unload sound
 
+    CloseAudioDevice();     // Close audio device
     CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
 
