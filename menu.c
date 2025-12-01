@@ -25,6 +25,7 @@ int main(void)
     //----------------IMAGES/TEXTURES/SOUNDS-------------------------------------------------------
 
     //Sound fx_start_Button = LoadSound("resources/buttonfx.wav");   // Load button sound
+    Texture2D Background = LoadTexture("/Users/macair/Desktop/Background.png"); // Load Background texture
     Texture2D start_button = LoadTexture("/Users/macair/Desktop/startButton1.png"); // Load Start button texture
     Texture2D exit_button = LoadTexture("/Users/macair/Desktop/exit_button.png"); // Load Exit button texture
     Texture2D menu_button = LoadTexture("/Users/macair/Desktop/menu_button.png"); // Load Menu button texture
@@ -34,6 +35,8 @@ int main(void)
     Texture2D Twoplayers_button = LoadTexture("/Users/macair/Desktop/2player_button.png"); // Load 2 players button texture
     Texture2D ImageEnding = LoadTexture("/Users/macair/Desktop/image_ending.png"); // Load Ending image texture
     Texture2D replay_button = LoadTexture("/Users/macair/Desktop/replay_button.png"); // Load replay button texture
+    Texture2D countdown_image = LoadTexture("/Users/macair/Desktop/countdown_image.png"); // Load countdown image texture
+
 
     // Define frame rectangle for drawing start button
     float SframeHeight = (float)start_button.height;
@@ -71,6 +74,14 @@ int main(void)
     float RframeHeight = (float)replay_button.height;
     Rectangle RsourceRec = { 0, 0, (float)replay_button.width, RframeHeight };
 
+    // Define frame rectangle for drawing background
+    float BframeHeight = (float)Background.height;
+    Rectangle BsourceRec = { 0, 0, (float)Background.width, BframeHeight };
+
+    // Define frame rectangle for drawing countown image
+    float CframeHeight = (float)countdown_image.height;
+    Rectangle CsourceRec = { 0, 0, (float)countdown_image.width, CframeHeight };
+
 
     // Define button bounds on screen
     Rectangle SbtnBounds = { screenWidth/2.0f - start_button.width/2.0f, screenHeight/2.0f - start_button.height/2.0f, (float)start_button.width, SframeHeight }; //Start Button
@@ -80,10 +91,13 @@ int main(void)
     Rectangle TwoPbtnBounds = { screenWidth/1.2f - Twoplayers_button.width/1.2f, screenHeight/2.0f - Twoplayers_button.height/2.0f, (float)Twoplayers_button.width, TwoPframeHeight }; // 2 Players Button
     Rectangle EGbtnBounds = { 0.0f, screenHeight - exitGame_button.height, (float)exitGame_button.width, EGframeHeight }; // Exit Game Button
     Rectangle MenubtnBounds = { exitGame_button.width, screenHeight - menu_button.height, (float)menu_button.width, MenuframeHeight }; // Menu Button
-    Rectangle RbtnBounds = { exitGame_button.width, screenHeight - replay_button.height, (float)replay_button.width, RframeHeight }; // Replay Button
+    Rectangle RbtnBounds = { replay_button.width, screenHeight - replay_button.height, (float)replay_button.width, RframeHeight }; // Replay Button
 
-    //Define the ending image bounds on screen
+    //Define the images bounds on screen
     Rectangle EndingbtnBounds = { 0.0f, 0.0f, (float)ImageEnding.width, EndingframeHeight }; // Ending Image
+    Rectangle BbtnBounds = { 0.0f, 0.0f, (float)Background.width, BframeHeight }; // Background Image
+    Rectangle CbtnBounds = { 0.0f, 0.0f, (float)countdown_image.width, CframeHeight }; // Countdown Image
+
     
     int SbtnState = 0;               // Start Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
     bool SbtnAction = false;         // Start Button action should be activated
@@ -508,7 +522,9 @@ int main(void)
                 case TITLE:
                 {
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
-                    DrawText("Our Game Title", 250, 20, 40, PINK);
+                    DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
+
+                    DrawText("Our Game Title", 250, 50, 40, PINK);
                     DrawText("Press START Button !", 280, 120, 20, PINK);
                     //add start button
                     DrawTextureRec(start_button, SsourceRec, (Vector2){ SbtnBounds.x, SbtnBounds.y}, WHITE); // Draw button frame
@@ -534,7 +550,9 @@ int main(void)
                 case PLAYER:
                 {
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
-                    DrawText("Choose Player", 250, 20, 40, PINK);
+                    DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
+
+                    DrawText("Choose Player", 250, 50, 40, PINK);
                     
                     //add 1 player button
                     DrawTextureRec(Oneplayer_button, OnePsourceRec, (Vector2){ OnePbtnBounds.x, OnePbtnBounds.y }, WHITE); // Draw button frame
@@ -575,11 +593,13 @@ int main(void)
                 case MAP_CHOICE:
                 {
                     DrawRectangle(0, 0, screenWidth, screenHeight,DARKBLUE);
-                    DrawText("Choose MAP", 200, 20, 40, PINK);
-                    DrawText("Name MAP 1", 200, 100, 20, PINK);
-                    DrawText("Name MAP 2", 200, 200, 20, PINK);
-                    DrawText("Name MAP 3", 200, 300, 20, PINK);
-                    DrawText("Name MAP 4", 200, 400, 20, PINK);
+                    DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
+
+                    DrawText("Choose MAP", 250, 50, 40, PINK);
+                    DrawText("Name MAP 1", 250, 100, 20, PINK);
+                    DrawText("Name MAP 2", 250, 200, 20, PINK);
+                    DrawText("Name MAP 3", 250, 300, 20, PINK);
+                    DrawText("Name MAP 4", 250, 400, 20, PINK);
 
                     //add music button
                     DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
@@ -609,17 +629,18 @@ int main(void)
                     framesCounter++;
 
                     ClearBackground(DARKBLUE);
+                    DrawTextureRec(countdown_image, CsourceRec, (Vector2){ CbtnBounds.x, CbtnBounds.y }, WHITE); // Draw background
                     if (framesCounter <= 240){
-                        DrawText("Get Ready !", screenWidth/5.0f, screenHeight/2.0f - 50, 80, PINK);
+                        DrawText("Get Ready !", screenWidth/5.0f, screenHeight/2.0f - 50, 80, BEIGE);
                     }else if (framesCounter <= 360){
-                        DrawText("3", screenWidth/2.0f - 30, screenHeight/2.0f - 50, 100, PINK);
+                        DrawText("3", screenWidth/2.0f - 30, screenHeight/2.0f - 50, 100, BEIGE);
                     }else if (framesCounter <= 480){
-                        DrawText("2", screenWidth/2.0f -30, screenHeight/2.0f - 50, 100, PINK);
+                        DrawText("2", screenWidth/2.0f -30, screenHeight/2.0f - 50, 100, BEIGE);
                     }else if (framesCounter <= 600){
-                        DrawText("1", screenWidth/2.0f-30, screenHeight/2.0f - 50 , 100, PINK);
+                        DrawText("1", screenWidth/2.0f -20, screenHeight/2.0f - 50 , 100, BEIGE);
                     }else{
-                        DrawText("GO!", screenWidth/2.0f-60, screenHeight/2.0f - 50, 100, PINK);
-                        DrawText("(PRESS ENTER or TAP to PLAY)", 250, screenHeight/2.0f + 50, 20, PINK);
+                        DrawText("GO!", screenWidth/2.0f-60, screenHeight/2.0f - 50, 100, BEIGE);
+                        DrawText("(PRESS ENTER or TAP to PLAY)", 250, screenHeight/2.0f + 50, 20, BEIGE);
                     }
 
                 } break;
@@ -627,6 +648,8 @@ int main(void)
                 {
                     // TODO: Draw GAMEPLAY screen here!
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
+                    DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
+                 
                     DrawText("GAMEPLAY SCREEN", 250, 20, 40, PINK);
                     DrawText("PRESS ENTER or TAP to JUMP to ENDING SCREEN", 250, 220, 20, PINK);
 
@@ -654,9 +677,8 @@ int main(void)
                 } break;
                 case ENDING:
                 {
-                    // TODO: Draw ENDING screen here!
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
-                    DrawTextureRec(ImageEnding, EndingsourceRec, (Vector2){ EndingbtnBounds.x, EndingbtnBounds.y }, WHITE); // Draw button frame
+                    DrawTextureRec(ImageEnding, EndingsourceRec, (Vector2){ EndingbtnBounds.x, EndingbtnBounds.y }, WHITE); // Draw ending image
 
                     DrawText("THE END", 300, 20, 40, PINK);
 
@@ -694,6 +716,7 @@ int main(void)
     //--------------------------------------------------------------------------------------
 
     //Unloading all loaded data (textures, fonts, audio) here!
+    UnloadTexture(Background);  // Unload replay button texture
     UnloadTexture(start_button);  // Unload start button texture
     UnloadTexture(exit_button);  // Unload exit button texture
     UnloadTexture(music_button);  // Unload music button texture
@@ -701,7 +724,10 @@ int main(void)
     UnloadTexture(exitGame_button);  // Unload exit from Game button texture
     UnloadTexture(Oneplayer_button);  // Unload 1 player button texture
     UnloadTexture(Twoplayers_button);  // Unload 2 players button texture
+    UnloadTexture(ImageEnding);  // Unload ending image texture
     UnloadTexture(replay_button);  // Unload replay button texture
+    UnloadTexture(countdown_image);  // Unload countdown image texture
+
     //UnloadSound(fx_start_Button);  // Unload sound
 
     CloseAudioDevice();     // Close audio device
