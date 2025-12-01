@@ -36,6 +36,7 @@ int main(void)
     Texture2D ImageEnding = LoadTexture("/Users/macair/Desktop/image_ending.png"); // Load Ending image texture
     Texture2D replay_button = LoadTexture("/Users/macair/Desktop/replay_button.png"); // Load replay button texture
     Texture2D countdown_image = LoadTexture("/Users/macair/Desktop/countdown_image.png"); // Load countdown image texture
+    Texture2D MAP_DUCK = LoadTexture("/Users/macair/Desktop/MAP_duck.png"); // Load the image of our first map (duck thief) texture
 
 
     // Define frame rectangle for drawing start button
@@ -67,8 +68,8 @@ int main(void)
     Rectangle TwoPsourceRec = { 0, 0, (float)Twoplayers_button.width, TwoPframeHeight };
 
     // Define frame rectangle for drawing the ending image
-    float EndingframeHeight = (float)screenHeight;
-    Rectangle EndingsourceRec = { 70, screenHeight/2, (float)ImageEnding.width, EndingframeHeight };
+    float EndingframeHeight = (float)ImageEnding.height;
+    Rectangle EndingsourceRec = { 0, 0, (float)ImageEnding.width, EndingframeHeight };
 
     // Define frame rectangle for drawing replay button
     float RframeHeight = (float)replay_button.height;
@@ -82,6 +83,10 @@ int main(void)
     float CframeHeight = (float)countdown_image.height;
     Rectangle CsourceRec = { 0, 0, (float)countdown_image.width, CframeHeight };
 
+    // Define frame rectangle for drawing MAP_DUCK image
+    float DframeHeight = (float)MAP_DUCK.height;
+    Rectangle DsourceRec = { 0, 0, (float)MAP_DUCK.width, DframeHeight };
+
 
     // Define button bounds on screen
     Rectangle SbtnBounds = { screenWidth/2.0f - start_button.width/2.0f, screenHeight/2.0f - start_button.height/2.0f, (float)start_button.width, SframeHeight }; //Start Button
@@ -92,11 +97,13 @@ int main(void)
     Rectangle EGbtnBounds = { 0.0f, screenHeight - exitGame_button.height, (float)exitGame_button.width, EGframeHeight }; // Exit Game Button
     Rectangle MenubtnBounds = { exitGame_button.width, screenHeight - menu_button.height, (float)menu_button.width, MenuframeHeight }; // Menu Button
     Rectangle RbtnBounds = { replay_button.width, screenHeight - replay_button.height, (float)replay_button.width, RframeHeight }; // Replay Button
+    Rectangle DbtnBounds = { 100, 100, (float)MAP_DUCK.width, DframeHeight }; // MAP_DUCK button
 
     //Define the images bounds on screen
     Rectangle EndingbtnBounds = { 0.0f, 0.0f, (float)ImageEnding.width, EndingframeHeight }; // Ending Image
     Rectangle BbtnBounds = { 0.0f, 0.0f, (float)Background.width, BframeHeight }; // Background Image
     Rectangle CbtnBounds = { 0.0f, 0.0f, (float)countdown_image.width, CframeHeight }; // Countdown Image
+    
 
     
     int SbtnState = 0;               // Start Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
@@ -113,14 +120,18 @@ int main(void)
     bool MenubtnAction = false;         // Menu Button action should be activated
     int EGbtnState = 0;               // Exit Game Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
     bool EGbtnAction = false;         // Exit Game Button action should be activated
-    int RbtnState = 0;               // 1 player Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
-    bool RbtnAction = false;         // Music Button action should be activated
+    int RbtnState = 0;               // Replay Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool RbtnAction = false;         // Replay Button action should be activated
+    int DbtnState = 0;               // MAP_DUCK Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool DbtnAction = false;         // MAP_DUCK Button action should be activated
 
     Vector2 mousePoint = { 0.0f, 0.0f }; // IMPORTANT POUR NOUS GUIDER
 
     GameScreen currentScreen = LOGO; 
 
     NbPlayer numberplayer;
+
+    MAP map_choice;
     
     int framesCounter = 0;          // Useful to count frames
 
@@ -142,6 +153,7 @@ int main(void)
         MenubtnAction = false;
         EGbtnAction = false;
         RbtnAction = false; 
+        DbtnAction = false;
 
 
         switch (currentScreen)
@@ -224,7 +236,6 @@ int main(void)
                 {
                     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
                         OnePbtnState = 2;
-                        numberplayer = ONE;
                     } 
                     else OnePbtnState = 1;
 
@@ -237,7 +248,6 @@ int main(void)
                 {
                     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
                         TwoPbtnState = 2;
-                        numberplayer = TWO;
                     } 
                     else TwoPbtnState = 1;
 
@@ -289,12 +299,15 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, OnePbtnBounds))&&(OnePbtnState == 2))
                 {
                     if (framesCounter > 80){
+                        numberplayer = ONE;
                         currentScreen = MAP_CHOICE;
+                        
                     }
                 }
                 if ((CheckCollisionPointRec(mousePoint, TwoPbtnBounds))&&(TwoPbtnState == 2))
                 {
                     if (framesCounter > 80){
+                        numberplayer = TWO;
                         currentScreen = MAP_CHOICE;
                     }
                 }
@@ -313,13 +326,27 @@ int main(void)
             
             case MAP_CHOICE:
             {
-                // TO COMPLETE ! 
-
-                // Press enter to change to COUNTDOWN screen
-                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
+                // Check MAP_DUCK button state
+                if (CheckCollisionPointRec(mousePoint, DbtnBounds))
                 {
-                    currentScreen = COUNTDOWN;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) DbtnState = 2;
+                    else DbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) DbtnAction = true;
                 }
+                else DbtnState = 0;
+
+                // Calculate MAP_DUCK button frame rectangle to draw depending on button state
+                DsourceRec.y = DbtnState*DframeHeight;
+
+                if ((CheckCollisionPointRec(mousePoint, DbtnBounds))&&(DbtnState == 2))
+                {
+                    if (framesCounter > 80){
+                        map_choice = Duck; 
+                        currentScreen = COUNTDOWN;
+                    }
+                }
+                // TO COMPLETE ! 
 
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
@@ -595,11 +622,17 @@ int main(void)
                     DrawRectangle(0, 0, screenWidth, screenHeight,DARKBLUE);
                     DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
 
-                    DrawText("Choose MAP", 250, 50, 40, PINK);
-                    DrawText("Name MAP 1", 250, 100, 20, PINK);
-                    DrawText("Name MAP 2", 250, 200, 20, PINK);
-                    DrawText("Name MAP 3", 250, 300, 20, PINK);
-                    DrawText("Name MAP 4", 250, 400, 20, PINK);
+                    DrawText("Choose MAP", 250, 20, 40, PINK);
+                    DrawText("Name MAP 2", 400, 100, 20, PINK);
+                    DrawText("Name MAP 3", 100, 350, 20, PINK);
+                    DrawText("Name MAP 4", 400, 350, 20, PINK);
+
+                    //add MAP_DUCK button
+                    DrawTextureRec(MAP_DUCK, DsourceRec, (Vector2){ DbtnBounds.x, DbtnBounds.y }, WHITE); // Draw button frame
+                    if (DbtnState == 1)
+                    {
+                        DrawTextureRec(MAP_DUCK, DsourceRec, (Vector2){ DbtnBounds.x, DbtnBounds.y }, DARKGREEN); // Draw button frame
+                    }
 
                     //add music button
                     DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
@@ -680,7 +713,7 @@ int main(void)
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
                     DrawTextureRec(ImageEnding, EndingsourceRec, (Vector2){ EndingbtnBounds.x, EndingbtnBounds.y }, WHITE); // Draw ending image
 
-                    DrawText("THE END", 300, 20, 40, PINK);
+                    DrawText("THE END", 300, 60, 40, PINK);
 
                     //add music button
                     DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
@@ -727,6 +760,7 @@ int main(void)
     UnloadTexture(ImageEnding);  // Unload ending image texture
     UnloadTexture(replay_button);  // Unload replay button texture
     UnloadTexture(countdown_image);  // Unload countdown image texture
+    UnloadTexture(MAP_DUCK);  // Unload MAP_DUCK image texture
 
     //UnloadSound(fx_start_Button);  // Unload sound
 
