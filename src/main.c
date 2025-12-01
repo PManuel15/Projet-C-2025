@@ -5,6 +5,9 @@
 #define PLAYER_JUMP_SPD 800.0f
 #define PLAYER_HOR_SPD 300.0f
 
+bool mort = false;
+bool pausse = false;
+
 //----------------------------------------------------------------------------------
 // Types and Structures Definition
 //----------------------------------------------------------------------------------
@@ -15,6 +18,7 @@ typedef struct Player {
     bool canJump;
     bool canX_R;
     bool canX_L;
+    Rectangle rectP;
 } Player;
 
 typedef struct EnvItem {
@@ -67,7 +71,8 @@ int main(void){
         {{ 1504, 398, 192, 1 }, 1, GRAY },
         {{ -362, 0, 10, 10000 }, 1, GRAY },
         {{ 1248, 206, 128, 70 }, 1, GRAY },
-        {{ 1184, 270, 256, 64 }, 1, GRAY }
+        {{ 1184, 270, 256, 64 }, 1, GRAY },
+        {{ 500, 300, 100 ,100 }, 2, RED}
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
@@ -99,6 +104,11 @@ int main(void){
     while (!WindowShouldClose()){
         // Update
         //----------------------------------------------------------------------------------
+
+        // Mise à jour du rectangle rouge par rapport à la position actuelle du joueur
+        player.rectP = (Rectangle){ player.position.x - 25, player.position.y - 70, 50.0f, 70.0f };
+
+
         float deltaTime = GetFrameTime();
 
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
@@ -110,8 +120,20 @@ int main(void){
 
         if (IsKeyPressed(KEY_R))
         {
+            mort = false;
+            pausse = false;
             camera.zoom = 1.0f;
             player.position = (Vector2){ 150, 500 };
+        }
+
+        if(IsKeyPressed(KEY_P))
+        {
+            pausse = ! pausse;
+            if(mort){
+                mort = false;
+                camera.zoom = 1.0f;
+                player.position = (Vector2){ 150, 500 };
+            }
         }
 
         // Call camera
@@ -125,10 +147,11 @@ int main(void){
             ClearBackground(LIGHTGRAY);
 
             BeginMode2D(camera);
-                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+                DrawRectangleRec(player.rectP, RED);
+                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 
-                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 //DrawCircleV(player.position, 5.0f, GOLD);
                 
 
@@ -154,7 +177,31 @@ int main(void){
                 sourceRecPlayer.width = Perso.width;
             }
 
-            
+            if (pausse)
+            {
+                // Rectangle semi-transparent pour estomper le jeu
+                DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 150});
+
+                // Texte "PAUSE"
+                DrawText("PAUSE",
+                screenWidth/2 - MeasureText("PAUSE", 40)/2,
+                screenHeight/2 - 20,
+                40, WHITE);
+
+                // Instructions pour reprendre
+                DrawText("Appuyez sur P pour reprendre",
+                screenWidth/2 - MeasureText("Appuyez sur P pour reprendre", 20)/2,
+                screenHeight/2 + 20,
+                20, WHITE);
+            }
+
+            if(mort){
+                player.texture=PersoDeath;
+            }
+            else {
+                player.texture=Perso;
+            }
+
             DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
 
         EndDrawing();
@@ -171,12 +218,27 @@ int main(void){
 
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta)
 {
-    if (IsKeyDown(KEY_A) && player->canX_L ) player->position.x -= PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_D) && player->canX_R ) player->position.x += PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_SPACE) && player->canJump)
+    if (IsKeyDown(KEY_A) && player->canX_L && !pausse) player->position.x -= PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_D) && player->canX_R && !pausse) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_SPACE) && player->canJump && !pausse)
     {
         player->speed = -PLAYER_JUMP_SPD;
         player->canJump = false;
+    }
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        Vector2 *p = &(player->position);
+        EnvItem *ei = envItems + i;
+        if(ei->blocking == 2 && (CheckCollisionRecs(ei->rect,player->rectP) ||(ei->blocking &&
+            ei->rect.x <= p->x + 20 &&
+            ei->rect.x + ei->rect.width >= p->x  - 20 &&
+            ei->rect.y >= p->y &&
+            ei->rect.y <= p->y + player->speed*delta))){
+
+            mort = true;
+            pausse = true;
+            break;
+        }
     }
 
     //colition vertical
@@ -198,8 +260,6 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
         }
     }
 
-    
-
     if (!hitObstacleY)
     {
         player->position.y += player->speed*delta;
@@ -208,14 +268,12 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
     }
     else player->canJump = true;
 
-
     //colition horizontale droite
     bool hitObstacleX_R = false;
     float nextX = player->position.x + PLAYER_HOR_SPD * delta;
     for (int i = 0; i < envItemsLength; i++)
     {
         EnvItem *ei = &envItems[i];
-
         if (!ei->blocking) continue;
 
         // Overlap vertical entre joueur et bloc
@@ -236,14 +294,12 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
     }
     player->canX_R = !hitObstacleX_R;
 
-
     //colition horizontale gauche
     bool hitObstacleX_L = false;
     nextX = player->position.x - PLAYER_HOR_SPD * delta;
     for (int i = 0; i < envItemsLength; i++)
     {
         EnvItem *ei = &envItems[i];
-
         if (!ei->blocking) continue;
 
         bool overlapY =
