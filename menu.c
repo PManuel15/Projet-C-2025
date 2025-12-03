@@ -37,6 +37,7 @@ int main(void)
     Texture2D replay_button = LoadTexture("/Users/macair/Desktop/replay_button.png"); // Load replay button texture
     Texture2D countdown_image = LoadTexture("/Users/macair/Desktop/countdown_image.png"); // Load countdown image texture
     Texture2D MAP_DUCK = LoadTexture("/Users/macair/Desktop/MAP_duck.png"); // Load the image of our first map (duck thief) texture
+    Texture2D MAP_SQUIDGAME = LoadTexture("/Users/macair/Desktop/MAP_SquidGame.png"); // Load the image of our second map (Squid Game) texture
 
 
     // Define frame rectangle for drawing start button
@@ -87,6 +88,10 @@ int main(void)
     float DframeHeight = (float)MAP_DUCK.height;
     Rectangle DsourceRec = { 0, 0, (float)MAP_DUCK.width, DframeHeight };
 
+    // Define frame rectangle for drawing MAP_SQUIDGAME image
+    float SGframeHeight = (float)MAP_SQUIDGAME.height;
+    Rectangle SGsourceRec = { 0, 0, (float)MAP_SQUIDGAME.width, SGframeHeight };
+
 
     // Define button bounds on screen
     Rectangle SbtnBounds = { screenWidth/2.0f - start_button.width/2.0f, screenHeight/2.0f - start_button.height/2.0f, (float)start_button.width, SframeHeight }; //Start Button
@@ -97,7 +102,8 @@ int main(void)
     Rectangle EGbtnBounds = { 0.0f, screenHeight - exitGame_button.height, (float)exitGame_button.width, EGframeHeight }; // Exit Game Button
     Rectangle MenubtnBounds = { exitGame_button.width, screenHeight - menu_button.height, (float)menu_button.width, MenuframeHeight }; // Menu Button
     Rectangle RbtnBounds = { replay_button.width, screenHeight - replay_button.height, (float)replay_button.width, RframeHeight }; // Replay Button
-    Rectangle DbtnBounds = { 100, 100, (float)MAP_DUCK.width, DframeHeight }; // MAP_DUCK button
+    Rectangle DbtnBounds = { 150, 100, (float)MAP_DUCK.width, DframeHeight }; // MAP_DUCK button
+    Rectangle SGbtnBounds = { 450 , 100, (float)MAP_SQUIDGAME.width, SGframeHeight }; // MAP_SQUIDGAME button
 
     //Define the images bounds on screen
     Rectangle EndingbtnBounds = { 0.0f, 0.0f, (float)ImageEnding.width, EndingframeHeight }; // Ending Image
@@ -124,6 +130,8 @@ int main(void)
     bool RbtnAction = false;         // Replay Button action should be activated
     int DbtnState = 0;               // MAP_DUCK Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
     bool DbtnAction = false;         // MAP_DUCK Button action should be activated
+    int SGbtnState = 0;               // MAP_SQUIDGAME Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool SGbtnAction = false;         // MAP_SQUIDGAME Button action should be activated
 
     Vector2 mousePoint = { 0.0f, 0.0f }; // IMPORTANT POUR NOUS GUIDER
 
@@ -154,6 +162,7 @@ int main(void)
         EGbtnAction = false;
         RbtnAction = false; 
         DbtnAction = false;
+        SGbtnAction = false;
 
 
         switch (currentScreen)
@@ -172,6 +181,7 @@ int main(void)
             
             case TITLE:
             {
+                framesCounter++;
                 // Check Start button state
                 if (CheckCollisionPointRec(mousePoint, SbtnBounds))
                 {
@@ -298,16 +308,16 @@ int main(void)
 
                 if ((CheckCollisionPointRec(mousePoint, OnePbtnBounds))&&(OnePbtnState == 2))
                 {
+                    numberplayer = ONE;
                     if (framesCounter > 80){
-                        numberplayer = ONE;
                         currentScreen = MAP_CHOICE;
                         
                     }
                 }
                 if ((CheckCollisionPointRec(mousePoint, TwoPbtnBounds))&&(TwoPbtnState == 2))
                 {
+                    numberplayer = TWO;
                     if (framesCounter > 80){
-                        numberplayer = TWO;
                         currentScreen = MAP_CHOICE;
                     }
                 }
@@ -336,17 +346,40 @@ int main(void)
                 }
                 else DbtnState = 0;
 
+                // Check MAP_SQUIDGAME button state
+                if (CheckCollisionPointRec(mousePoint, SGbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) SGbtnState = 2;
+                    else SGbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) SGbtnAction = true;
+                }
+                else SGbtnState = 0;
+
                 // Calculate MAP_DUCK button frame rectangle to draw depending on button state
                 DsourceRec.y = DbtnState*DframeHeight;
 
-                if ((CheckCollisionPointRec(mousePoint, DbtnBounds))&&(DbtnState == 2))
+                // Calculate MAP_SQUIDGAME button frame rectangle to draw depending on button state
+                SGsourceRec.y = SGbtnState*SGframeHeight;
+
+                if ((CheckCollisionPointRec(mousePoint, SGbtnBounds))&&(SGbtnState == 2))
                 {
-                    if (framesCounter > 80){
-                        map_choice = Duck; 
+                    map_choice = SquidGame;
+                    if (framesCounter > 80){ 
                         currentScreen = COUNTDOWN;
                     }
+                
                 }
-                // TO COMPLETE ! 
+
+                if ((CheckCollisionPointRec(mousePoint, DbtnBounds))&&(DbtnState == 2))
+                {
+                    map_choice = Duck;
+                    if (framesCounter > 80){ 
+                        currentScreen = COUNTDOWN;
+                    }
+        
+                }
+                // 2 MAPS TO COMPLETE ! 
 
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
@@ -402,8 +435,7 @@ int main(void)
             {
                 framesCounter++;
 
-                // Press enter to change to ENDING screen
-                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
+                if (framesCounter > 480)
                 {
                     currentScreen = GAMEPLAY;
                 }
@@ -623,15 +655,21 @@ int main(void)
                     DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
 
                     DrawText("Choose MAP", 250, 20, 40, PINK);
-                    DrawText("Name MAP 2", 400, 100, 20, PINK);
-                    DrawText("Name MAP 3", 100, 350, 20, PINK);
-                    DrawText("Name MAP 4", 400, 350, 20, PINK);
+                    DrawText("Duck Thief MAP", 160, 260, 20, WHITE);
+                    DrawText("Squid Game MAP", 460, 260, 20, WHITE);
 
                     //add MAP_DUCK button
                     DrawTextureRec(MAP_DUCK, DsourceRec, (Vector2){ DbtnBounds.x, DbtnBounds.y }, WHITE); // Draw button frame
                     if (DbtnState == 1)
                     {
                         DrawTextureRec(MAP_DUCK, DsourceRec, (Vector2){ DbtnBounds.x, DbtnBounds.y }, DARKGREEN); // Draw button frame
+                    }
+
+                    //add MAP_SQUIDGAME button
+                    DrawTextureRec(MAP_SQUIDGAME, SGsourceRec, (Vector2){ SGbtnBounds.x, SGbtnBounds.y }, WHITE); // Draw button frame
+                    if (SGbtnState == 1)
+                    {
+                        DrawTextureRec(MAP_SQUIDGAME, SGsourceRec, (Vector2){ SGbtnBounds.x, SGbtnBounds.y }, SKYBLUE); // Draw button frame
                     }
 
                     //add music button
@@ -659,21 +697,20 @@ int main(void)
 
                 case COUNTDOWN:
                 {
-                    framesCounter++;
 
                     ClearBackground(DARKBLUE);
                     DrawTextureRec(countdown_image, CsourceRec, (Vector2){ CbtnBounds.x, CbtnBounds.y }, WHITE); // Draw background
                     if (framesCounter <= 240){
                         DrawText("Get Ready !", screenWidth/5.0f, screenHeight/2.0f - 50, 80, BEIGE);
-                    }else if (framesCounter <= 360){
+                    }else if (framesCounter <= 300){
                         DrawText("3", screenWidth/2.0f - 30, screenHeight/2.0f - 50, 100, BEIGE);
-                    }else if (framesCounter <= 480){
+                    }else if (framesCounter <= 360){
                         DrawText("2", screenWidth/2.0f -30, screenHeight/2.0f - 50, 100, BEIGE);
-                    }else if (framesCounter <= 600){
+                    }else if (framesCounter <= 420){
                         DrawText("1", screenWidth/2.0f -20, screenHeight/2.0f - 50 , 100, BEIGE);
                     }else{
                         DrawText("GO!", screenWidth/2.0f-60, screenHeight/2.0f - 50, 100, BEIGE);
-                        DrawText("(PRESS ENTER or TAP to PLAY)", 250, screenHeight/2.0f + 50, 20, BEIGE);
+                        //DrawText("(PRESS ENTER or TAP to PLAY)", 250, screenHeight/2.0f + 50, 20, BEIGE);
                     }
 
                 } break;
@@ -761,6 +798,7 @@ int main(void)
     UnloadTexture(replay_button);  // Unload replay button texture
     UnloadTexture(countdown_image);  // Unload countdown image texture
     UnloadTexture(MAP_DUCK);  // Unload MAP_DUCK image texture
+    UnloadTexture(MAP_SQUIDGAME);  // Unload MAP_SQUIDGAME image texture
 
     //UnloadSound(fx_start_Button);  // Unload sound
 
