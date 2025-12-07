@@ -18,15 +18,11 @@ typedef struct Player {
     bool canJump;
     bool canX_R;
     bool canX_L;
-<<<<<<< HEAD
     Rectangle cameraPlayerACT;
     Rectangle cameraPlayer;
     Rectangle cameraPlayerUP;
     Rectangle cameraPlayerDOWN;
-||||||| 2b63df4
-=======
     Rectangle rectP;
->>>>>>> c8507f7a8ca55ca86aba95e2dd94352e11415ef7
 } Player;
 
 typedef struct EnvItem {
@@ -58,7 +54,8 @@ int main(void){
     Texture2D PersoDeath = LoadTexture("../image/canard/canard_4.png");
     Texture2D PersoTaunt = LoadTexture("../image/canard/canard_5.png");
 
-    Texture2D backG = LoadTexture("../image/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
+    //Texture2D backG = LoadTexture("../image/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
+    Texture2D backG = LoadTexture("../image/parallax_industrial_ani_numeros texture.png"); // 1 cube de 32 pixel <=> 64 pixel
 
      //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
@@ -91,7 +88,7 @@ int main(void){
         {{ -362, 0, 10, 10000 }, 1, GRAY },
         {{ 1248, 206, 128, 70 }, 1, GRAY },
         {{ 1184, 270, 256, 64 }, 1, GRAY },
-        {{ 500, 300, 100 ,100 }, 2, RED}
+        {{ 544, 280, 128 ,128 }, 2, RED}
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
@@ -124,7 +121,7 @@ int main(void){
         //----------------------------------------------------------------------------------
 
         // Mise à jour du rectangle rouge par rapport à la position actuelle du joueur
-        player.rectP = (Rectangle){ player.position.x - 25, player.position.y - 70, 50.0f, 70.0f };
+        player.rectP = (Rectangle){ player.position.x - 21, player.position.y - 65, 45.0f, 65.0f };
 
 
         float deltaTime = GetFrameTime();
@@ -165,18 +162,12 @@ int main(void){
             ClearBackground(LIGHTGRAY);
 
             BeginMode2D(camera);
-<<<<<<< HEAD
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
-||||||| 2b63df4
-                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
-=======
-                DrawRectangleRec(player.rectP, RED);
-                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
->>>>>>> c8507f7a8ca55ca86aba95e2dd94352e11415ef7
-                for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 
+                for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
+                DrawRectangleRec(player.rectP, RED);
                 //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
-                //DrawCircleV(player.position, 5.0f, GOLD);
+                DrawCircleV(player.position, 5.0f, GOLD);
                 
 
             EndMode2D();
@@ -201,13 +192,9 @@ int main(void){
                 sourceRecPlayer.width = Perso.width;
             }
 
-<<<<<<< HEAD
             
             DrawTexturePro(player.texture, sourceRecPlayer, player.cameraPlayerACT, originPlayer, 0, WHITE);
-||||||| 2b63df4
             
-            DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
-=======
             if (pausse)
             {
                 // Rectangle semi-transparent pour estomper le jeu
@@ -233,8 +220,7 @@ int main(void){
                 player.texture=Perso;
             }
 
-            DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
->>>>>>> c8507f7a8ca55ca86aba95e2dd94352e11415ef7
+            //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
