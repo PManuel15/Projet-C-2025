@@ -139,10 +139,10 @@ int main(void){
             ClearBackground(LIGHTGRAY);
 
             BeginMode2D(camera);
-                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 
-                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 //DrawCircleV(player.position, 5.0f, GOLD);
                 
 
