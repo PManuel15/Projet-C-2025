@@ -79,7 +79,7 @@ int main(void){
 
     //positionnement des colitions (se sont des rectangles)
     EnvItem envItems[] = {
-        {{ -410, 526, 10000, 200 }, 1, GRAY },
+        {{ -410, 526, 10000, 200 }, 1, BLANK },
         {{ 928, 398, 192, 140 }, 1, GRAY },
         {{ 13, 305, 292, 1 }, 1, GRAY },
         {{ 115, 65, 92, 260 }, 1, GRAY },
@@ -172,7 +172,11 @@ int main(void){
 
             EndMode2D();
 
-            if (IsKeyDown(KEY_W)) {
+            if(mort){
+                player.speed = 0;
+                player.texture=PersoDeath;
+            }
+            else if (IsKeyDown(KEY_W)) {
                 player.texture = PersoUP;
             }
             else if (IsKeyDown(KEY_S)) {
@@ -192,7 +196,6 @@ int main(void){
                 sourceRecPlayer.width = Perso.width;
             }
 
-            
             DrawTexturePro(player.texture, sourceRecPlayer, player.cameraPlayerACT, originPlayer, 0, WHITE);
             
             if (pausse)
