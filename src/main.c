@@ -173,7 +173,6 @@ int main(void){
             EndMode2D();
 
             if(mort){
-                player.speed = 0;
                 player.texture=PersoDeath;
             }
             else if (IsKeyDown(KEY_W)) {
