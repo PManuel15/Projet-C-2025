@@ -88,7 +88,19 @@ int main(void){
         {{ -362, 0, 10, 10000 }, 1, GRAY },
         {{ 1248, 206, 128, 70 }, 1, GRAY },
         {{ 1184, 270, 256, 64 }, 1, GRAY },
-        {{ 544, 280, 128 ,128 }, 2, RED}
+        {{ 544, 270, 128 ,128 }, 2, RED},
+        {{ 1504, 398, 192 ,1 }, 1, GRAY},
+        {{ 1504, 142, 64 ,192 }, 1, GRAY},
+        {{ 1760, 462, 192 ,1 }, 1, GRAY},
+        {{ 2016, 334, 192 ,128 }, 1, GRAY},
+        {{ 2336, 206, 192 ,128 }, 1, GRAY},
+        {{ 2784, 270, 192 ,260 }, 1, GRAY},
+        {{ 3232, 270, 64 ,1 }, 1, GRAY},
+        {{ 3488, 206, 64 ,1 }, 1, GRAY},
+        {{ 3680, 142, 64 ,1 }, 1, GRAY},
+        {{ 3808, 14, 64 ,1 }, 1, GRAY},
+        {{ 4000, -114, 1280 ,128 }, 1, GRAY},
+        {{ 3744, 462, 10000 ,80 }, 1, GRAY}
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
@@ -162,12 +174,12 @@ int main(void){
             ClearBackground(LIGHTGRAY);
 
             BeginMode2D(camera);
-                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 
                 for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
-                DrawRectangleRec(player.rectP, RED);
-                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
-                DrawCircleV(player.position, 5.0f, GOLD);
+                DrawRectangleRec(player.rectP, BLANK);
+                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+                //DrawCircleV(player.position, 5.0f, GOLD);
                 
 
             EndMode2D();
