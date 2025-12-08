@@ -211,7 +211,7 @@ int main(void){
             
             if (pausse)
             {
-                player.speed = 0;
+                if (player.speed>0){player.speed = 0;}
                 // Rectangle semi-transparent pour estomper le jeu
                 DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 150});
 
