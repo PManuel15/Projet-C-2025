@@ -12,25 +12,7 @@ bool pausse = false;
 //----------------------------------------------------------------------------------
 // Types and Structures Definition
 //----------------------------------------------------------------------------------
-typedef struct Player {
-    Vector2 position;
-    Texture2D texture;
-    float speed;
-    bool canJump;
-    bool canX_R;
-    bool canX_L;
-    Rectangle cameraPlayerACT;
-    Rectangle cameraPlayer;
-    Rectangle cameraPlayerUP;
-    Rectangle cameraPlayerDOWN;
-    Rectangle rectP;
-} Player;
 
-typedef struct EnvItem {
-    Rectangle rect;
-    int blocking;
-    Color color;
-} EnvItem;
 
 //----------------------------------------------------------------------------------
 // Module Functions Declaration
@@ -40,7 +22,7 @@ void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
-int carte_vodka(void){
+int carte_vodka(){
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
