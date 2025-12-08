@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "raymath.h"
+#include "carte_vodka.h"
 
 #define G 2000
 #define PLAYER_JUMP_SPD 800.0f
@@ -39,7 +40,7 @@ void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
-int main(void){
+int carte_vodka(void){
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
@@ -48,14 +49,17 @@ int main(void){
     InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
     //chargement des textures
-    Texture2D Perso = LoadTexture("../image/canard/canard_1.png");
-    Texture2D PersoDOWN = LoadTexture("../image/canard/canard_3.png");
-    Texture2D PersoUP = LoadTexture("../image/canard/canard_2.png");
-    Texture2D PersoDeath = LoadTexture("../image/canard/canard_4.png");
-    Texture2D PersoTaunt = LoadTexture("../image/canard/canard_5.png");
+    //    Texture2D Perso = LoadTexture("../image/carte_vodka/canard/canard_1.png");
 
-    //Texture2D backG = LoadTexture("../image/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
-    Texture2D backG = LoadTexture("../image/parallax_industrial_ani_numeros texture.png"); // 1 cube de 32 pixel <=> 64 pixel
+    Texture2D Perso = LoadTexture("../image/carte_vodka/canard/canard_1.png");
+    Texture2D PersoDeath = LoadTexture("../image/carte_vodka/canard/canard_4.png");
+
+    Texture2D PersoDOWN = LoadTexture("../image/carte_vodka/canard/canard_3.png");
+    Texture2D PersoUP = LoadTexture("../image/carte_vodka/canard/canard_2.png");
+    Texture2D PersoTaunt = LoadTexture("../image/carte_vodka/canard/canard_5.png");
+
+    Texture2D backG = LoadTexture("../image/carte_vodka/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
+    //Texture2D backG = LoadTexture("../image/parallax_industrial_ani_numeros texture.png"); // 1 cube de 32 pixel <=> 64 pixel
 
      //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
@@ -177,7 +181,7 @@ int main(void){
                 //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 
                 for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
-                DrawRectangleRec(player.rectP, BLANK);
+                DrawRectangleRec(player.rectP, RED);
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 //DrawCircleV(player.position, 5.0f, GOLD);
                 
