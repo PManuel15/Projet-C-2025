@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include <unistd.h>
 
 //------------------------------------------------------------------------------------------
 // Types and Structures Definition
@@ -193,6 +194,7 @@ int main(void)
     MAP map_choice;
     
     int framesCounter = 0;          // Useful to count frames
+    int framesCounterCuntdown = 0;  // Useful to count frames for our countdown
 
     SetTargetFPS(60);               // Set desired framerate (frames-per-second)
     //--------------------------------------------------------------------------------------
@@ -226,7 +228,7 @@ int main(void)
 
                 framesCounter++;    // Count frames
 
-                // Wait for 2 seconds (120 frames) before jumping to TITLE screen
+                // Wait for 2 seconds (120 frames) before jumping to REGLES screen
                 if (framesCounter > 120)
                 {
                     currentScreen = REGLES;
@@ -292,7 +294,7 @@ int main(void)
 
                 if ((CheckCollisionPointRec(mousePoint, SbtnBounds))&&(SbtnState == 2))
                 {
-                    if (framesCounter > 80){
+                    if (framesCounter > 120){
                         currentScreen = PLAYER;
                     }
                 }
@@ -602,10 +604,12 @@ int main(void)
 
             case COUNTDOWN:
             {
-                framesCounter++;
+                
+                framesCounterCuntdown++;
 
-                if (framesCounter > 500)
+                if (framesCounterCuntdown > 300)
                 {
+                    framesCounterCuntdown = 0;
                     currentScreen = GAMEPLAY;
                 }
 
@@ -946,13 +950,13 @@ int main(void)
                 {
     
                     DrawTextureRec(countdown_image, CsourceRec, (Vector2){ CbtnBounds.x, CbtnBounds.y }, WHITE); // Draw background
-                    if (framesCounter <= 240){
+                    if (framesCounterCuntdown <= 60){
                         DrawText("Get Ready !", screenWidth/5.0f, screenHeight/2.0f - 50, 80, BEIGE);
-                    }else if (framesCounter <= 300){
+                    }else if (framesCounterCuntdown <= 120){
                         DrawText("3", screenWidth/2.0f - 30, screenHeight/2.0f - 50, 100, BEIGE);
-                    }else if (framesCounter <= 360){
+                    }else if (framesCounterCuntdown <= 180){
                         DrawText("2", screenWidth/2.0f -30, screenHeight/2.0f - 50, 100, BEIGE);
-                    }else if (framesCounter <= 420){
+                    }else if (framesCounterCuntdown <= 240){
                         DrawText("1", screenWidth/2.0f -20, screenHeight/2.0f - 50 , 100, BEIGE);
                     }else{
                         DrawText("GO!", screenWidth/2.0f-60, screenHeight/2.0f - 50, 100, BEIGE);
