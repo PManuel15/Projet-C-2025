@@ -8,7 +8,6 @@
 
 bool mort = false;
 bool pause = false;
-bool findujeu = false;
 
 //----------------------------------------------------------------------------------
 // Types and Structures Definition
@@ -24,6 +23,7 @@ void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int
 // Program main entry point
 //------------------------------------------------------------------------------------
 int carte_vodka(){
+    bool findujeu = false;
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
@@ -246,6 +246,7 @@ int carte_vodka(){
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
+    findujeu = false;
     UnloadTexture(Perso);
     UnloadTexture(PersoUP);
     UnloadTexture(PersoDOWN);

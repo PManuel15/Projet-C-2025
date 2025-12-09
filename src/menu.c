@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "carte_vodka.h"
+#include <unistd.h>
 
 //------------------------------------------------------------------------------------------
 // Types and Structures Definition
@@ -8,7 +9,7 @@ typedef enum GameScreen { LOGO = 0, REGLES, TITLE, PLAYER, MAP_CHOICE, STORY, CO
 
 typedef enum NbPlayer { ONE = 1, TWO = 2 } NbPlayer;
 
-typedef enum MAP {Duck, SquidGame, Psych, Polytech} MAP;
+typedef enum MAP {Duck, SquidGame, Psych, Polytech, NONE} MAP;
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -194,6 +195,7 @@ int main(void)
     MAP map_choice;
     
     int framesCounter = 0;          // Useful to count frames
+    int framesCounterCuntdown = 0;  // Useful to count frames for our countdown
 
     SetTargetFPS(60);               // Set desired framerate (frames-per-second)
     //--------------------------------------------------------------------------------------
@@ -227,7 +229,7 @@ int main(void)
 
                 framesCounter++;    // Count frames
 
-                // Wait for 2 seconds (120 frames) before jumping to TITLE screen
+                // Wait for 2 seconds (120 frames) before jumping to REGLES screen
                 if (framesCounter > 120)
                 {
                     currentScreen = REGLES;
@@ -239,6 +241,7 @@ int main(void)
                 // Press enter to change to TITLE screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
+                    usleep(350000);
                     currentScreen = TITLE;
                 }
             } break;
@@ -293,7 +296,8 @@ int main(void)
 
                 if ((CheckCollisionPointRec(mousePoint, SbtnBounds))&&(SbtnState == 2))
                 {
-                    if (framesCounter > 80){
+                    if (framesCounter > 120){
+                        usleep(450000);
                         currentScreen = PLAYER;
                     }
                 }
@@ -374,6 +378,7 @@ int main(void)
                 {
                     numberplayer = ONE;
                     if (framesCounter > 80){
+                        usleep(450000);
                         currentScreen = MAP_CHOICE;
                         
                     }
@@ -382,12 +387,14 @@ int main(void)
                 {
                     numberplayer = TWO;
                     if (framesCounter > 80){
+                        usleep(450000);
                         currentScreen = MAP_CHOICE;
                     }
                 }
                 if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
                 {
                     if (framesCounter > 80){
+                        usleep(450000);
                         currentScreen = TITLE;
                     }
                 }
@@ -458,6 +465,7 @@ int main(void)
                 {
                     map_choice = SquidGame;
                     if (framesCounter > 80){ 
+                        usleep(450000);
                         currentScreen = STORY;
                     }
                 
@@ -467,6 +475,7 @@ int main(void)
                 {
                     map_choice = Duck;
                     if (framesCounter > 80){ 
+                        usleep(450000);
                         currentScreen = STORY;
                     }
         
@@ -475,7 +484,8 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, PbtnBounds))&&(PbtnState == 2))
                 {
                     map_choice = Psych;
-                    if (framesCounter > 80){ 
+                    if (framesCounter > 80){
+                        usleep(450000);
                         currentScreen = STORY;
                     }
         
@@ -484,7 +494,8 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, PopobtnBounds))&&(PopobtnState == 2))
                 {
                     map_choice = Polytech;
-                    if (framesCounter > 80){ 
+                    if (framesCounter > 80){
+                        usleep(450000); 
                         currentScreen = STORY;
                     }
         
@@ -532,6 +543,7 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
                 {
                     if (framesCounter > 80){
+                        usleep(450000);
                         currentScreen = TITLE;
                     }
                 }
@@ -548,6 +560,7 @@ int main(void)
                 // Press enter to change to ENDING screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
+                    usleep(450000);
                     currentScreen = COUNTDOWN;
                 }
 
@@ -591,6 +604,7 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
                 {
                     if (framesCounter > 80){
+                        usleep(450000);
                         currentScreen = TITLE;
                     }
                 }
@@ -603,10 +617,12 @@ int main(void)
 
             case COUNTDOWN:
             {
-                framesCounter++;
+                
+                framesCounterCuntdown++;
 
-                if (framesCounter > 500)
+                if (framesCounterCuntdown > 300)
                 {
+                    framesCounterCuntdown = 0;
                     currentScreen = GAMEPLAY;
                 }
 
@@ -615,11 +631,15 @@ int main(void)
             case GAMEPLAY:
             {
                 // TO COMPLETE !
-                if (map_choice == Duck){carte_vodka();}
+                if (map_choice == Duck){
+                    map_choice = NONE;
+                    carte_vodka();
+                }
 
                 // Press enter to change to ENDING screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
+                    usleep(450000);
                     currentScreen = ENDING;
                 }
 
@@ -663,6 +683,7 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
                 {
                     if (framesCounter > 80){
+                        usleep(450000);
                         currentScreen = TITLE;
                     }
                 }
@@ -716,6 +737,7 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, RbtnBounds))&&(RbtnState == 2))
                 {
                     if (framesCounter > 80){
+                        usleep(450000);
                         currentScreen = TITLE;
                     }
                 }
@@ -948,13 +970,13 @@ int main(void)
                 {
     
                     DrawTextureRec(countdown_image, CsourceRec, (Vector2){ CbtnBounds.x, CbtnBounds.y }, WHITE); // Draw background
-                    if (framesCounter <= 240){
+                    if (framesCounterCuntdown <= 60){
                         DrawText("Get Ready !", screenWidth/5.0f, screenHeight/2.0f - 50, 80, BEIGE);
-                    }else if (framesCounter <= 300){
+                    }else if (framesCounterCuntdown <= 120){
                         DrawText("3", screenWidth/2.0f - 30, screenHeight/2.0f - 50, 100, BEIGE);
-                    }else if (framesCounter <= 360){
+                    }else if (framesCounterCuntdown <= 180){
                         DrawText("2", screenWidth/2.0f -30, screenHeight/2.0f - 50, 100, BEIGE);
-                    }else if (framesCounter <= 420){
+                    }else if (framesCounterCuntdown <= 240){
                         DrawText("1", screenWidth/2.0f -20, screenHeight/2.0f - 50 , 100, BEIGE);
                     }else{
                         DrawText("GO!", screenWidth/2.0f-60, screenHeight/2.0f - 50, 100, BEIGE);
