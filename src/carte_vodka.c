@@ -44,8 +44,8 @@ int carte_vodka(){
     Texture2D backG = LoadTexture("../image/carte_vodka/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
     //Texture2D backG = LoadTexture("../image/parallax_industrial_ani_numeros texture.png"); // 1 cube de 32 pixel <=> 64 pixel
 
-     //création des valeurs pour l'affichage du jouer
-     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
+    //création des valeurs pour l'affichage du jouer
+    Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
     Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.475f, Perso.width, Perso.height };
     Rectangle destRecPlayerUP = { screenWidth/2.0f, screenHeight/1.257f, Perso.width, Perso.height };
     Rectangle destRecPlayerDown = { screenWidth/2.0f, screenHeight/1.955f, Perso.width, Perso.height };
