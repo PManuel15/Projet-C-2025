@@ -7,7 +7,8 @@
 #define PLAYER_HOR_SPD 300.0f
 
 bool mort = false;
-bool pausse = false;
+bool pause = false;
+bool findujeu = false;
 
 //----------------------------------------------------------------------------------
 // Types and Structures Definition
@@ -26,9 +27,9 @@ int carte_vodka(){
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
-    const int screenHeight = 450;
+    const int screenHeight = 600;
 
-    InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
+    //InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
     //chargement des textures
     //    Texture2D Perso = LoadTexture("../image/carte_vodka/canard/canard_1.png");
@@ -44,10 +45,10 @@ int carte_vodka(){
     //Texture2D backG = LoadTexture("../image/parallax_industrial_ani_numeros texture.png"); // 1 cube de 32 pixel <=> 64 pixel
 
      //création des valeurs pour l'affichage du jouer
-    Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
+     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
     Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.475f, Perso.width, Perso.height };
-    Rectangle destRecPlayerUP = { screenWidth/2.0f, screenHeight/1.2f, Perso.width, Perso.height };
-    Rectangle destRecPlayerDown = { screenWidth/2.0f, screenHeight/2.2f, Perso.width, Perso.height };
+    Rectangle destRecPlayerUP = { screenWidth/2.0f, screenHeight/1.257f, Perso.width, Perso.height };
+    Rectangle destRecPlayerDown = { screenWidth/2.0f, screenHeight/1.955f, Perso.width, Perso.height };
     Vector2 originPlayer = { Perso.width/2, Perso.height };
 
     //les valeur du personnage sont initialisé
@@ -102,7 +103,7 @@ int carte_vodka(){
     
     //création des valeurs pour l'affichage du background
     Rectangle sourceRecbackG = { 0.0f, 0.0f, backG.width, backG.height };
-    Rectangle destRecbackG = { -750, -718, backG.width*2, backG.height*2 };
+    Rectangle destRecbackG = { -750, -691, backG.width*2, backG.height*2 };
     Vector2 originback = { 50, 100};
 
    
@@ -114,7 +115,7 @@ int carte_vodka(){
     //--------------------------------------------------------------------------------------
 
     // Main game loop
-    while (!WindowShouldClose()){
+    while (!findujeu){
         // Update
         //----------------------------------------------------------------------------------
 
@@ -134,18 +135,26 @@ int carte_vodka(){
         if (IsKeyPressed(KEY_R))
         {
             mort = false;
-            pausse = false;
+            pause = false;
             camera.zoom = 1.0f;
             player.position = (Vector2){ 150, 500 };
         }
 
         if(IsKeyPressed(KEY_P))
         {
-            pausse = ! pausse;
+            pause = ! pause;
             if(mort){
                 mort = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 150, 500 };
+            }
+        }
+
+        if(IsKeyPressed(KEY_F)){  
+            if(pause){
+                pause = ! pause;
+                mort = false;
+                findujeu = true;
             }
         }
 
@@ -195,7 +204,7 @@ int carte_vodka(){
 
             DrawTexturePro(player.texture, sourceRecPlayer, player.cameraPlayerACT, originPlayer, 0, WHITE);
             
-            if (pausse)
+            if (pause)
             {
                 if (player.speed>0){player.speed = 0;}
                 // Rectangle semi-transparent pour estomper le jeu
@@ -212,6 +221,14 @@ int carte_vodka(){
                 screenWidth/2 - MeasureText("Appuyez sur P pour reprendre", 20)/2,
                 screenHeight/2 + 20,
                 20, WHITE);
+
+                // Instructions pour reprendre
+                DrawText("Appuyez sur F pour fin",
+                screenWidth/1.5 - MeasureText("Appuyez sur F pour fin", 20)/2,
+                screenHeight/2 + 20,
+                20, WHITE);
+
+
             }
 
             if(mort){
@@ -235,7 +252,7 @@ int carte_vodka(){
     UnloadTexture(PersoDeath);
     UnloadTexture(PersoTaunt);
 
-    CloseWindow();        // Close window and OpenGL context
+    //CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
     
     return 0;
@@ -243,9 +260,9 @@ int carte_vodka(){
 
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta)
 {
-    if (IsKeyDown(KEY_A) && player->canX_L && !pausse) player->position.x -= PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_D) && player->canX_R && !pausse) player->position.x += PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_SPACE) && player->canJump && !pausse)
+    if (IsKeyDown(KEY_A) && player->canX_L && !pause) player->position.x -= PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_D) && player->canX_R && !pause) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_SPACE) && player->canJump && !pause)
     {
         player->speed = -PLAYER_JUMP_SPD;
         player->canJump = false;
@@ -261,7 +278,7 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
             ei->rect.y <= p->y + player->speed*delta))){
 
             mort = true;
-            pausse = true;
+            pause = true;
             break;
         }
     }
@@ -366,3 +383,5 @@ void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int
         camera->target.y = player->position.y-80;
     }
 }
+
+// if (map_choice == Duck){carte_vodka();}
