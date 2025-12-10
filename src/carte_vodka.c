@@ -1,0 +1,388 @@
+#include "raylib.h"
+#include "raymath.h"
+#include "carte_vodka.h"
+
+#define G 2000
+#define PLAYER_JUMP_SPD 800.0f
+#define PLAYER_HOR_SPD 300.0f
+
+bool mort = false;
+bool pause = false;
+
+//----------------------------------------------------------------------------------
+// Types and Structures Definition
+//----------------------------------------------------------------------------------
+
+
+//----------------------------------------------------------------------------------
+// Module Functions Declaration
+//----------------------------------------------------------------------------------
+void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta);
+void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);void UpdateCameraCenterInsideMap(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
+//------------------------------------------------------------------------------------
+// Program main entry point
+//------------------------------------------------------------------------------------
+int carte_vodka(){
+    bool findujeu = false;
+    // Initialization
+    //--------------------------------------------------------------------------------------
+    const int screenWidth = 800;
+    const int screenHeight = 600;
+
+    //InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
+
+    //chargement des textures
+    //    Texture2D Perso = LoadTexture("../image/carte_vodka/canard/canard_1.png");
+
+    Texture2D Perso = LoadTexture("../image/carte_vodka/canard/canard_1.png");
+    Texture2D PersoDeath = LoadTexture("../image/carte_vodka/canard/canard_4.png");
+
+    Texture2D PersoDOWN = LoadTexture("../image/carte_vodka/canard/canard_3.png");
+    Texture2D PersoUP = LoadTexture("../image/carte_vodka/canard/canard_2.png");
+    Texture2D PersoTaunt = LoadTexture("../image/carte_vodka/canard/canard_5.png");
+
+    Texture2D backG = LoadTexture("../image/carte_vodka/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
+    //Texture2D backG = LoadTexture("../image/parallax_industrial_ani_numeros texture.png"); // 1 cube de 32 pixel <=> 64 pixel
+
+    //création des valeurs pour l'affichage du jouer
+    Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
+    Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.475f, Perso.width, Perso.height };
+    Rectangle destRecPlayerUP = { screenWidth/2.0f, screenHeight/1.257f, Perso.width, Perso.height };
+    Rectangle destRecPlayerDown = { screenWidth/2.0f, screenHeight/1.955f, Perso.width, Perso.height };
+    Vector2 originPlayer = { Perso.width/2, Perso.height };
+
+    //les valeur du personnage sont initialisé
+    Player player = { 0 };
+    player.position = (Vector2){ 150, 500 };
+    player.texture = Perso;
+    player.speed = 0;
+    player.canJump = false;
+    player.canX_L = false;
+    player.canX_R = false;
+    player.cameraPlayerACT = destRecPlayer;
+    player.cameraPlayer = destRecPlayer;
+    player.cameraPlayerUP = destRecPlayerUP;
+    player.cameraPlayerDOWN = destRecPlayerDown;
+
+    //positionnement des colitions (se sont des rectangles)
+    EnvItem envItems[] = {
+        {{ -410, 526, 10000, 200 }, 1, BLANK },
+        {{ 928, 398, 192, 140 }, 1, GRAY },
+        {{ 13, 305, 292, 1 }, 1, GRAY },
+        {{ 115, 65, 92, 260 }, 1, GRAY },
+        {{ 288, 462, 192, 1 }, 1, GRAY },
+        {{ 1504, 398, 192, 1 }, 1, GRAY },
+        {{ -362, 0, 10, 10000 }, 1, GRAY },
+        {{ 1248, 206, 128, 70 }, 1, GRAY },
+        {{ 1184, 270, 256, 64 }, 1, GRAY },
+        {{ 544, 270, 128 ,128 }, 2, RED},
+        {{ 1504, 398, 192 ,1 }, 1, GRAY},
+        {{ 1504, 142, 64 ,192 }, 1, GRAY},
+        {{ 1760, 462, 192 ,1 }, 1, GRAY},
+        {{ 2016, 334, 192 ,128 }, 1, GRAY},
+        {{ 2336, 206, 192 ,128 }, 1, GRAY},
+        {{ 2784, 270, 192 ,260 }, 1, GRAY},
+        {{ 3232, 270, 64 ,1 }, 1, GRAY},
+        {{ 3488, 206, 64 ,1 }, 1, GRAY},
+        {{ 3680, 142, 64 ,1 }, 1, GRAY},
+        {{ 3808, 14, 64 ,1 }, 1, GRAY},
+        {{ 4000, -114, 1280 ,128 }, 1, GRAY},
+        {{ 3744, 462, 10000 ,80 }, 1, GRAY}
+    };
+    int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
+
+    //initialisation de la caméra
+    Camera2D camera = { 0 };
+    camera.target = player.position;
+    camera.offset = (Vector2){ screenWidth/2.0f, screenHeight/2.0f };
+    camera.rotation = 0.0f;
+    camera.zoom = 1.0f;
+
+    //chargement des images
+
+    
+    //création des valeurs pour l'affichage du background
+    Rectangle sourceRecbackG = { 0.0f, 0.0f, backG.width, backG.height };
+    Rectangle destRecbackG = { -750, -691, backG.width*2, backG.height*2 };
+    Vector2 originback = { 50, 100};
+
+   
+
+    
+
+
+    SetTargetFPS(60);
+    //--------------------------------------------------------------------------------------
+
+    // Main game loop
+    while (!findujeu){
+        // Update
+        //----------------------------------------------------------------------------------
+
+        // Mise à jour du rectangle rouge par rapport à la position actuelle du joueur
+        player.rectP = (Rectangle){ player.position.x - 21, player.position.y - 65, 45.0f, 65.0f };
+
+
+        float deltaTime = GetFrameTime();
+
+        UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
+
+        camera.zoom += ((float)GetMouseWheelMove()*0.05f);
+
+        if (camera.zoom > 3.0f) camera.zoom = 3.0f;
+        else if (camera.zoom < 0.25f) camera.zoom = 0.25f;
+
+        if (IsKeyPressed(KEY_R))
+        {
+            mort = false;
+            pause = false;
+            camera.zoom = 1.0f;
+            player.position = (Vector2){ 150, 500 };
+        }
+
+        if(IsKeyPressed(KEY_P))
+        {
+            pause = ! pause;
+            if(mort){
+                mort = false;
+                camera.zoom = 1.0f;
+                player.position = (Vector2){ 150, 500 };
+            }
+        }
+
+        if(IsKeyPressed(KEY_F)){  
+            if(pause){
+                pause = ! pause;
+                mort = false;
+                findujeu = true;
+            }
+        }
+
+        // Call camera
+        UpdateCameraCenter(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
+        //----------------------------------------------------------------------------------
+
+        // Draw
+        //----------------------------------------------------------------------------------
+        BeginDrawing();
+
+            ClearBackground(LIGHTGRAY);
+
+            BeginMode2D(camera);
+                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+                
+                for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
+                DrawRectangleRec(player.rectP, RED);
+                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+                //DrawCircleV(player.position, 5.0f, GOLD);
+                
+
+            EndMode2D();
+
+            if(mort){
+                player.texture=PersoDeath;
+            }
+            else if (IsKeyDown(KEY_W)) {
+                player.texture = PersoUP;
+            }
+            else if (IsKeyDown(KEY_S)) {
+                player.texture = PersoDOWN;
+            }
+            else if (IsKeyDown(KEY_E)) {
+                player.texture = PersoTaunt;
+            }
+            else {
+                player.texture = Perso;
+            }
+
+            if (IsKeyDown(KEY_D)) {
+                sourceRecPlayer.width = -Perso.width;
+            }
+            else if (IsKeyDown(KEY_A)) {
+                sourceRecPlayer.width = Perso.width;
+            }
+
+            DrawTexturePro(player.texture, sourceRecPlayer, player.cameraPlayerACT, originPlayer, 0, WHITE);
+            
+            if (pause)
+            {
+                if (player.speed>0){player.speed = 0;}
+                // Rectangle semi-transparent pour estomper le jeu
+                DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 150});
+
+                // Texte "PAUSE"
+                DrawText("PAUSE",
+                screenWidth/2 - MeasureText("PAUSE", 40)/2,
+                screenHeight/2 - 20,
+                40, WHITE);
+
+                // Instructions pour reprendre
+                DrawText("Appuyez sur P pour reprendre",
+                screenWidth/2 - MeasureText("Appuyez sur P pour reprendre", 20)/2,
+                screenHeight/2 + 20,
+                20, WHITE);
+
+                // Instructions pour reprendre
+                DrawText("Appuyez sur F pour fin",
+                screenWidth/2 - MeasureText("Appuyez sur F pour fin", 20)/2,
+                screenHeight/1.5 + 20,
+                20, WHITE);
+
+
+            }
+
+            if(mort){
+                player.texture=PersoDeath;
+            }
+            else {
+                player.texture=Perso;
+            }
+
+            //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
+
+        EndDrawing();
+        //----------------------------------------------------------------------------------
+    }
+
+    // De-Initialization
+    //--------------------------------------------------------------------------------------
+    findujeu = false;
+    UnloadTexture(Perso);
+    UnloadTexture(PersoUP);
+    UnloadTexture(PersoDOWN);
+    UnloadTexture(PersoDeath);
+    UnloadTexture(PersoTaunt);
+
+    //CloseWindow();        // Close window and OpenGL context
+    //--------------------------------------------------------------------------------------
+    
+    return 0;
+}
+
+void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta)
+{
+    if (IsKeyDown(KEY_A) && player->canX_L && !pause) player->position.x -= PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_D) && player->canX_R && !pause) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_SPACE) && player->canJump && !pause)
+    {
+        player->speed = -PLAYER_JUMP_SPD;
+        player->canJump = false;
+    }
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        Vector2 *p = &(player->position);
+        EnvItem *ei = envItems + i;
+        if(ei->blocking == 2 && (CheckCollisionRecs(ei->rect,player->rectP) ||(ei->blocking &&
+            ei->rect.x <= p->x + 20 &&
+            ei->rect.x + ei->rect.width >= p->x  - 20 &&
+            ei->rect.y >= p->y &&
+            ei->rect.y <= p->y + player->speed*delta))){
+
+            mort = true;
+            pause = true;
+            break;
+        }
+    }
+
+    //colition vertical
+    bool hitObstacleY = false;
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = envItems + i;
+        Vector2 *p = &(player->position);
+        if (ei->blocking &&
+            ei->rect.x <= p->x + 20 &&
+            ei->rect.x + ei->rect.width >= p->x  - 20 &&
+            ei->rect.y >= p->y &&
+            ei->rect.y <= p->y + player->speed*delta)
+        {
+            hitObstacleY = true;
+            player->speed = 0.0f;
+            p->y = ei->rect.y;
+            break;
+        }
+    }
+
+    if (!hitObstacleY)
+    {
+        player->position.y += player->speed*delta;
+        player->speed += G*delta;
+        player->canJump = false;
+    }
+    else player->canJump = true;
+
+    //colition horizontale droite
+    bool hitObstacleX_R = false;
+    float nextX = player->position.x + PLAYER_HOR_SPD * delta;
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = &envItems[i];
+        if (!ei->blocking) continue;
+
+        // Overlap vertical entre joueur et bloc
+        bool overlapY =
+            player->position.y < ei->rect.y + ei->rect.height &&
+            player->position.y + 20 > ei->rect.y;
+
+        if (!overlapY) continue;
+
+        // Collision vers la droite
+        if (player->position.x + 20 <= ei->rect.x &&
+            nextX + 20 > ei->rect.x)
+        {
+            hitObstacleX_R = true;
+            player->position.x = ei->rect.x - 20;
+            break;
+        }
+    }
+    player->canX_R = !hitObstacleX_R;
+
+    //colition horizontale gauche
+    bool hitObstacleX_L = false;
+    nextX = player->position.x - PLAYER_HOR_SPD * delta;
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = &envItems[i];
+        if (!ei->blocking) continue;
+
+        bool overlapY =
+            player->position.y < ei->rect.y + ei->rect.height &&
+            player->position.y + 20 > ei->rect.y;
+
+        if (!overlapY) continue;
+
+        // Collision vers la gauche
+        if (player->position.x - 20 >= ei->rect.x + ei->rect.width &&
+            nextX - 20 < ei->rect.x + ei->rect.width)
+        {
+            hitObstacleX_L = true;
+            player->position.x = ei->rect.x + ei->rect.width + 20;
+            break;
+        }
+    }
+    player->canX_L = !hitObstacleX_L;
+}
+
+void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
+{
+    if (IsKeyDown(KEY_W) && IsKeyDown(KEY_Q)) {
+        player->cameraPlayerACT = player->cameraPlayerUP;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y-150;
+    }
+    else if (IsKeyDown(KEY_S) && IsKeyDown(KEY_Q)) {
+        player->cameraPlayerACT = player->cameraPlayerDOWN;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y+20;
+    }
+    else {
+        player->cameraPlayerACT = player->cameraPlayer;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y-80;
+    }
+}
+
+// if (map_choice == Duck){carte_vodka();}
