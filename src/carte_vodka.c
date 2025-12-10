@@ -224,8 +224,8 @@ int carte_vodka(){
 
                 // Instructions pour reprendre
                 DrawText("Appuyez sur F pour fin",
-                screenWidth/1.5 - MeasureText("Appuyez sur F pour fin", 20)/2,
-                screenHeight/2 + 20,
+                screenWidth/2 - MeasureText("Appuyez sur F pour fin", 20)/2,
+                screenHeight/1.5 + 20,
                 20, WHITE);
 
 

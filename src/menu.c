@@ -241,7 +241,7 @@ int main(void)
                 // Press enter to change to TITLE screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
-                    usleep(350000);
+                    usleep(250000);
                     currentScreen = TITLE;
                 }
             } break;
@@ -297,7 +297,7 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, SbtnBounds))&&(SbtnState == 2))
                 {
                     if (framesCounter > 120){
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = PLAYER;
                     }
                 }
@@ -378,7 +378,7 @@ int main(void)
                 {
                     numberplayer = ONE;
                     if (framesCounter > 80){
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = MAP_CHOICE;
                         
                     }
@@ -387,14 +387,14 @@ int main(void)
                 {
                     numberplayer = TWO;
                     if (framesCounter > 80){
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = MAP_CHOICE;
                     }
                 }
                 if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
                 {
                     if (framesCounter > 80){
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = TITLE;
                     }
                 }
@@ -465,7 +465,7 @@ int main(void)
                 {
                     map_choice = SquidGame;
                     if (framesCounter > 80){ 
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = STORY;
                     }
                 
@@ -475,7 +475,7 @@ int main(void)
                 {
                     map_choice = Duck;
                     if (framesCounter > 80){ 
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = STORY;
                     }
         
@@ -485,7 +485,7 @@ int main(void)
                 {
                     map_choice = Psych;
                     if (framesCounter > 80){
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = STORY;
                     }
         
@@ -495,7 +495,7 @@ int main(void)
                 {
                     map_choice = Polytech;
                     if (framesCounter > 80){
-                        usleep(450000); 
+                        usleep(250000); 
                         currentScreen = STORY;
                     }
         
@@ -543,7 +543,7 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
                 {
                     if (framesCounter > 80){
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = TITLE;
                     }
                 }
@@ -560,7 +560,7 @@ int main(void)
                 // Press enter to change to ENDING screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
-                    usleep(450000);
+                    usleep(250000);
                     currentScreen = COUNTDOWN;
                 }
 
@@ -604,7 +604,7 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
                 {
                     if (framesCounter > 80){
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = TITLE;
                     }
                 }
@@ -639,7 +639,7 @@ int main(void)
                 // Press enter to change to ENDING screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
-                    usleep(450000);
+                    usleep(250000);
                     currentScreen = ENDING;
                 }
 
@@ -683,7 +683,7 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
                 {
                     if (framesCounter > 80){
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = TITLE;
                     }
                 }
@@ -737,7 +737,7 @@ int main(void)
                 if ((CheckCollisionPointRec(mousePoint, RbtnBounds))&&(RbtnState == 2))
                 {
                     if (framesCounter > 80){
-                        usleep(450000);
+                        usleep(250000);
                         currentScreen = TITLE;
                     }
                 }
