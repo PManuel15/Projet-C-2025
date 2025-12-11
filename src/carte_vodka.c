@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "carte_vodka.h"
+#include "piege.h"
 
 #define G 2000
 #define PLAYER_JUMP_SPD 800.0f
@@ -8,11 +9,6 @@
 
 bool mort = false;
 bool pause = false;
-
-//----------------------------------------------------------------------------------
-// Types and Structures Definition
-//----------------------------------------------------------------------------------
-
 
 //----------------------------------------------------------------------------------
 // Module Functions Declaration
@@ -23,6 +19,7 @@ void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int
 // Program main entry point
 //------------------------------------------------------------------------------------
 int carte_vodka(){
+
     bool findujeu = false;
     // Initialization
     //--------------------------------------------------------------------------------------
@@ -32,7 +29,7 @@ int carte_vodka(){
     //InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
     //chargement des textures
-    //    Texture2D Perso = LoadTexture("../image/carte_vodka/canard/canard_1.png");
+    //Texture2D Perso = LoadTexture("../image/carte_vodka/canard/canard_1.png");
 
     Texture2D Perso = LoadTexture("../image/carte_vodka/canard/canard_1.png");
     Texture2D PersoDeath = LoadTexture("../image/carte_vodka/canard/canard_4.png");
@@ -51,6 +48,9 @@ int carte_vodka(){
     Rectangle destRecPlayerDown = { screenWidth/2.0f, screenHeight/1.955f, Perso.width, Perso.height };
     Vector2 originPlayer = { Perso.width/2, Perso.height };
 
+    //création des valeurs pour l'affichage des pièges
+    Rectangle rectpiegeN1 = {}
+
     //les valeur du personnage sont initialisé
     Player player = { 0 };
     player.position = (Vector2){ 150, 500 };
@@ -63,6 +63,13 @@ int carte_vodka(){
     player.cameraPlayer = destRecPlayer;
     player.cameraPlayerUP = destRecPlayerUP;
     player.cameraPlayerDOWN = destRecPlayerDown;
+
+    //les valeur des pièges sont initialisé
+    Piege platFormeMobile1 = { 0 };
+    platFormeMobile1.idpiege = 1 ;
+    platFormeMobile1.actif = false ;
+    platFormeMobile1.termine = false ;
+    platFormeMobile1.zoneAffichageOriginel = 
 
     //positionnement des colitions (se sont des rectangles)
     EnvItem envItems[] = {
@@ -174,6 +181,7 @@ int carte_vodka(){
                 for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 DrawRectangleRec(player.rectP, RED);
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+
                 //DrawCircleV(player.position, 5.0f, GOLD);
                 
 

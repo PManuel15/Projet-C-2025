@@ -43,8 +43,7 @@ int main(void)
 
     SetTargetFPS(60);
 
-    while (!WindowShouldClose())
-    {
+    while (!WindowShouldClose()){
         // Déclenche l’écroulement
         if (IsKeyPressed(KEY_ENTER)) {
             solTombe = true;
