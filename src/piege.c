@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "piege.h"
+#include "carte_vodka.h"
 
 /*
 struct Piege { //juste pour l'auto  completion, c'est à enlever
@@ -14,7 +15,7 @@ struct Piege { //juste pour l'auto  completion, c'est à enlever
     int vitesse ; // vitesse du piege (0 si immobile)
     bool atexture ; // permet de savoir s'il faudra draw une texture par dessus
     Texture2D texture // la texture en question
-}
+};
 */
 
 // Le role d'une fonction Update pour un piège est de savoir ou il doit etre maintenant
@@ -26,7 +27,7 @@ struct Piege { //juste pour l'auto  completion, c'est à enlever
 // pour que tout le piege de la même categorie ne s'active pas en même temps
 // idee : R pour reset tour les piège qui peuvent etre reset pour l'instant
 
-void UpdatePlatformeMobile(struct Piege *p, int gravite, float delta, bool touchePresse) {
+void UpdatePlatformeMobile(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse) {
     // Déclenche l’écroulement
     if (touchePresse && !p->termine) {
         p->actif = true;
@@ -36,15 +37,15 @@ void UpdatePlatformeMobile(struct Piege *p, int gravite, float delta, bool touch
     if (IsKeyPressed(KEY_R) && p->termine ) {
         p->actif = false ;
         p->termine = false ;
-        p->zoneAffichageActuelle  = p->zoneAffichageOriginel ;
+        item[p->positionItem].rect  = p->zoneAffichageOriginel ;
     }
 
     // Chute progressive des blocs
-    if (solTombe && !p->termine) {
-        p->zoneAffichageActuelle[1] += gravite*delta ;
+    if (p->actif && !p->termine) {
+        item[p->positionItem].rect.y += gravite*delta/3 ;
     }
 
-    if (p->zoneAffichageActuelle[1] >= 1000) { // ça signifie que la platforme est bien trop basse pour etre vue par le joueur
+    if (item[p->positionItem].rect.y >= 1000) { // ça signifie que la platforme est bien trop basse pour etre vue par le joueur
         p->termine = true;
     }
 
