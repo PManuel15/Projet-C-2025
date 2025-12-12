@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include "carte_vodka.h"
 #include <unistd.h>
 
 //------------------------------------------------------------------------------------------
@@ -8,7 +9,7 @@ typedef enum GameScreen { LOGO = 0, REGLES, TITLE, PLAYER, MAP_CHOICE, STORY, CO
 
 typedef enum NbPlayer { ONE = 1, TWO = 2 } NbPlayer;
 
-typedef enum MAP {Duck, SquidGame, Psych, Polytech} MAP;
+typedef enum MAP {Duck, SquidGame, Psych, Polytech, NONE} MAP;
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -237,6 +238,19 @@ int main(void)
 
             case REGLES:
             {
+                // Check Music button state
+                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    else MbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
+                }
+                else MbtnState = 0;
+
+                // Calculate music button frame rectangle to draw depending on button state
+                MsourceRec.y = MbtnState*MframeHeight;
+
                 // Press enter to change to TITLE screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
@@ -629,65 +643,20 @@ int main(void)
 
             case GAMEPLAY:
             {
-                // TO COMPLETE ! 
-
-                // Press enter to change to ENDING screen
-                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
-                {
-                    usleep(450000);
-                    currentScreen = ENDING;
-                }
-
-                // Check Music button state
-                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
-                {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
-                    else MbtnState = 1;
-
-                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
-                }
-                else MbtnState = 0;
-                
-                // Check Menu button state
-                if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
-                {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnState = 2;
-                    else MenubtnState = 1;
-
-                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnAction = true;
-                }
-                else MenubtnState = 0;
-
-                // Check Exit Game button state
-                if (CheckCollisionPointRec(mousePoint, EGbtnBounds))
-                {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) EGbtnState = 2;
-                    else EGbtnState = 1;
-
-                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) EGbtnAction = true;
-                }
-                else EGbtnState = 0;
-
-                // Calculate music button frame rectangle to draw depending on button state
-                MsourceRec.y = MbtnState*MframeHeight;
-                // Calculate menu button frame rectangle to draw depending on button state
-                MenusourceRec.y = MenubtnState*MenuframeHeight;
-                // Calculate exit game button frame rectangle to draw depending on button state
-                EGsourceRec.y = EGbtnState*EGframeHeight;
-
-                if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
-                {
-                    if (framesCounter > 80){
-                        usleep(450000);
+                // TO COMPLETE !
+                if (map_choice == Duck){
+                    map_choice = NONE;
+                    int page = carte_vodka();
+                    if (page == 1){  
+                        currentScreen = ENDING;
+                    }
+                    if (page == 2){  
                         currentScreen = TITLE;
                     }
                 }
-                if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
-                {
-                    CloseWindow();
-                }
+            
 
-            } break;
+            }break;
 
             case ENDING:
             {
@@ -983,35 +952,13 @@ int main(void)
 
                 case GAMEPLAY:
                 {
-                    // TODO: Draw GAMEPLAY screen here!
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
                     DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
                  
                     DrawText("GAMEPLAY SCREEN", 250, 20, 40, PINK);
                     DrawText("PRESS ENTER or TAP to JUMP to ENDING SCREEN", 250, 220, 20, PINK);
 
-                    //add music button
-                    DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
-                    if (MbtnState == 1)
-                    {
-                        DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
-                    }
-
-                    //add menu button
-                    DrawTextureRec(menu_button, MenusourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, WHITE); // Draw button frame
-                    if (MenubtnState == 1)
-                    {
-                        DrawTextureRec(menu_button, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, RED); // Draw button frame
-                    }
-
-                    //add exit game button
-                    DrawTextureRec(exitGame_button, EGsourceRec, (Vector2){ EGbtnBounds.x, EGbtnBounds.y }, WHITE); // Draw button frame
-                    if (EGbtnState == 1)
-                    {
-                        DrawTextureRec(exitGame_button, EGsourceRec, (Vector2){ EGbtnBounds.x, EGbtnBounds.y }, RED); // Draw button frame
-                    }
-
-                } break;
+                }break;
 
                 case ENDING:
                 {
