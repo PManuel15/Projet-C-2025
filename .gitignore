@@ -1,8 +1,6 @@
 *.out
 *~
-piege.o
-main.o
-carte_vodka.o
+*.o
 *.rae
 
 /.idea/
