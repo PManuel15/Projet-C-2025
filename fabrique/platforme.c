@@ -16,7 +16,7 @@ int main(void)
     Rectangle blocs[nbBlocs];
     float vitesses[nbBlocs];
     float delais[nbBlocs];
-    float timer = 0.0f;
+    float timer = 0.0f; 
 
     int centre = nbBlocs / 2;
     bool solTombe = false;

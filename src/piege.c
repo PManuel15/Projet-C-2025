@@ -24,7 +24,7 @@ struct Piege { //juste pour l'auto  completion, c'est à enlever
 // l'affichage sera surement géré au long terme par un fonction générale DrawTout()
 // mais c'est pas à faire pour l'instant
 // il faut penser à mettre une condition de proximité avec le joueur
-// pour que tout le piege de la même categorie ne s'active pas en même temps
+// pour que tout le piege de la même categorie ne s'actif pas en même temps
 // idee : R pour reset tour les piège qui peuvent etre reset pour l'instant
 
 void UpdatePlatformeMobile(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse) {
@@ -49,19 +49,49 @@ void UpdatePlatformeMobile(struct Piege *p, EnvItem item[], int gravite, float d
         p->termine = true;
     }
 
-/*        // --- AFFICHAGE --- ça sera géré différament, les fonctions Update ne serve pas pour draw
-        BeginDrawing();
-        ClearBackground(RAYWHITE);
-
-        for (int i = 0; i < nbBlocs; i++) {
-            Color c = (Color){ 100, 100, 100, 255 };
-            DrawRectangleRec(blocs[i], c);
-            DrawRectangleLines(blocs[i].x, blocs[i].y, blocs[i].width, blocs[i].height, BLACK);
+void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse){
+    if (IsKeyPressed(KEY_G) && !p->termine) {
+             p->actif = true;  // La balle devient actif
         }
 
-        DrawText("ENTREE = Effondrer   |   R = Regenerer le sol",
-                 10, 10, 20, BLACK);
+     // Mise à jour de la balle si elle est actif
+    if (p->actif && !p->termine) {
+        // Déplacement selon la vitesse et le temps écoulé
+        item[p->positionItem].rect.x += p->speedx * deltaTime;
+        item[p->positionItem].rect.y += gravite*delta/3 ;
 
-        EndDrawing();
+        // Rebond  sur les bords 
+        if (item[p->positionItem].rect.x > ) {
+            item[p->positionItem].rect.x = p->radius;
+            p->speedx.x *= -1;
+        }
+            
+    }
+}
+
+/*
+patron pour un Update piege
+
+void Update(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse) {
+    
+    // Déclenche le piege
+    if (touchePresse && !p->termine) {
+        p->actif = true;
+    }
+
+    // régénération au clavier
+    if (IsKeyPressed(KEY_R) && p->termine ) {
+        p->actif = false ;
+        p->termine = false ;
+        item[p->positionItem].rect  = p->zoneAffichageOriginel ;
+    }
+
+    // action du piege
+    if (p->actif && !p->termine) {}
+
+    //desactivation automatique
+    if (x) {
+        p->termine = true;
+    }
 */
 }

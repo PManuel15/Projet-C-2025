@@ -16,14 +16,15 @@ struct Piege {
     //Rectangle zoneAffichageActuelle ; // zone ou est actuellement  le piege (== à zone originel si piege immobile)
     int blocking ; // permet de savoir sile piège à des colitions ou s'il est juste mortel au contact et ou s'il est mobile
     // 2 il est immobile et mortelle, 3 il est mobile est non mortel (des colitions normal), 4 il est mobile et mortelle
-    int vitesse ; // vitesse du piege (0 si immobile ou s'il ne fait que tomber)
+    int speedx ; // vitesse du piege {(0,0} si immobile ou s'il ne fait que tomber)
     bool atexture ; // permet de savoir s'il faudra draw une texture par dessus
     Texture2D texture ; // la texture en question
     int positionItem ; //position dans envItems
+    Vector2 cheminLineaire ; //pour enregistrer un chemin linéaire {variationxmax,variationymax}
 };
 
 void UpdatePlatformeMobile(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse);
 
-//void UpdatePiege(struct Piege);
+//void UpdatePoursuivant();
 
 #endif
