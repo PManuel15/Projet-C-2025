@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "carte_vodka.h"
+#include "piege.h"
 #include <unistd.h>
 
 //------------------------------------------------------------------------------------------

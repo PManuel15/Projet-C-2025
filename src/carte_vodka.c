@@ -45,6 +45,12 @@ int carte_vodka(){
 
     Texture2D invisible = LoadTexture("./image/piege/blank.png");
 
+    Texture2D russian = LoadTexture("./image/piege/russian.png");
+    Rectangle sourceRecRussian = {0.0f, 0.0f, russian.width, russian.height};
+
+    Texture2D platforme320x32 = LoadTexture("./image/piege/platforme320x32.png");
+    Rectangle sourceRecP1 = {0.0f, 0.0f, platforme320x32.width, platforme320x32.height};
+
     //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
     Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.58f, Perso.width, Perso.height };
@@ -70,10 +76,13 @@ int carte_vodka(){
 
     //les valeur des pièges sont initialisé
     struct Piege envPieges[] = {
-        //{idpiege, actif, zoneAffichageOriginel, zoneAffichageActuelle, blocking, vitesse, atexture, texture}
-        {1, false, false, {352,334,640,64}, 3, 0, false, invisible, 21 }
+        //{idpiege, actif, termine, zoneAffichageOriginel, zoneAffichageActuelle, blocking, speedx, texture, positionItem, cheminLineaire, rectColition}
+        {1, false, false, {352,334,640,64},{352,334,640,64}, 3, 0, platforme320x32, 21, {0,0}, {0,0}, {352,334,640,64}, sourceRecP1},
+        {2, true, false, {632,334,100,100},{632,334,100,100}, 4, 200, russian, 22, {100,0}, {0,0}, {642,334,85,85}, sourceRecRussian}
         //pour l'instant je met de coté les textures
     };
+
+    int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
 
     //positionnement des colitions (se sont des rectangles)
     // il faut que ce soit bien ordonnée c'est à dire :
@@ -100,8 +109,9 @@ int carte_vodka(){
         {{ 3680, 142, 64 ,1 }, 1, GRAY},
         {{ 3808, 14, 64 ,1 }, 1, GRAY},
         {{ 4000, -114, 1280 ,128 }, 1, GRAY},
-        {{ 3744, 462, 10000 ,80 }, 1, GRAY},
-        {envPieges[0].zoneAffichageOriginel, envPieges[0].blocking, GRAY}
+        {{ 3744, 462, 10000 ,80 }, 1, BLACK},
+        {envPieges[0].rectColition, envPieges[0].blocking, GRAY},
+        {envPieges[1].rectColition, envPieges[1].blocking, GRAY}
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
@@ -135,6 +145,7 @@ int carte_vodka(){
 
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
         UpdatePlatformeMobile(&(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
+        UpdatePoursuivant(&(envPieges[1]), envItems, G, deltaTime, true);
 
         camera.zoom += ((float)GetMouseWheelMove()*0.05f);
 
@@ -182,18 +193,16 @@ int carte_vodka(){
                 
                 //draw tout les elements immobiles
                 for (int i = 0; i < envItemsLength; i++) {
-                    if (envItems[i].blocking <= 2) {
                         DrawRectangleRec(envItems[i].rect, envItems[i].color);
-                    }
                 }
 
                 DrawRectangleRec(player.rectP, RED);
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
-
+                
                 //draw tout les elements mobiles
-                for (int i = 0; i < envItemsLength; i++) {
-                    if (envItems[i].blocking >= 3) {
-                        DrawRectangleRec(envItems[i].rect, envItems[i].color);
+                for (int i = 0; i < envPiegesLength; i++) {
+                    if (envPieges[i].blocking >= 3) {
+                        DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, envPieges[i].positionIni, 0, WHITE);
                     }
                 }
 
@@ -295,7 +304,7 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
     {
         Vector2 *p = &(player->position);
         EnvItem *ei = envItems + i;
-        if(ei->blocking == 2 && (CheckCollisionRecs(ei->rect,player->rectP) ||(ei->blocking &&
+        if((ei->blocking == 2 || ei->blocking == 4) && (CheckCollisionRecs(ei->rect,player->rectP) ||(ei->blocking &&
             ei->rect.x <= p->x + 20 &&
             ei->rect.x + ei->rect.width >= p->x  - 20 &&
             ei->rect.y >= p->y &&

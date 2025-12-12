@@ -1,8 +1,10 @@
 *.out
 *~
-*.o
+piege.o
+main.o
+carte_vodka.o
 *.rae
 
 /.idea/
 ./makefile
-./src/*.o
+

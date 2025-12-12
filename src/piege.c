@@ -4,17 +4,23 @@
 #include "carte_vodka.h"
 
 /*
-struct Piege { //juste pour l'auto  completion, c'est à enlever
+struct Piege {
     int idpiege ; // pour identifier le piège
+    // 1 == platforme mobile non mortelle
     bool actif ; // pour savoir si le 2eme joueur l'a activé
     bool termine ; // pour savoir si son activation est fini
     Rectangle zoneAffichageOriginel ; // pour memoriser la zone ou il sera initialisé
-    Rectangle zoneAffichageActuelle ; // zone ou est actuellement  le piege (== à zone originel si piege immobile)
-    int bloking ; // permet de savoir sile piège à des colitions ou s'il est juste mortel au contact et ou s'il est mobile
+    Rectangle zoneAffichageActuelle ;
+    //Rectangle zoneAffichageActuelle ; // zone ou est actuellement  le piege (== à zone originel si piege immobile)
+    int blocking ; // permet de savoir sile piège à des colitions ou s'il est juste mortel au contact et ou s'il est mobile
     // 2 il est immobile et mortelle, 3 il est mobile est non mortel (des colitions normal), 4 il est mobile et mortelle
-    int vitesse ; // vitesse du piege (0 si immobile)
-    bool atexture ; // permet de savoir s'il faudra draw une texture par dessus
-    Texture2D texture // la texture en question
+    int speedx ; // vitesse du piege {(0,0} si immobile ou s'il ne fait que tomber)
+    Texture2D texture ; // la texture en question
+    int positionItem ; //position dans envItems
+    Vector2 cheminLineaire ; //pour enregistrer un chemin linéaire {variationxmax,variationymax}
+    Vector2 positionIni ;
+    Rectangle rectColition ;
+    Rectangle sourcePiege ;
 };
 */
 
@@ -37,33 +43,51 @@ void UpdatePlatformeMobile(struct Piege *p, EnvItem item[], int gravite, float d
     if (IsKeyPressed(KEY_R) && p->termine ) {
         p->actif = false ;
         p->termine = false ;
-        item[p->positionItem].rect  = p->zoneAffichageOriginel ;
+        item[p->positionItem].rect  = p->rectColition ;
+        p->zoneAffichageActuelle = p->zoneAffichageOriginel ;
     }
 
     // Chute progressive des blocs
     if (p->actif && !p->termine) {
         item[p->positionItem].rect.y += gravite*delta/3 ;
+        p->zoneAffichageActuelle.y += gravite*delta/3 ;
     }
 
     if (item[p->positionItem].rect.y >= 1000) { // ça signifie que la platforme est bien trop basse pour etre vue par le joueur
         p->termine = true;
     }
+}
 
 void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse){
-    if (IsKeyPressed(KEY_G) && !p->termine) {
-             p->actif = true;  // La balle devient actif
-        }
+    // il est toujours actif
+    // if (IsKeyPressed(KEY_G) && !p->termine) {
+    //         p->actif = true;  // La balle devient actif
+    //    }
 
      // Mise à jour de la balle si elle est actif
     if (p->actif && !p->termine) {
         // Déplacement selon la vitesse et le temps écoulé
-        item[p->positionItem].rect.x += p->speedx * deltaTime;
-        item[p->positionItem].rect.y += gravite*delta/3 ;
+        item[p->positionItem].rect.x += p->speedx * delta;
+        p->zoneAffichageActuelle.x += p->speedx * delta;
 
-        // Rebond  sur les bords 
-        if (item[p->positionItem].rect.x > ) {
-            item[p->positionItem].rect.x = p->radius;
-            p->speedx.x *= -1;
+        if (item[p->positionItem].rect.y < 526-item[p->positionItem].rect.height) {
+            item[p->positionItem].rect.y += gravite*delta/3 ;
+            p->zoneAffichageActuelle.y += gravite*delta/3 ;
+        }
+        else {
+            item[p->positionItem].rect.y = 526-item[p->positionItem].rect.height ;
+            p->zoneAffichageActuelle.y =  526-p->zoneAffichageOriginel.height ;
+        }
+
+        
+
+        // Rebond sur les bords 
+        if (item[p->positionItem].rect.x > p->rectColition.x + p->cheminLineaire.x) {
+            p->speedx *= -1;
+        }
+
+        if (item[p->positionItem].rect.x < p->rectColition.x - p->cheminLineaire.x) {
+            p->speedx *= -1;
         }
             
     }
@@ -94,4 +118,3 @@ void Update(struct Piege *p, EnvItem item[], int gravite, float delta, bool touc
         p->termine = true;
     }
 */
-}
