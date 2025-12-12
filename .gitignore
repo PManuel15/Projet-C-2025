@@ -3,3 +3,6 @@
 *.o
 *.rae
 
+/.idea/
+./makefile
+./src/*.o
