@@ -1,4 +1,5 @@
 *.out
 *~
 /.idea/
-makefile
+./makefile
+./src/*.o
