@@ -83,10 +83,12 @@ void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta
 
         // Rebond sur les bords 
         if (item[p->positionItem].rect.x > p->rectColition.x + p->cheminLineaire.x) {
+            p->sourcePiege.width = -p->texture.width ;
             p->speedx *= -1;
         }
 
         if (item[p->positionItem].rect.x < p->rectColition.x - p->cheminLineaire.x) {
+            p->sourcePiege.width = p->texture.width ;
             p->speedx *= -1;
         }
             

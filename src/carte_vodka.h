@@ -11,6 +11,7 @@ typedef struct Player {
     bool canX_R;
     bool canX_L;
     Rectangle cameraPlayerACT;
+    Rectangle cameraPlayerActAnge;
     Rectangle cameraPlayer;
     Rectangle cameraPlayerUP;
     Rectangle cameraPlayerDOWN;

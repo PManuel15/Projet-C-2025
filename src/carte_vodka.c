@@ -15,8 +15,8 @@ bool pause = false;
 // Module Functions Declaration
 //----------------------------------------------------------------------------------
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta);
-void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);void UpdateCameraCenterInsideMap(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
-void UpdateEnvItems(EnvItem item[], struct Piege p[], int decalage, int tailleItems);;
+void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
+void UpdateEnvItems(EnvItem item[], struct Piege p[], int decalage, int tailleItems);
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
@@ -30,11 +30,14 @@ int carte_vodka(){
 
     //InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
+    int timerMort = 0;
+
     //chargement des textures
     //Texture2D Perso = LoadTexture("./image/carte_vodka/canard/canard_1.png");
 
     Texture2D Perso = LoadTexture("./image/carte_vodka/canard/canard_1.png");
     Texture2D PersoDeath = LoadTexture("./image/carte_vodka/canard/canard_4.png");
+    Texture2D PersoAnge = LoadTexture("./image/carte_vodka/canard/canard_6.png");
 
     Texture2D PersoDOWN = LoadTexture("./image/carte_vodka/canard/canard_3.png");
     Texture2D PersoUP = LoadTexture("./image/carte_vodka/canard/canard_2.png");
@@ -73,6 +76,7 @@ int carte_vodka(){
     player.cameraPlayer = destRecPlayer;
     player.cameraPlayerUP = destRecPlayerUP;
     player.cameraPlayerDOWN = destRecPlayerDown;
+    player.cameraPlayerActAnge = destRecPlayer;
 
     //les valeur des pièges sont initialisé
     struct Piege envPieges[] = {
@@ -227,37 +231,111 @@ int carte_vodka(){
                 player.texture = Perso;
             }
 
-            if (IsKeyDown(KEY_D)) {
+            if (IsKeyDown(KEY_D) && !mort) {
                 sourceRecPlayer.width = -Perso.width;
             }
-            else if (IsKeyDown(KEY_A)) {
+            else if (IsKeyDown(KEY_A) && !mort) {
                 sourceRecPlayer.width = Perso.width;
             }
 
             DrawTexturePro(player.texture, sourceRecPlayer, player.cameraPlayerACT, originPlayer, 0, WHITE);
             
+            if (mort){
+                DrawTexturePro(PersoAnge, sourceRecPlayer, player.cameraPlayerActAnge, originPlayer, 0, WHITE);
+            }
+            else {
+                timerMort = 0;
+            }
+
             if (pause)
-            {
-                if (player.speed>0){player.speed = 0;}
+            {// idee : quand mort l'ecran ne bouge plus sauf le perso qui saute et fini dans les meandre du neant
+                if (player.speed>0 && !mort){
+                    player.speed = 0;
+                }
+                else if (timerMort < 3) {
+                    timerMort += 1;
+                    player.cameraPlayerACT.y -= 8;
+                    player.cameraPlayerACT.x -= 2;
+                }
+                else if (timerMort < 6) {
+                    timerMort += 1;
+                    player.cameraPlayerACT.y -= 8;
+                    player.cameraPlayerACT.x -= 4;
+                }
+                else if (timerMort < 9) {
+                    timerMort += 1;
+                    player.cameraPlayerActAnge.y -= 3;
+                    player.cameraPlayerACT.y -= 8;
+                    player.cameraPlayerACT.x -= 6;
+                }
+                else if (timerMort < 12) {
+                    timerMort += 1;
+                    player.cameraPlayerActAnge.y -= 3;
+                    player.cameraPlayerACT.y -= 8;
+                    player.cameraPlayerACT.x -= 8;
+                }
+                else if (timerMort < 15) {
+                    timerMort += 1;
+                    player.cameraPlayerActAnge.y -= 3;
+                    player.cameraPlayerACT.y += 10;
+                    player.cameraPlayerACT.x -= 6;
+                }
+                else if (timerMort < 18) {
+                    timerMort += 1;
+                    player.cameraPlayerActAnge.y -= 3;
+                    player.cameraPlayerACT.y += 10;
+                    player.cameraPlayerACT.x -= 4;
+                }
+                else if (timerMort < 21) {
+                    timerMort += 1;
+                    player.cameraPlayerActAnge.y -= 3;
+                    player.cameraPlayerACT.y += 10;
+                    player.cameraPlayerACT.x -= 2;
+                }
+                else if (timerMort < 24) {
+                    timerMort += 1;
+                    player.cameraPlayerActAnge.y -= 3;
+                    player.cameraPlayerACT.y += 12;
+                    player.cameraPlayerACT.x -= 2;
+                }
+                else if (timerMort < 27) {
+                    timerMort += 1;
+                    player.cameraPlayerActAnge.y -= 3;
+                    player.cameraPlayerACT.y += 15;
+                    player.cameraPlayerACT.x -= 2;
+                }
+                else if (timerMort < 45) {
+                    timerMort += 1;
+                    player.cameraPlayerActAnge.y -= 3;
+                    player.cameraPlayerACT.y += 19;
+                    player.cameraPlayerACT.x -= 2;
+                }
+                else if (timerMort < 300) {
+                    timerMort += 1;
+                    player.cameraPlayerActAnge.y -= 3;
+                }
+                
+                
+
                 // Rectangle semi-transparent pour estomper le jeu
-                DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 150});
+                DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 100});
 
                 // Texte "PAUSE"
                 DrawText("PAUSE",
-                screenWidth/2 - MeasureText("PAUSE", 40)/2,
-                screenHeight/2 - 20,
+                screenWidth/1.5 - MeasureText("PAUSE", 40)/3,
+                screenHeight/3 - 20,
                 40, WHITE);
 
                 // Instructions pour reprendre
                 DrawText("Appuyez sur P pour reprendre",
                 screenWidth/2 - MeasureText("Appuyez sur P pour reprendre", 20)/2,
-                screenHeight/2 + 20,
+                screenHeight/3 + 20,
                 20, WHITE);
 
                 // Instructions pour reprendre
                 DrawText("Appuyez sur F pour fin",
                 screenWidth/2 - MeasureText("Appuyez sur F pour fin", 20)/2,
-                screenHeight/1.5 + 20,
+                screenHeight/2.5 + 20,
                 20, WHITE);
 
 
@@ -322,7 +400,7 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
     {
         EnvItem *ei = envItems + i;
         Vector2 *p = &(player->position);
-        if (ei->blocking &&
+        if ((ei->blocking < 4)&&
             ei->rect.x <= p->x + 20 &&
             ei->rect.x + ei->rect.width >= p->x  - 20 &&
             ei->rect.y >= p->y &&
@@ -349,7 +427,7 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
     for (int i = 0; i < envItemsLength; i++)
     {
         EnvItem *ei = &envItems[i];
-        if (!ei->blocking) continue;
+        if (!(ei->blocking < 4)) continue;
 
         // Overlap vertical entre joueur et bloc
         bool overlapY =
@@ -375,7 +453,7 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
     for (int i = 0; i < envItemsLength; i++)
     {
         EnvItem *ei = &envItems[i];
-        if (!ei->blocking) continue;
+        if (!(ei->blocking < 4)) continue;
 
         bool overlapY =
             player->position.y < ei->rect.y + ei->rect.height &&
@@ -397,20 +475,21 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
 
 void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
 {
-    if (IsKeyDown(KEY_W) && IsKeyDown(KEY_Q)) {
+    if (IsKeyDown(KEY_W) && IsKeyDown(KEY_Q) && !mort) {
         player->cameraPlayerACT = player->cameraPlayerUP;
         camera->offset = (Vector2){ width/2.0f, height/2.0f };
         camera->target.x = player->position.x;
         camera->target.y = player->position.y-150;
     }
-    else if (IsKeyDown(KEY_S) && IsKeyDown(KEY_Q)) {
+    else if (IsKeyDown(KEY_S) && IsKeyDown(KEY_Q) && !mort) {
         player->cameraPlayerACT = player->cameraPlayerDOWN;
         camera->offset = (Vector2){ width/2.0f, height/2.0f };
         camera->target.x = player->position.x;
         camera->target.y = player->position.y+20;
     }
-    else {
+    else if (!mort){
         player->cameraPlayerACT = player->cameraPlayer;
+        player->cameraPlayerActAnge = player->cameraPlayer;
         camera->offset = (Vector2){ width/2.0f, height/2.0f };
         camera->target.x = player->position.x;
         camera->target.y = player->position.y-80;
