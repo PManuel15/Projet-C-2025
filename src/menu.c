@@ -27,27 +27,27 @@ int main(void)
     //----------------IMAGES/TEXTURES/SOUNDS-------------------------------------------------------
 
     //Sound fx_start_Button = LoadSound("resources/buttonfx.wav");   // Load button sound
-    Texture2D Background = LoadTexture("../image/menu_images/Background.png"); // Load Background texture
-    Texture2D start_button = LoadTexture("../image/menu_images/startButton1.png"); // Load Start button texture
-    Texture2D exit_button = LoadTexture("../image/menu_images/exit_button.png"); // Load Exit button texture
-    Texture2D menu_button = LoadTexture("../image/menu_images/menu_button.png"); // Load Menu button texture
-    Texture2D music_button = LoadTexture("../image/menu_images/music_button.png"); // Load music button texture
-    Texture2D exitGame_button = LoadTexture("../image/menu_images/exit_game.png"); // Load Exit from Game button texture
-    Texture2D Oneplayer_button = LoadTexture("../image/menu_images/player1_button.png"); // Load 1 player button texture
-    Texture2D Twoplayers_button = LoadTexture("../image/menu_images/2player_button.png"); // Load 2 players button texture
-    Texture2D ImageEnding = LoadTexture("../image/menu_images/image_ending.png"); // Load Ending image texture
-    Texture2D replay_button = LoadTexture("../image/menu_images/replay_button.png"); // Load replay button texture
-    Texture2D countdown_image = LoadTexture("../image/menu_images/countdown_image.png"); // Load countdown image texture
+    Texture2D Background = LoadTexture("./image/menu_images/Background.png"); // Load Background texture
+    Texture2D start_button = LoadTexture("./image/menu_images/startButton1.png"); // Load Start button texture
+    Texture2D exit_button = LoadTexture("./image/menu_images/exit_button.png"); // Load Exit button texture
+    Texture2D menu_button = LoadTexture("./image/menu_images/menu_button.png"); // Load Menu button texture
+    Texture2D music_button = LoadTexture("./image/menu_images/music_button.png"); // Load music button texture
+    Texture2D exitGame_button = LoadTexture("./image/menu_images/exit_game.png"); // Load Exit from Game button texture
+    Texture2D Oneplayer_button = LoadTexture("./image/menu_images/player1_button.png"); // Load 1 player button texture
+    Texture2D Twoplayers_button = LoadTexture("./image/menu_images/2player_button.png"); // Load 2 players button texture
+    Texture2D ImageEnding = LoadTexture("./image/menu_images/image_ending.png"); // Load Ending image texture
+    Texture2D replay_button = LoadTexture("./image/menu_images/replay_button.png"); // Load replay button texture
+    Texture2D countdown_image = LoadTexture("./image/menu_images/countdown_image.png"); // Load countdown image texture
 
-    Texture2D MAP_DUCK = LoadTexture("../image/menu_images/MAP_duck.png"); // Load the image of our first map (duck thief) texture
-    Texture2D MAP_SQUIDGAME = LoadTexture("../image/menu_images/MAP_Squid.png"); // Load the image of our second map (Squid Game) texture
-    Texture2D MAP_PSYCH = LoadTexture("../image/menu_images/MAP_Story3.png"); // Load the image of our 3rd map (Horror Mental Hospital) texture
-    Texture2D MAP_POLYTECH = LoadTexture("../image/menu_images/MAP_polytech.png"); // Load the image of our 4th map (Polytech) texture
+    Texture2D MAP_DUCK = LoadTexture("./image/menu_images/MAP_duck.png"); // Load the image of our first map (duck thief) texture
+    Texture2D MAP_SQUIDGAME = LoadTexture("./image/menu_images/MAP_Squid.png"); // Load the image of our second map (Squid Game) texture
+    Texture2D MAP_PSYCH = LoadTexture("./image/menu_images/MAP_Story3.png"); // Load the image of our 3rd map (Horror Mental Hospital) texture
+    Texture2D MAP_POLYTECH = LoadTexture("./image/menu_images/MAP_polytech.png"); // Load the image of our 4th map (Polytech) texture
 
-    Texture2D STORY_DUCK = LoadTexture("../image/menu_images/STORY_DUCK.png"); // Load the image of our first map STORY(duck thief) texture
-    Texture2D STORY_SQUIDGAME = LoadTexture("../image/menu_images/STORY_SQUIDGAME.png"); // Load the image of our second map STORY(Squid Game) texture
-    Texture2D STORY_HORROR = LoadTexture("../image/menu_images/STORY_HORROR.png"); // Load the image of our 3rd map STORY (Horror Mental Hospital) texture
-    Texture2D STORY_POLYTECH = LoadTexture("../image/menu_images/STORY_POLYTECH.png"); // Load the image of our 4th map STORY(Polytech) texture
+    Texture2D STORY_DUCK = LoadTexture("./image/menu_images/STORY_DUCK.png"); // Load the image of our first map STORY(duck thief) texture
+    Texture2D STORY_SQUIDGAME = LoadTexture("./image/menu_images/STORY_SQUIDGAME.png"); // Load the image of our second map STORY(Squid Game) texture
+    Texture2D STORY_HORROR = LoadTexture("./image/menu_images/STORY_HORROR.png"); // Load the image of our 3rd map STORY (Horror Mental Hospital) texture
+    Texture2D STORY_POLYTECH = LoadTexture("./image/menu_images/STORY_POLYTECH.png"); // Load the image of our 4th map STORY(Polytech) texture
 
     // Define frame rectangle for drawing start button
     float SframeHeight = (float)start_button.height;

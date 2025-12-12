@@ -1,6 +1,8 @@
 #ifndef CARTE_VODKA
 #define CARTE_VODKA
 
+#include "piege.h"
+
 typedef struct Player {
     Vector2 position;
     Texture2D texture;
@@ -15,17 +17,13 @@ typedef struct Player {
     Rectangle rectP;
 } Player;
 
-typedef struct EnvItem {
-    Rectangle rect;
-    int blocking;
-    Color color;
-} EnvItem;
-
 int carte_vodka();
 
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta);
 
 void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
+
+//void UpdateEnvItems(EnvItem item[], struct Piege p[], int decalage, int tailleItems);
 
 #endif
 
@@ -33,6 +31,8 @@ void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int
 // gcc -c carte_vodka.c
 // ar -rcs libcarte_vodka.a carte_vodka.o
 // gcc menu.c -L. -lcarte_vodka -I. -o menu.out -lraylib -lm
+// gcc menu.c -L. -lcarte_vodka -I. -L. -lpiege  -I. -o menu.out -lraylib -lm
+// gcc -c carte_vodka.c ; ar -rcs libcarte_vodka.a carte_vodka.o ; gcc menu.c -L. -lcarte_vodka -I. -L. -lpiege  -I. -o menu.out -lraylib -lm
 
 // idee pour l'implementation : faire que le menu et les cartes ai la même taille de fenêtre + modifier
 // le code de la carte pour que ça se lance sans crée une nouvelle page et il faut que l'etat pause soit

@@ -1,6 +1,8 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "carte_vodka.h"
+#include "piege.h"
+#include <stddef.h>
 
 #define G 2000
 #define PLAYER_JUMP_SPD 800.0f
@@ -10,19 +12,16 @@ bool mort = false;
 bool pause = false;
 
 //----------------------------------------------------------------------------------
-// Types and Structures Definition
-//----------------------------------------------------------------------------------
-
-
-//----------------------------------------------------------------------------------
 // Module Functions Declaration
 //----------------------------------------------------------------------------------
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta);
 void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);void UpdateCameraCenterInsideMap(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
+void UpdateEnvItems(EnvItem item[], struct Piege p[], int decalage, int tailleItems);;
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
 int carte_vodka(){
+
     bool findujeu = false;
     // Initialization
     //--------------------------------------------------------------------------------------
@@ -32,24 +31,29 @@ int carte_vodka(){
     //InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
     //chargement des textures
-    //    Texture2D Perso = LoadTexture("../image/carte_vodka/canard/canard_1.png");
+    //Texture2D Perso = LoadTexture("./image/carte_vodka/canard/canard_1.png");
 
-    Texture2D Perso = LoadTexture("../image/carte_vodka/canard/canard_1.png");
-    Texture2D PersoDeath = LoadTexture("../image/carte_vodka/canard/canard_4.png");
+    Texture2D Perso = LoadTexture("./image/carte_vodka/canard/canard_1.png");
+    Texture2D PersoDeath = LoadTexture("./image/carte_vodka/canard/canard_4.png");
 
-    Texture2D PersoDOWN = LoadTexture("../image/carte_vodka/canard/canard_3.png");
-    Texture2D PersoUP = LoadTexture("../image/carte_vodka/canard/canard_2.png");
-    Texture2D PersoTaunt = LoadTexture("../image/carte_vodka/canard/canard_5.png");
+    Texture2D PersoDOWN = LoadTexture("./image/carte_vodka/canard/canard_3.png");
+    Texture2D PersoUP = LoadTexture("./image/carte_vodka/canard/canard_2.png");
+    Texture2D PersoTaunt = LoadTexture("./image/carte_vodka/canard/canard_5.png");
 
-    Texture2D backG = LoadTexture("../image/carte_vodka/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
-    //Texture2D backG = LoadTexture("../image/parallax_industrial_ani_numeros texture.png"); // 1 cube de 32 pixel <=> 64 pixel
+    Texture2D backG = LoadTexture("./image/carte_vodka/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
+    //Texture2D backG = LoadTexture("./image/parallax_industrial_ani_numeros texture.png"); // 1 cube de 32 pixel <=> 64 pixel
+
+    Texture2D invisible = LoadTexture("./image/piege/blank.png");
 
     //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
-    Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.475f, Perso.width, Perso.height };
-    Rectangle destRecPlayerUP = { screenWidth/2.0f, screenHeight/1.257f, Perso.width, Perso.height };
-    Rectangle destRecPlayerDown = { screenWidth/2.0f, screenHeight/1.955f, Perso.width, Perso.height };
+    Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.58f, Perso.width, Perso.height };
+    Rectangle destRecPlayerUP = { screenWidth/2.0f, screenHeight/1.332f, Perso.width, Perso.height };
+    Rectangle destRecPlayerDown = { screenWidth/2.0f, screenHeight/2.15f, Perso.width, Perso.height };
     Vector2 originPlayer = { Perso.width/2, Perso.height };
+
+    //création des valeurs pour l'affichage des pièges
+    //Rectangle rectpiegeN1 = {288,334,64,64}
 
     //les valeur du personnage sont initialisé
     Player player = { 0 };
@@ -64,7 +68,17 @@ int carte_vodka(){
     player.cameraPlayerUP = destRecPlayerUP;
     player.cameraPlayerDOWN = destRecPlayerDown;
 
+    //les valeur des pièges sont initialisé
+    struct Piege envPieges[] = {
+        //{idpiege, actif, zoneAffichageOriginel, zoneAffichageActuelle, blocking, vitesse, atexture, texture}
+        {1, false, false, {352,334,640,64}, 3, 0, false, invisible, 21 }
+        //pour l'instant je met de coté les textures
+    };
+
     //positionnement des colitions (se sont des rectangles)
+    // il faut que ce soit bien ordonnée c'est à dire :
+    // d'abord toute les colitions normal
+    // ensuit tout les piege DANS LE MÊME ORDRE que dans envPieges
     EnvItem envItems[] = {
         {{ -410, 526, 10000, 200 }, 1, BLANK },
         {{ 928, 398, 192, 140 }, 1, GRAY },
@@ -75,7 +89,6 @@ int carte_vodka(){
         {{ -362, 0, 10, 10000 }, 1, GRAY },
         {{ 1248, 206, 128, 70 }, 1, GRAY },
         {{ 1184, 270, 256, 64 }, 1, GRAY },
-        {{ 544, 270, 128 ,128 }, 2, RED},
         {{ 1504, 398, 192 ,1 }, 1, GRAY},
         {{ 1504, 142, 64 ,192 }, 1, GRAY},
         {{ 1760, 462, 192 ,1 }, 1, GRAY},
@@ -87,7 +100,8 @@ int carte_vodka(){
         {{ 3680, 142, 64 ,1 }, 1, GRAY},
         {{ 3808, 14, 64 ,1 }, 1, GRAY},
         {{ 4000, -114, 1280 ,128 }, 1, GRAY},
-        {{ 3744, 462, 10000 ,80 }, 1, GRAY}
+        {{ 3744, 462, 10000 ,80 }, 1, GRAY},
+        {envPieges[0].zoneAffichageOriginel, envPieges[0].blocking, GRAY}
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
@@ -98,17 +112,11 @@ int carte_vodka(){
     camera.rotation = 0.0f;
     camera.zoom = 1.0f;
 
-    //chargement des images
-
     
     //création des valeurs pour l'affichage du background
     Rectangle sourceRecbackG = { 0.0f, 0.0f, backG.width, backG.height };
-    Rectangle destRecbackG = { -750, -691, backG.width*2, backG.height*2 };
+    Rectangle destRecbackG = { -750, -718, backG.width*2, backG.height*2 };
     Vector2 originback = { 50, 100};
-
-   
-
-    
 
 
     SetTargetFPS(60);
@@ -126,13 +134,14 @@ int carte_vodka(){
         float deltaTime = GetFrameTime();
 
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
+        UpdatePlatformeMobile(&(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
 
         camera.zoom += ((float)GetMouseWheelMove()*0.05f);
 
         if (camera.zoom > 3.0f) camera.zoom = 3.0f;
         else if (camera.zoom < 0.25f) camera.zoom = 0.25f;
 
-        if (IsKeyPressed(KEY_R))
+        if (IsKeyPressed(KEY_Z))
         {
             mort = false;
             pause = false;
@@ -171,9 +180,23 @@ int carte_vodka(){
             BeginMode2D(camera);
                 //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 
-                for (int i = 0; i < envItemsLength; i++) DrawRectangleRec(envItems[i].rect, envItems[i].color);
+                //draw tout les elements immobiles
+                for (int i = 0; i < envItemsLength; i++) {
+                    if (envItems[i].blocking <= 2) {
+                        DrawRectangleRec(envItems[i].rect, envItems[i].color);
+                    }
+                }
+
                 DrawRectangleRec(player.rectP, RED);
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+
+                //draw tout les elements mobiles
+                for (int i = 0; i < envItemsLength; i++) {
+                    if (envItems[i].blocking >= 3) {
+                        DrawRectangleRec(envItems[i].rect, envItems[i].color);
+                    }
+                }
+
                 //DrawCircleV(player.position, 5.0f, GOLD);
                 
 
@@ -384,5 +407,13 @@ void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int
         camera->target.y = player->position.y-80;
     }
 }
+
+/*void UpdateEnvItems(EnvItem item[], struct Piege p[], int tailleItems){
+    for (int i = 0 ; i < tailleItems; i++) {
+        if (item[i].blocking >= 3) {
+            item[i].rect.y = p[p->positionItem].zoneAffichageActuelle.y;
+        }
+    }
+}*/
 
 // if (map_choice == Duck){carte_vodka();}
