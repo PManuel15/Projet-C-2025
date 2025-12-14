@@ -17,7 +17,7 @@ struct Piege {
     //Rectangle zoneAffichageActuelle ; // zone ou est actuellement  le piege (== à zone originel si piege immobile)
     int blocking ; // permet de savoir sile piège à des colitions ou s'il est juste mortel au contact et ou s'il est mobile
     // 2 il est immobile et mortelle, 3 il est mobile est non mortel (des colitions normal), 4 il est mobile et mortelle
-    int speedx ; // vitesse du piege {(0,0} si immobile ou s'il ne fait que tomber)
+    Vector2 speed ; // vitesse du piege {(0,0} si immobile ou s'il ne fait que tomber)
     Texture2D texture ; // la texture en question
     int positionItem ; //position dans envItems
     Vector2 cheminLineaire ; //pour enregistrer un chemin linéaire {variationxmax,variationymax}

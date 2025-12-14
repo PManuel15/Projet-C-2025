@@ -81,8 +81,8 @@ int carte_vodka(){
     //les valeur des pièges sont initialisé
     struct Piege envPieges[] = {
         //{idpiege, actif, termine, zoneAffichageOriginel, zoneAffichageActuelle, blocking, speedx, texture, positionItem, cheminLineaire, rectColition}
-        {1, false, false, {352,334,640,64},{352,334,640,64}, 3, 0, platforme320x32, 21, {0,0}, {0,0}, {352,334,640,64}, sourceRecP1},
-        {2, true, false, {632,334,100,100},{632,334,100,100}, 4, 200, russian, 22, {100,0}, {0,0}, {642,334,85,85}, sourceRecRussian}
+        {1, false, false, {352,334,640,64},{352,334,640,64}, 3, {0,0}, platforme320x32, 21, {0,0}, {0,0}, {352,334,640,64}, sourceRecP1},
+        {2, false, false, {632,334,100,100},{632,334,100,100}, 4, {200,0}, russian, 22, {100,0}, {0,0}, {642,334,85,85}, sourceRecRussian}
         //pour l'instant je met de coté les textures
     };
 
@@ -149,7 +149,7 @@ int carte_vodka(){
 
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
         UpdatePlatformeMobile(&(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
-        UpdatePoursuivant(&(envPieges[1]), envItems, G, deltaTime, true);
+        UpdatePoursuivant(&(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
 
         camera.zoom += ((float)GetMouseWheelMove()*0.05f);
 

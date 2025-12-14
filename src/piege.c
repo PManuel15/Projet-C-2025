@@ -65,31 +65,38 @@ void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta
     //    }
 
      // Mise à jour de la balle si elle est actif
-    if (p->actif && !p->termine) {
-        // Déplacement selon la vitesse et le temps écoulé
-        item[p->positionItem].rect.x += p->speedx * delta;
-        p->zoneAffichageActuelle.x += p->speedx * delta;
+    if (!p->actif && touchePresse){
+        p->speed.y = -700 ;
+        p->actif = true ;
+    }
 
-        if (item[p->positionItem].rect.y < 526-item[p->positionItem].rect.height) {
-            item[p->positionItem].rect.y += gravite*delta/3 ;
-            p->zoneAffichageActuelle.y += gravite*delta/3 ;
-        }
-        else {
-            item[p->positionItem].rect.y = 526-item[p->positionItem].rect.height ;
-            p->zoneAffichageActuelle.y =  526-p->zoneAffichageOriginel.height ;
-        }
+    if (!p->termine) {
 
+        item[p->positionItem].rect.x += p->speed.x * delta;
+        p->zoneAffichageActuelle.x += p->speed.x * delta;
+
+        if (item[p->positionItem].rect.y < 526-item[p->positionItem].rect.height || p->actif) {
+            p->speed.y += gravite * delta;
+            item[p->positionItem].rect.y += p->speed.y * delta;
+            p->zoneAffichageActuelle.y += p->speed.y * delta;
+        }
         
+        if (item[p->positionItem].rect.y > 526-item[p->positionItem].rect.height){
+            item[p->positionItem].rect.y = 526-item[p->positionItem].rect.height;
+            p->zoneAffichageActuelle.y = 526-p->zoneAffichageOriginel.height;
+            p->speed.y = 0;
+            p->actif = false ;
+        }
 
         // Rebond sur les bords 
         if (item[p->positionItem].rect.x > p->rectColition.x + p->cheminLineaire.x) {
             p->sourcePiege.width = -p->texture.width ;
-            p->speedx *= -1;
+            p->speed.x *= -1;
         }
 
         if (item[p->positionItem].rect.x < p->rectColition.x - p->cheminLineaire.x) {
             p->sourcePiege.width = p->texture.width ;
-            p->speedx *= -1;
+            p->speed.x *= -1;
         }
             
     }
