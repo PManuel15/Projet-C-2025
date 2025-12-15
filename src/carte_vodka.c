@@ -82,8 +82,9 @@ int carte_vodka(){
     struct Piege envPieges[] = {
         //{idpiege, actif, termine, zoneAffichageOriginel, zoneAffichageActuelle, blocking, speedx, texture, positionItem, cheminLineaire, rectColition}
         {1, false, false, {352,334,640,64},{352,334,640,64}, 3, {0,0}, platforme320x32, 21, {0,0}, {0,0}, {352,334,640,64}, sourceRecP1},
-        {2, false, false, {632,334,100,100},{632,334,100,100}, 4, {200,0}, russian, 22, {100,0}, {0,0}, {642,334,85,85}, sourceRecRussian}
-        //pour l'instant je met de coté les textures
+        {2, false, false, {632,334,100,100},{632,334,100,100}, 4, {200,0}, russian, 22, {100,0}, {0,0}, {642,334,85,85}, sourceRecRussian},
+        {2, false, false, {932,334,100,100},{932,334,100,100}, 4, {300,0}, russian, 23, {200,0}, {0,0}, {942,334,85,85}, sourceRecRussian}
+        //ATTENTION à créer le envitems associer
     };
 
     int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
@@ -115,7 +116,8 @@ int carte_vodka(){
         {{ 4000, -114, 1280 ,128 }, 1, GRAY},
         {{ 3744, 462, 10000 ,80 }, 1, BLACK},
         {envPieges[0].rectColition, envPieges[0].blocking, GRAY},
-        {envPieges[1].rectColition, envPieges[1].blocking, GRAY}
+        {envPieges[1].rectColition, envPieges[1].blocking, GRAY},
+        {envPieges[2].rectColition, envPieges[2].blocking, GRAY}
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
@@ -150,6 +152,7 @@ int carte_vodka(){
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
         UpdatePlatformeMobile(&(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
         UpdatePoursuivant(&(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
+        UpdatePoursuivant(&(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
 
         camera.zoom += ((float)GetMouseWheelMove()*0.05f);
 

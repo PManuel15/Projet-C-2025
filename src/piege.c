@@ -59,12 +59,7 @@ void UpdatePlatformeMobile(struct Piege *p, EnvItem item[], int gravite, float d
 }
 
 void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse){
-    // il est toujours actif
-    // if (IsKeyPressed(KEY_G) && !p->termine) {
-    //         p->actif = true;  // La balle devient actif
-    //    }
-
-     // Mise à jour de la balle si elle est actif
+    
     if (!p->actif && touchePresse){
         p->speed.y = -700 ;
         p->actif = true ;
