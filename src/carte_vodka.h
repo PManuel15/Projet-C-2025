@@ -2,6 +2,7 @@
 #define CARTE_VODKA
 
 #include "piege.h"
+#include <unistd.h>
 
 typedef struct Player {
     Vector2 position;

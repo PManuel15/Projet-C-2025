@@ -4,13 +4,13 @@
 #include "piege.h"
 #include <stddef.h>
 
+
 #define G 2000
 #define PLAYER_JUMP_SPD 800.0f
 #define PLAYER_HOR_SPD 300.0f
 
 bool mort = false;
-bool pause = false;
-
+bool pause_game = false;
 //----------------------------------------------------------------------------------
 // Module Functions Declaration
 //----------------------------------------------------------------------------------
@@ -22,7 +22,13 @@ void UpdateEnvItems(EnvItem item[], struct Piege p[], int decalage, int tailleIt
 //------------------------------------------------------------------------------------
 int carte_vodka(){
 
+    mort = false;
+    pause_game = false;
+
     bool findujeu = false;
+    bool gotomenu = false;
+    bool ending = false;
+
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
@@ -46,6 +52,24 @@ int carte_vodka(){
     Texture2D backG = LoadTexture("./image/carte_vodka/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
     //Texture2D backG = LoadTexture("./image/parallax_industrial_ani_numeros texture.png"); // 1 cube de 32 pixel <=> 64 pixel
 
+
+    Texture2D Bouton_Pause = LoadTexture("./image/carte_vodka/duck_pause.png");
+    Texture2D Bouton_Music = LoadTexture("./image/carte_vodka/duck_music.png");
+    Texture2D Bouton_Menu = LoadTexture("./image/carte_vodka/duck_menu.png");
+
+    // Define frame rectangle for drawing menu button
+    float MenuframeHeight = (float)Bouton_Menu.height;
+    Rectangle MenusourceRec = { 0, 0, (float)Bouton_Menu.width, MenuframeHeight };
+
+    // Define frame rectangle for drawing music button
+    float MframeHeight = (float)Bouton_Music.height;
+    Rectangle MsourceRec = { 0, 0, (float)Bouton_Music.width, MframeHeight };
+
+    // Define frame rectangle for drawing pause_game button
+    float PframeHeight = (float)Bouton_Pause.height;
+    Rectangle PsourceRec = { 0, 0, (float)Bouton_Pause.width, PframeHeight };
+
+
     Texture2D invisible = LoadTexture("./image/piege/blank.png");
 
     Texture2D russian = LoadTexture("./image/piege/russian.png");
@@ -60,6 +84,21 @@ int carte_vodka(){
     Rectangle destRecPlayerUP = { screenWidth/2.0f, screenHeight/1.332f, Perso.width, Perso.height };
     Rectangle destRecPlayerDown = { screenWidth/2.0f, screenHeight/2.15f, Perso.width, Perso.height };
     Vector2 originPlayer = { Perso.width/2, Perso.height };
+
+    Rectangle MbtnBounds = { screenWidth - Bouton_Music.width, screenHeight - Bouton_Music.height, (float)Bouton_Music.width, MframeHeight }; // Music Button
+    Rectangle MenubtnBounds = { Bouton_Menu.width, screenHeight - Bouton_Menu.height, (float)Bouton_Menu.width, MenuframeHeight }; // Menu Button
+    Rectangle PbtnBounds = { 0.0f, screenHeight - Bouton_Pause.height, (float)Bouton_Pause.width, PframeHeight }; // Pause Game Button
+
+
+    int MbtnState = 0;               // Music Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool MbtnAction = false;         // Music Button action should be activated
+    int MenubtnState = 0;               // Menu Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool MenubtnAction = false;         // Menu Button action should be activated
+    int PbtnState = 0;               // Pause Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool PbtnAction = false;         // Pause Button action should be activated
+
+    Vector2 mousePoint = { 0.0f, 0.0f }; // IMPORTANT POUR NOUS GUIDER
+
 
     //création des valeurs pour l'affichage des pièges
     //Rectangle rectpiegeN1 = {288,334,64,64}
@@ -139,7 +178,7 @@ int carte_vodka(){
     //--------------------------------------------------------------------------------------
 
     // Main game loop
-    while (!findujeu){
+    while (((!findujeu)&&(!ending))||((!findujeu)&&(!gotomenu))){
         // Update
         //----------------------------------------------------------------------------------
 
@@ -149,27 +188,30 @@ int carte_vodka(){
 
         float deltaTime = GetFrameTime();
 
+        mousePoint = GetMousePosition();
+        
+        MbtnAction = false;
+        MenubtnAction = false;
+        PbtnAction = false;
+
+
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
         UpdatePlatformeMobile(&(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
         UpdatePoursuivant(&(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
         UpdatePoursuivant(&(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
-
-        camera.zoom += ((float)GetMouseWheelMove()*0.05f);
-
-        if (camera.zoom > 3.0f) camera.zoom = 3.0f;
-        else if (camera.zoom < 0.25f) camera.zoom = 0.25f;
+ 
 
         if (IsKeyPressed(KEY_Z))
         {
             mort = false;
-            pause = false;
+            pause_game = false;
             camera.zoom = 1.0f;
             player.position = (Vector2){ 150, 500 };
         }
 
         if(IsKeyPressed(KEY_P))
         {
-            pause = ! pause;
+            pause_game = ! pause_game;
             if(mort){
                 mort = false;
                 camera.zoom = 1.0f;
@@ -178,12 +220,81 @@ int carte_vodka(){
         }
 
         if(IsKeyPressed(KEY_F)){  
-            if(pause){
-                pause = ! pause;
+            if(pause_game){
+                pause_game = ! pause_game;
                 mort = false;
                 findujeu = true;
+                ending = true;
             }
         }
+
+        // Check Music button state
+        if (CheckCollisionPointRec(mousePoint, MbtnBounds))
+        {
+            //usleep(250000);
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+            else MbtnState = 1;
+
+            if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
+        }
+        else MbtnState = 0;
+                
+        // Check Menu button state
+        if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
+        {
+            //usleep(250000);
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnState = 2;
+            else MenubtnState = 1;
+            if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnAction = true;
+        }
+        else MenubtnState = 0;
+
+        // Check Pause button state
+        if (CheckCollisionPointRec(mousePoint, PbtnBounds))
+        {
+            //usleep(250000);
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) PbtnState = 2;
+            else PbtnState = 1;
+
+            if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) PbtnAction = true;
+        }
+        else PbtnState = 0;
+
+        // Calculate music button frame rectangle to draw depending on button state
+        MsourceRec.y = MbtnState*MframeHeight;
+        // Calculate menu button frame rectangle to draw depending on button state
+        MenusourceRec.y = MenubtnState*MenuframeHeight;
+        // Calculate exit game button frame rectangle to draw depending on button state
+        PsourceRec.y = PbtnState*PframeHeight;
+
+        if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
+        {
+            //usleep(250000);
+            //pause_game = ! pause_game;
+            if(mort){
+                
+                mort = false;
+                camera.zoom = 1.0f;
+                player.position = (Vector2){ 150, 500 };
+            }
+            pause_game = ! pause_game;
+            mort = false;
+            findujeu = true;
+            gotomenu = true;
+
+        }
+
+        if ((CheckCollisionPointRec(mousePoint, PbtnBounds))&&(PbtnState == 2) && !pause_game)
+        {
+            //usleep(250000);
+            pause_game = ! pause_game;
+            if(mort){
+                mort = false;
+                camera.zoom = 1.0f;
+                player.position = (Vector2){ 150, 500 };
+            }
+        }
+
 
         // Call camera
         UpdateCameraCenter(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
@@ -250,7 +361,7 @@ int carte_vodka(){
                 timerMort = 0;
             }
 
-            if (pause)
+            if (pause_game)
             {// idee : quand mort l'ecran ne bouge plus sauf le perso qui saute et fini dans les meandre du neant
                 if (player.speed>0 && !mort){
                     player.speed = 0;
@@ -325,9 +436,9 @@ int carte_vodka(){
 
                 // Texte "PAUSE"
                 DrawText("PAUSE",
-                screenWidth/1.5 - MeasureText("PAUSE", 40)/3,
-                screenHeight/3 - 20,
-                40, WHITE);
+                screenWidth/2 - MeasureText("PAUSE", 60)/2,
+                screenHeight/3.5 - 20,
+                60, WHITE);
 
                 // Instructions pour reprendre
                 DrawText("Appuyez sur P pour reprendre",
@@ -351,6 +462,28 @@ int carte_vodka(){
                 player.texture=Perso;
             }
 
+            //add music button
+            DrawTextureRec(Bouton_Music, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
+            if (MbtnState == 1)
+            {
+                DrawTextureRec(Bouton_Music, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, DARKGRAY); // Draw button frame
+            }
+
+            //add menu button
+            DrawTextureRec(Bouton_Menu, MenusourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, WHITE); // Draw button frame
+            if (MenubtnState == 1)
+            {
+                DrawTextureRec(Bouton_Menu, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, DARKGRAY); // Draw button frame
+            }
+            
+            //add pause_game button
+            DrawTextureRec(Bouton_Pause, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, WHITE); // Draw button frame
+            if (PbtnState == 1 && !pause_game)
+            {
+                DrawTextureRec(Bouton_Pause, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKGRAY); // Draw button frame
+            }
+
+
             //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
 
         EndDrawing();
@@ -359,12 +492,27 @@ int carte_vodka(){
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
+    if (findujeu && ending){
+            return 1;
+        }
+        
+    if (findujeu && gotomenu){
+            return 2;
+    }
+
+    // De-Initialization
+    //--------------------------------------------------------------------------------------
     findujeu = false;
+    ending = true;
     UnloadTexture(Perso);
     UnloadTexture(PersoUP);
     UnloadTexture(PersoDOWN);
     UnloadTexture(PersoDeath);
     UnloadTexture(PersoTaunt);
+    UnloadTexture(Bouton_Menu);
+    UnloadTexture(Bouton_Music);
+    UnloadTexture(Bouton_Pause);
+
 
     //CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
@@ -374,9 +522,9 @@ int carte_vodka(){
 
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta)
 {
-    if (IsKeyDown(KEY_A) && player->canX_L && !pause) player->position.x -= PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_D) && player->canX_R && !pause) player->position.x += PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_SPACE) && player->canJump && !pause)
+    if (IsKeyDown(KEY_A) && player->canX_L && !pause_game) player->position.x -= PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_D) && player->canX_R && !pause_game) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_SPACE) && player->canJump && !pause_game)
     {
         player->speed = -PLAYER_JUMP_SPD;
         player->canJump = false;
@@ -392,7 +540,7 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
             ei->rect.y <= p->y + player->speed*delta))){
 
             mort = true;
-            pause = true;
+            pause_game = true;
             break;
         }
     }
