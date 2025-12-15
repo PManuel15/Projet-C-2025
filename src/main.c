@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "carte_vodka.h"
+#include "carte_horreur.h"
 #include <unistd.h>
 
 //------------------------------------------------------------------------------------------
@@ -647,6 +648,17 @@ int main(void)
                 if (map_choice == Duck){
                     map_choice = NONE;
                     int page = carte_vodka();
+                    if (page == 1){  
+                        currentScreen = ENDING;
+                    }
+                    if (page == 2){  
+                        currentScreen = TITLE;
+                    }
+                }
+
+                if (map_choice == Psych){
+                    map_choice = NONE;
+                    int page = carte_horreur();
                     if (page == 1){  
                         currentScreen = ENDING;
                     }
