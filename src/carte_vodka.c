@@ -84,7 +84,7 @@ int carte_vodka(){
         {1, false, false, {352,334,640,64},{352,334,640,64}, 3, {0,0}, platforme320x32, 21, {0,0}, {0,0}, {352,334,640,64}, sourceRecP1},
         {2, false, false, {632,334,100,100},{632,334,100,100}, 4, {200,0}, russian, 22, {100,0}, {0,0}, {642,334,85,85}, sourceRecRussian},
         {2, false, false, {932,334,100,100},{932,334,100,100}, 4, {300,0}, russian, 23, {200,0}, {0,0}, {942,334,85,85}, sourceRecRussian}
-        //ATTENTION à créer le envitems associer
+        //ATTENTION à créer le
     };
 
     int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
