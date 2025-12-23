@@ -82,7 +82,10 @@ int carte_vodka(){
     Rectangle sourceRecRussianStaticBas = {0.0f, 0.0f, russianStaticBas.width, russianStaticBas.height};
 
     Texture2D platformetombante1 = LoadTexture("./image/piege/platformetombante1.png");
-    Rectangle sourceRecP1 = {0.0f, 0.0f, platformetombante1.width, platformetombante1.height};
+    Rectangle sourceRecPlat1 = {0.0f, 0.0f, platformetombante1.width, platformetombante1.height};
+
+    Texture2D platformetombante2 = LoadTexture("./image/piege/platformetombante2.png");
+    Rectangle sourceRecPlat2 = {0.0f, 0.0f, platformetombante2.width, platformetombante2.height};
 
     Texture2D pique = LoadTexture("./image/piege/spikes.png");
     Rectangle sourceRecPique = {0.0f, 0.0f, pique.width, pique.height};
@@ -132,15 +135,16 @@ int carte_vodka(){
     //les valeur des pièges sont initialisé
     struct Piege envPieges[] = {
         //{idpiege, actif, termine, zoneAffichageOriginel, zoneAffichageActuelle, blocking, speedx, texture, positionItem, cheminLineaire, positionIni, rectColition, sourcePiege}
-        {1, false, false, {2784,276,512,64},{2784,276,512,64}, 3, {0,0}, platformetombante1, 40, {0,0}, {0,0}, {2784,276,512,64}, sourceRecP1},
+        {1, false, false, {2784,276,512,64},{2784,276,512,64}, 3, {0,0}, platformetombante1, 40, {0,0}, {0,0}, {2784,276,512,64}, sourceRecPlat1},
         {2, false, false, {632,334,100,100},{632,334,100,100}, 4, {250,0}, russian, 41, {100,526}, {0,0}, {642,334,85,85}, sourceRecRussian},
         {2, false, false, {1920,334,100,100},{1920,334,100,100}, 4, {400,0}, russian, 42, {800,526}, {0,0}, {1930,334,85,85}, sourceRecRussian},
         {3, false, false, {3006,492,140,34},{3006,492,140,34}, 2, {0,0}, pique, 43, {0,0}, {0,0}, {3006,492,140,34}, sourceRecPique},
         {3, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 44, {0,0}, {0,0}, {1534,108,24,34}, sourceRecPique2},
         {2, false, false, {4718,-306,100,100},{4718,-306,100,100}, 4, {1,0}, russian, 45, {1,-114}, {0,0}, {4728,-306,85,85}, sourceRecRussian},
         {3, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 46, {0,0}, {0,0}, {1534,108,24,34}, sourceRecPique2},
-        {2, false, true, {4448,206,100,100},{4448,206,100,100}, 4, {0,0}, russianStaticBas, 47, {0,206}, {0,0}, {4468,206,65,85}, sourceRecRussianStaticBas},
-        {3, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 48, {0,0}, {0,0}, {1534,108,24,34}, sourceRecPique2}
+        {2, false, true, {4448,206,100,100},{4448,206,100,100}, 4, {0,0}, russianStaticBas, 47, {0,206}, {0,0}, {4473,206,55,85}, sourceRecRussianStaticBas},
+        {3, false, false, {4724,364,24,34},{4724,364,24,34}, 2, {0,0}, pique2, 48, {0,0}, {0,0}, {4724,364,24,34}, sourceRecPique2},
+        {1, false, false, {4704,334,128,128},{4704,334,128,128}, 3, {0,0}, platformetombante2, 49, {0,0}, {0,0}, {4704,334,128,128}, sourceRecPlat2}
         //ATTENTION à créer le
     };
 
@@ -199,7 +203,8 @@ int carte_vodka(){
         {envPieges[5].rectColition, envPieges[5].blocking, GRAY},
         {envPieges[6].rectColition, envPieges[6].blocking, GRAY},
         {envPieges[7].rectColition, envPieges[7].blocking, GRAY},
-        {envPieges[8].rectColition, envPieges[8].blocking, GRAY}
+        {envPieges[8].rectColition, envPieges[8].blocking, GRAY},
+        {envPieges[9].rectColition, envPieges[9].blocking, GRAY}
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
@@ -240,6 +245,7 @@ int carte_vodka(){
 
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
         UpdatePlatformeMobile(&(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
+        UpdatePlatformeMobile(&(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
         UpdatePoursuivant(&(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
         UpdatePoursuivant(&(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
         UpdatePoursuivant(&(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
@@ -354,15 +360,13 @@ int carte_vodka(){
             BeginMode2D(camera);
                 //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 
-                
-
-                DrawRectangleRec(player.rectP, RED);
-                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
-                
                 //draw tout les elements immobiles
                 for (int i = 0; i < envItemsLength; i++) {
                         DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 }
+
+                DrawRectangleRec(player.rectP, RED);
+                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
 
                 //draw tout les elements mobiles
                 for (int i = 0; i < envPiegesLength; i++) {
