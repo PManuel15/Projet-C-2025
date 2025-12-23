@@ -65,24 +65,26 @@ void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta
         p->actif = true ;
     }
 
+    //ici cheminlineaire y est utilisé pour dire jusqu'a qu'elle y il peut tomber (fausse colition)
+        if (item[p->positionItem].rect.y >  p->cheminLineaire.y-item[p->positionItem].rect.height){
+            item[p->positionItem].rect.y =  p->cheminLineaire.y-item[p->positionItem].rect.height;
+            p->zoneAffichageActuelle.y =  p->cheminLineaire.y-p->zoneAffichageOriginel.height;
+            p->speed.y = 0;
+            p->actif = false ;
+        }
+
+
     if (!p->termine) {
 
         item[p->positionItem].rect.x += p->speed.x * delta;
         p->zoneAffichageActuelle.x += p->speed.x * delta;
 
-        if (item[p->positionItem].rect.y < 526-item[p->positionItem].rect.height || p->actif) {
+        if (item[p->positionItem].rect.y < p->cheminLineaire.y-item[p->positionItem].rect.height || p->actif) {
             p->speed.y += gravite * delta;
             item[p->positionItem].rect.y += p->speed.y * delta;
             p->zoneAffichageActuelle.y += p->speed.y * delta;
         }
         
-        if (item[p->positionItem].rect.y > 526-item[p->positionItem].rect.height){
-            item[p->positionItem].rect.y = 526-item[p->positionItem].rect.height;
-            p->zoneAffichageActuelle.y = 526-p->zoneAffichageOriginel.height;
-            p->speed.y = 0;
-            p->actif = false ;
-        }
-
         // Rebond sur les bords 
         if (item[p->positionItem].rect.x > p->rectColition.x + p->cheminLineaire.x) {
             p->sourcePiege.width = -p->texture.width ;
