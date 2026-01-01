@@ -275,7 +275,6 @@ int carte_vodka(){
         UpdatePoursuivant(&(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
         UpdatePoursuivant(&(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
         UpdateBallDemolition(&(envPieges[10]), envItems, IsKeyPressed(KEY_U));
- 
 
         if (IsKeyPressed(KEY_Z))
         {

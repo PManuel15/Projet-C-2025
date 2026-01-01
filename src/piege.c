@@ -110,7 +110,7 @@ void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta
 void UpdateBallDemolition(struct Piege *p, EnvItem item[], bool touchePresse){
     
     // Déclenche le piege
-    if (touchePresse ) {
+    if (touchePresse && !p->actif) {
         p->actif = true;
         p->speed.y = GetTime() + 90;
     }
