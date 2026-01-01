@@ -30,7 +30,7 @@ void UpdatePlatformeMobile(struct Piege *p, EnvItem item[], int gravite, float d
 
 void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse);
 
-//void UpdatePoursuivant();
+void UpdateBallDemolition(struct Piege *p, EnvItem item[], bool touchePresse);
 
 #endif
 
