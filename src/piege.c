@@ -99,7 +99,91 @@ void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta
     }
 }
 
+
+// pivot stoqué dans positionIni c'est une constante
+// rayon est implicitement stoqué dans la hauteur et largeur des rectangles ( == rayon*2)
+// longeur stoqué dans cheminLineaire.x
+// angle stoqué dans cheminlinéaire.y
+// vitesse est stoqué dans speed.x
+// dans speed.y va etre stoquer le decalage de frame entre le lancement et les moments ou la ball est mobile
+// la position du point mobile lier à pivot est stoqué dans zoneAffichageActuelle.x et .y
+void UpdateBallDemolition(struct Piege *p, EnvItem item[], bool touchePresse){
+    
+    // Déclenche le piege
+    if (touchePresse ) {
+        p->actif = true;
+        p->speed.y = GetTime() + 90;
+    }
+
+    /*
+    // régénération au clavier
+    if (IsKeyPressed(KEY_R) && p->termine ) {
+        p->actif = false ;
+        p->termine = false ;
+        p->cheminLineaire.y = 0 ;
+        item[p->positionItem].rect  = p->rectColition ;
+        p->zoneAffichageActuelle = p->zoneAffichageOriginel ;
+    }
+    */
+
+    // action du piege
+    if (p->actif && !p->termine) {
+
+        // recalcul l'angle du pivot
+        p->cheminLineaire.y = sinf((GetTime()-p->speed.y) * p->speed.x) * 1.1f;
+
+        // recalcul le centre de la bille
+        p->zoneAffichageActuelle.x = p->positionIni.x + sinf(p->cheminLineaire.y) * p->cheminLineaire.x - p->zoneAffichageActuelle.width/2 ;
+        p->zoneAffichageActuelle.y = p->positionIni.y + cosf(p->cheminLineaire.y) * p->cheminLineaire.x - p->zoneAffichageActuelle.width/2 ;
+
+        item[p->positionItem].rect.x = p->positionIni.x + sinf(p->cheminLineaire.y) * p->cheminLineaire.x - item[p->positionItem].rect.width/2 ;
+        item[p->positionItem].rect.y = p->positionIni.y + cosf(p->cheminLineaire.y) * p->cheminLineaire.x - item[p->positionItem].rect.width/2 ;
+        
+        // le draw va etre un rectange faut voir si ça fait pas des colitions trop incohérente
+        // la draw de la tige se ferra surement à la mano dans le begin draw aprés le back groud pour qu'elle soit visible
+    }
+
+    /*    pas sure que ce piege se désactive
+    
+    //desactivation automatique
+    if () {
+        p->termine = true;
+    }
+    */
+}
+
 /*
+
+// structre bille pendule 
+typedef struct Bille {
+    Vector2 pivot;
+    float longueur;
+    float angle;
+    float vitesse;
+    float rayon;
+} Bille;
+
+    // collision bille 
+        if (!pause && !mort) {
+            bille.angle = sinf(GetTime() * bille.vitesse) * 1.1f;
+            Vector2 posBille = { 
+                bille.pivot.x + sinf(bille.angle) * bille.longueur, 
+                bille.pivot.y + cosf(bille.angle) * bille.longueur 
+            };
+            // si la bille touche le rectangle du perso
+            if (CheckCollisionCircleRec(posBille, bille.rayon, player.rectP)) {
+                mort = true;
+            }
+        }
+
+        // draw bille  
+            Vector2 pb = { 
+                bille.pivot.x + sinf(bille.angle) * bille.longueur, 
+                bille.pivot.y + cosf(bille.angle) * bille.longueur 
+            };
+            DrawLineEx(bille.pivot, pb, 3.5f, DARKGRAY);
+            DrawCircleV(pb, bille.rayon, MAROON);
+    
 patron pour un Update piege
 
 void Update(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse) {

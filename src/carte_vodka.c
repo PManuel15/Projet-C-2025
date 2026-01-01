@@ -9,8 +9,15 @@
 #define PLAYER_JUMP_SPD 800.0f
 #define PLAYER_HOR_SPD 300.0f
 
+#define HELICO 0
+#define PlateformeTomb 1
+#define Poursuivant 2
+#define Pique 3
+#define BallDemolition 4
+
 bool mort = false;
 bool pause_game = false;
+bool niveau_completer = false;
 //----------------------------------------------------------------------------------
 // Module Functions Declaration
 //----------------------------------------------------------------------------------
@@ -24,6 +31,7 @@ int carte_vodka(){
 
     mort = false;
     pause_game = false;
+    niveau_completer = false;
 
     bool findujeu = false;
     bool gotomenu = false;
@@ -37,6 +45,7 @@ int carte_vodka(){
     //InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
     int timerMort = 0;
+    int timerFin = 0;
 
     //chargement des textures
     //Texture2D Perso = LoadTexture("./image/carte_vodka/canard/canard_1.png");
@@ -48,6 +57,10 @@ int carte_vodka(){
     Texture2D PersoDOWN = LoadTexture("./image/carte_vodka/canard/canard_3.png");
     Texture2D PersoUP = LoadTexture("./image/carte_vodka/canard/canard_2.png");
     Texture2D PersoTaunt = LoadTexture("./image/carte_vodka/canard/canard_5.png");
+
+    Texture2D canard_helico = LoadTexture("./image/carte_vodka/canard/canard_helico.png");
+    Texture2D canard_helico_fin = LoadTexture("./image/carte_vodka/canard/canard_helico_fin.png"); // les 2 images on les même dimentions
+    Rectangle sourceCanard_helico = {0.0f, 0.0f, canard_helico.width, canard_helico.height};
 
     Texture2D backG = LoadTexture("./image/carte_vodka/parallax_industrial_ani.png"); // 1 cube de 32 pixel <=> 64 pixel
     //Texture2D backG = LoadTexture("./image/parallax_industrial_ani_numeros texture.png"); // 1 cube de 32 pixel <=> 64 pixel
@@ -134,18 +147,23 @@ int carte_vodka(){
 
     //les valeur des pièges sont initialisé
     struct Piege envPieges[] = {
-        //{idpiege, actif, termine, zoneAffichageOriginel, zoneAffichageActuelle, blocking, speedx, texture, positionItem, cheminLineaire, positionIni, rectColition, sourcePiege}
-        {1, false, false, {2784,276,512,64},{2784,276,512,64}, 3, {0,0}, platformetombante1, 40, {0,0}, {0,0}, {2784,276,512,64}, sourceRecPlat1},
-        {2, false, false, {632,334,100,100},{632,334,100,100}, 4, {250,0}, russian, 41, {100,526}, {0,0}, {642,334,85,85}, sourceRecRussian},
-        {2, false, false, {1920,334,100,100},{1920,334,100,100}, 4, {400,0}, russian, 42, {800,526}, {0,0}, {1930,334,85,85}, sourceRecRussian},
-        {3, false, false, {3006,492,140,34},{3006,492,140,34}, 2, {0,0}, pique, 43, {0,0}, {0,0}, {3006,492,140,34}, sourceRecPique},
-        {3, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 44, {0,0}, {0,0}, {1534,108,24,34}, sourceRecPique2},
-        {2, false, false, {4718,-306,100,100},{4718,-306,100,100}, 4, {1,0}, russian, 45, {1,-114}, {0,0}, {4728,-306,85,85}, sourceRecRussian},
-        {3, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 46, {0,0}, {0,0}, {1534,108,24,34}, sourceRecPique2},
-        {2, false, true, {4448,206,100,100},{4448,206,100,100}, 4, {0,0}, russianStaticBas, 47, {0,206}, {0,0}, {4473,206,55,85}, sourceRecRussianStaticBas},
-        {3, false, false, {4724,364,24,34},{4724,364,24,34}, 2, {0,0}, pique2, 48, {0,0}, {0,0}, {4724,364,24,34}, sourceRecPique2},
-        {1, false, false, {4704,334,128,128},{4704,334,128,128}, 3, {0,0}, platformetombante2, 49, {0,0}, {0,0}, {4704,334,128,128}, sourceRecPlat2}
-        //ATTENTION à créer le
+        //{idpiege, actif, termine, zoneAffichageOriginel, zoneAffichageActuelle, blocking, speed, texture, positionItem, cheminLineaire, positionIni, rectColition, sourcePiege}
+        {PlateformeTomb, false, false, {2784,276,512,64},{2784,276,512,64}, 3, {0,0}, platformetombante1, 40, {0,0}, origine, {2784,276,512,64}, sourceRecPlat1},
+        {Poursuivant, false, false, {632,334,100,100},{632,334,100,100}, 4, {250,0}, russian, 41, {100,526}, origine, {642,334,85,85}, sourceRecRussian},
+        {Poursuivant, false, false, {1920,334,100,100},{1920,334,100,100}, 4, {400,0}, russian, 42, {800,526}, origine, {1930,334,85,85}, sourceRecRussian},
+        {Pique, false, false, {3006,492,140,34},{3006,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {3006,492,140,34}, sourceRecPique},
+        {Pique, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 44, {0,0}, origine, {1534,108,24,34}, sourceRecPique2},
+        {Poursuivant, false, false, {4718,-306,100,100},{4718,-306,100,100}, 4, {1,0}, russian, 45, {1,-114}, origine, {4728,-306,85,85}, sourceRecRussian},
+        {Pique, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 46, {0,0}, {0,0}, {1534,108,24,34}, sourceRecPique2},
+        {Poursuivant, false, true, {4448,206,100,100},{4448,206,100,100}, 4, {0,0}, russianStaticBas, 47, {0,206}, origine, {4473,206,55,85}, sourceRecRussianStaticBas},
+        {Pique, false, false, {4724,364,24,34},{4724,364,24,34}, 2, {0,0}, pique2, 48, {0,0}, origine, {4724,364,24,34}, sourceRecPique2},
+        {PlateformeTomb, false, false, {4704,334,128,128},{4704,334,128,128}, 3, {0,0}, platformetombante2, 49, {0,0}, origine, {4704,334,128,128}, sourceRecPlat2},
+        // initialiser une BallDemolition n'est pas intuitif, il y a 2 point important dont l'un est calcular en fonction de l'autre ( zoneaffichage.x et .y 
+        // sont calculer à partir de positionIni) pour un bonne initialisation il faut faire le premier calcul soit même (voir le update dans piege.c)
+        {BallDemolition, false, false, {1808,-42,85,85},{1808,-42,85,85}, 3, {2.5f,0}, BallDemilitionTexture, 50, {350.0f, 0.0f}, {1500, 0}, {1813,-37,75,75}, sourceBallDemilition},
+        // ce n'est pas un piege mais je vais utiliser ça pour faire la fin avec l'helico
+        {HELICO, false, false, {6048,250,498,222},{6048,250,498,222}, 1, {0,0}, canard_helico, 51, {0,0}, origine, {6176,0,498,1000}, sourceCanard_helico}
+        //ATTENTION à créer le envItem associer
     };
 
     int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
@@ -204,7 +222,9 @@ int carte_vodka(){
         {envPieges[6].rectColition, envPieges[6].blocking, GRAY},
         {envPieges[7].rectColition, envPieges[7].blocking, GRAY},
         {envPieges[8].rectColition, envPieges[8].blocking, GRAY},
-        {envPieges[9].rectColition, envPieges[9].blocking, GRAY}
+        {envPieges[9].rectColition, envPieges[9].blocking, GRAY},
+        {envPieges[10].rectColition, envPieges[10].blocking, GRAY},
+        {envPieges[11].rectColition, envPieges[11].blocking, GRAY}
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
@@ -262,7 +282,7 @@ int carte_vodka(){
 
         if(IsKeyPressed(KEY_P))
         {
-            pause_game = ! pause_game;
+            pause_game = !pause_game;
             if(mort){
                 mort = false;
                 camera.zoom = 1.0f;
@@ -360,7 +380,7 @@ int carte_vodka(){
             BeginMode2D(camera);
                 //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
                 
-                //draw tout les elements immobiles
+                //draw tout les colitioins
                 for (int i = 0; i < envItemsLength; i++) {
                         DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 }
@@ -368,14 +388,20 @@ int carte_vodka(){
                 DrawRectangleRec(player.rectP, RED);
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
 
-                //draw tout les elements mobiles
+                //draw tout les pieges
                 for (int i = 0; i < envPiegesLength; i++) {
-                    if (envPieges[i].blocking >= 2) {
+                    if (envPieges[i].idpiege == BallDemolition ) {
+                        Vector2 pb = {
+                            envPieges[i].zoneAffichageActuelle.x + envPieges[i].zoneAffichageActuelle.width/2, 
+                            envPieges[i].zoneAffichageActuelle.y + envPieges[i].zoneAffichageActuelle.width/2
+                        };
+                        DrawLineEx(envPieges[i].positionIni, pb, 3.5f, DARKGRAY);
+                        DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, origine, 0, WHITE);
+                    }
+                    else {
                         DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, envPieges[i].positionIni, 0, WHITE);
                     }
                 }
-
-                //DrawCircleV(player.position, 5.0f, GOLD);
                 
 
             EndMode2D();
@@ -392,8 +418,11 @@ int carte_vodka(){
             else if (IsKeyDown(KEY_E)) {
                 player.texture = PersoTaunt;
             }
-            else {
+            else if (!niveau_completer){
                 player.texture = Perso;
+            }
+            else {
+                player.texture = invisible;
             }
 
             if (IsKeyDown(KEY_D) && !mort) {
@@ -412,8 +441,7 @@ int carte_vodka(){
                 timerMort = 0;
             }
 
-            if (pause_game)
-            {// idee : quand mort l'ecran ne bouge plus sauf le perso qui saute et fini dans les meandre du neant
+            if (pause_game){// idee : quand mort l'ecran ne bouge plus sauf le perso qui saute et fini dans les meandre du neant
                 if (player.speed>0 && !mort){
                     player.speed = 0;
                 }
@@ -534,8 +562,37 @@ int carte_vodka(){
                 DrawTextureRec(Bouton_Pause, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKGRAY); // Draw button frame
             }
 
+            // ici c'est la fin de jeu qui se fait
+            if (CheckCollisionRecs(player.rectP, envPieges[11].rectColition)){
+                niveau_completer = true;
+                envPieges[11].texture = canard_helico_fin;
+            }
+            else {
+                timerFin = 0;
+            }
 
-            //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
+            if (niveau_completer){
+                if (timerFin < 75) {
+                    timerFin += 1;
+                }
+                else if (timerFin < 90) {
+                    timerFin += 1;
+                    envPieges[11].zoneAffichageActuelle.y -= 1;
+                }
+                else if (timerFin < 175) {
+                    timerFin += 1;
+                    envPieges[11].zoneAffichageActuelle.y -= 2;
+                }
+                else if (timerFin < 300) {
+                    timerFin += 1;
+                    envPieges[11].zoneAffichageActuelle.y -= 3;
+                    envPieges[11].zoneAffichageActuelle.x -= 10;
+                }
+                else {
+                    findujeu = true ;
+                    gotomenu = true ;
+                }
+            }
 
         EndDrawing();
         //----------------------------------------------------------------------------------
@@ -573,9 +630,9 @@ int carte_vodka(){
 
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta)
 {
-    if (IsKeyDown(KEY_A) && player->canX_L && !pause_game) player->position.x -= PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_D) && player->canX_R && !pause_game) player->position.x += PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_SPACE) && player->canJump && !pause_game)
+    if (IsKeyDown(KEY_A) && player->canX_L && !pause_game && !niveau_completer) player->position.x -= PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_D) && player->canX_R && !pause_game && !niveau_completer) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_SPACE) && player->canJump && !pause_game && !niveau_completer)
     {
         player->speed = -PLAYER_JUMP_SPD;
         player->canJump = false;

@@ -33,3 +33,4 @@ void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta
 //void UpdatePoursuivant();
 
 #endif
+
