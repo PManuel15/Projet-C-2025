@@ -14,7 +14,7 @@ struct Piege {
     //Rectangle zoneAffichageActuelle ; // zone ou est actuellement  le piege (== à zone originel si piege immobile)
     int blocking ; // permet de savoir sile piège à des colitions ou s'il est juste mortel au contact et ou s'il est mobile
     // 2 il est immobile et mortelle, 3 il est mobile est non mortel (des colitions normal), 4 il est mobile et mortelle
-    int speedx ; // vitesse du piege {(0,0} si immobile ou s'il ne fait que tomber)
+    Vector2 speed ; // vitesse du piege {(0,0} si immobile ou s'il ne fait que tomber)
     Texture2D texture ; // la texture en question
     int positionItem ; //position dans envItems
     Vector2 cheminLineaire ; //pour enregistrer un chemin linéaire {variationxmax,variationymax}
@@ -65,7 +65,7 @@ void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta
         p->actif = true ;
     }
 
-    //ici cheminlineaire y est utilisé pour dire jusqu'a qu'elle y il peut tomber (fausse colition)
+    //ici cheminLineaire y est utilisé pour dire jusqu'a qu'elle y il peut tomber (fausse colition)
         if (item[p->positionItem].rect.y >  p->cheminLineaire.y-item[p->positionItem].rect.height){
             item[p->positionItem].rect.y =  p->cheminLineaire.y-item[p->positionItem].rect.height;
             p->zoneAffichageActuelle.y =  p->cheminLineaire.y-p->zoneAffichageOriginel.height;
@@ -197,7 +197,8 @@ void Update(struct Piege *p, EnvItem item[], int gravite, float delta, bool touc
     if (IsKeyPressed(KEY_R) && p->termine ) {
         p->actif = false ;
         p->termine = false ;
-        item[p->positionItem].rect  = p->zoneAffichageOriginel ;
+        item[p->positionItem].rect  = p->rectColition ;
+        p->zoneAffichageActuelle = p->zoneAffichageOriginel ;
     }
 
     // action du piege

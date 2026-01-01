@@ -28,6 +28,7 @@ void UpdateEnvItems(EnvItem item[], struct Piege p[], int decalage, int tailleIt
 // Program main entry point
 //------------------------------------------------------------------------------------
 int carte_vodka(){
+
     Vector2 origine = {0,0};
     mort = false;
     pause_game = false;
@@ -105,6 +106,9 @@ int carte_vodka(){
 
     Texture2D pique2 = LoadTexture("./image/piege/spikes.png");
     Rectangle sourceRecPique2 = {0.0f, 0.0f, 24, pique.height};
+
+    Texture2D BallDemilitionTexture = LoadTexture("./image/piege/BallDemolition.png");
+    Rectangle sourceBallDemilition = {0.0f, 0.0f, BallDemilitionTexture.width, BallDemilitionTexture.height};
 
     //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
@@ -270,6 +274,7 @@ int carte_vodka(){
         UpdatePoursuivant(&(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
         UpdatePoursuivant(&(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
         UpdatePoursuivant(&(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
+        UpdateBallDemolition(&(envPieges[10]), envItems, IsKeyPressed(KEY_U));
  
 
         if (IsKeyPressed(KEY_Z))
