@@ -28,7 +28,7 @@ void UpdateEnvItems(EnvItem item[], struct Piege p[], int decalage, int tailleIt
 // Program main entry point
 //------------------------------------------------------------------------------------
 int carte_vodka(){
-
+    Vector2 origine = {0,0};
     mort = false;
     pause_game = false;
     niveau_completer = false;
