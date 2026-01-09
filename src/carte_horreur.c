@@ -37,6 +37,9 @@ int carte_horreur(){
 
     int currentFloor = 0; //to start from the RDC
 
+    bool finishFloor = false;
+    int reachedfloormax = 0;
+
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
@@ -180,19 +183,25 @@ int carte_horreur(){
         if (!pause && !mort){
             UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
 
+            //On verifie si le joueur a traverser l'etage
             //Pour changer d'étages
-            // Escaliers de droite pour descendre (KEY_DOWN)
-            if (player.position.x < 200 && currentFloor > 0) {
-                if ((IsKeyPressed(KEY_DOWN))){
-                    currentFloor--;
-                    player.position.y += FLOOR_HEIGHT;
+            // Escaliers de gauche pour monter (KEY_UP)
+            if (player.position.x > 1570 && currentFloor < 7) {
+                if ((finishFloor || currentFloor<reachedfloormax) && (IsKeyPressed(KEY_UP))){
+                    currentFloor++;
+                    if (finishFloor){
+                        reachedfloormax++;}
+                    player.position.y -= FLOOR_HEIGHT;
+                    finishFloor = false;
+        
                 }
             }
-            // Escaliers de gauche pour monter
-            if (player.position.x > 1570 && currentFloor < 7) {
-                if ((IsKeyPressed(KEY_UP))){
-                    currentFloor++;
-                    player.position.y -= FLOOR_HEIGHT;
+            // Escaliers de droite pour descendre (KEY_DOWN)
+            if (player.position.x < 200 && currentFloor >= 0) {
+                finishFloor = (currentFloor==reachedfloormax);
+                if (currentFloor>0 && (IsKeyPressed(KEY_DOWN))){
+                    currentFloor--;
+                    player.position.y += FLOOR_HEIGHT;
                 }
             }
             
