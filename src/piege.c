@@ -33,22 +33,32 @@ struct Piege {
 // pour que tout le piege de la même categorie ne s'actif pas en même temps
 // idee : R pour reset tour les piège qui peuvent etre reset pour l'instant
 
-int proxi(Player pl, struct Piege *p) {
-    if ((pl.position.x >= p->zoneAffichageActuelle.x - 150) && (pl.position.x <= p->zoneAffichageActuelle.x + p->zoneAffichageActuelle.width + 150 )) {
-        return 1 ;
+int proxi(Player pl, struct Piege *p, int nbJoueur) {
+    if (nbJoueur == 2){
+        if ((pl.position.x >= p->zoneAffichageActuelle.x - 200) && (pl.position.x <= p->zoneAffichageActuelle.x + p->zoneAffichageActuelle.width + 200 )) {
+            return 1 ;
+        }
+        else {
+            return 0 ;
+        }
     }
     else {
-        return 0 ;
+        if ((pl.position.x >= p->zoneAffichageActuelle.x - 60) && (pl.position.x <= p->zoneAffichageActuelle.x + p->zoneAffichageActuelle.width + 60 )) {
+            return 1 ;
+        }
+        else {
+            return 0 ;
+        }
     }
 }
-void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse) {
+void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse, int nbJoueur) {
     // Déclenche l’écroulement
-    if (proxi(pl,p) && touchePresse && !p->termine) {
+    if ( (nbJoueur==2 && proxi(pl,p, nbJoueur) && touchePresse && !p->termine) || (nbJoueur==1 && proxi(pl,p, nbJoueur) && !p->termine) ) {
         p->actif = true;
     }
 
     // <<< Ajout : régénération au clavier
-    if (IsKeyPressed(KEY_R) && p->termine ) {
+    if (IsKeyPressed(KEY_J) && p->termine ) {
         p->actif = false ;
         p->termine = false ;
         item[p->positionItem].rect  = p->rectColition ;
@@ -66,9 +76,9 @@ void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravi
     }
 }
 
-void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse){
+void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse, int nbJoueur){
     
-    if (proxi(pl,p) && !p->actif && touchePresse){
+    if ((nbJoueur==2 && proxi(pl,p, nbJoueur) && touchePresse && !p->actif) || (nbJoueur==1 && proxi(pl,p, nbJoueur) && !p->actif)){
         p->speed.y = -700 ;
         p->actif = true ;
     }
@@ -115,10 +125,10 @@ void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, 
 // vitesse est stoqué dans speed.x
 // dans speed.y va etre stoquer le decalage de frame entre le lancement et les moments ou la ball est mobile
 // la position du point mobile lier à pivot est stoqué dans zoneAffichageActuelle.x et .y
-void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touchePresse){
+void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touchePresse, int nbJoueur){
     
     // Déclenche le piege
-    if (touchePresse && !p->actif) {
+    if ((nbJoueur==2 && touchePresse && !p->actif) || (nbJoueur==1 && !p->actif)) {
         p->actif = true;
         p->speed.y = GetTime() + 90;
     }

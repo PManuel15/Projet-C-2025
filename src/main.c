@@ -647,7 +647,7 @@ int main(void)
                 // TO COMPLETE !
                 if (map_choice == Duck){
                     map_choice = NONE;
-                    int page = carte_vodka();
+                    int page = carte_vodka(numberplayer);
                     if (page == 1){  
                         currentScreen = ENDING;
                     }

@@ -27,7 +27,7 @@ void UpdateEnvItems(EnvItem item[], struct Piege p[], int decalage, int tailleIt
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
-int carte_vodka(){
+int carte_vodka(int nbJoueur){
 
     Vector2 origine = {0,0};
     mort = false;
@@ -164,7 +164,7 @@ int carte_vodka(){
         {PlateformeTomb, false, false, {4704,334,128,128},{4704,334,128,128}, 3, {0,0}, platformetombante2, 49, {0,0}, origine, {4704,334,128,128}, sourceRecPlat2},
         // initialiser une BallDemolition n'est pas intuitif, il y a 2 point important dont l'un est calcular en fonction de l'autre ( zoneaffichage.x et .y 
         // sont calculer à partir de positionIni) pour un bonne initialisation il faut faire le premier calcul soit même (voir le update dans piege.c)
-        {BallDemolition, false, false, {1808,-42,85,85},{1808,-42,85,85}, 3, {2.5f,0}, BallDemilitionTexture, 50, {350.0f, 0.0f}, {1500, 0}, {1813,-37,75,75}, sourceBallDemilition},
+        {BallDemolition, false, false, {1808,-42,85,85},{1808,-42,85,85}, 4, {2.5f,0}, BallDemilitionTexture, 50, {350.0f, 0.0f}, {1500, 0}, {1813,-37,75,75}, sourceBallDemilition},
         // ce n'est pas un piege mais je vais utiliser ça pour faire la fin avec l'helico
         {HELICO, false, false, {6048,250,498,222},{6048,250,498,222}, 1, {0,0}, canard_helico, 51, {0,0}, origine, {6176,0,498,1000}, sourceCanard_helico}
         //ATTENTION à créer le envItem associer
@@ -268,13 +268,13 @@ int carte_vodka(){
 
 
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
-        UpdatePlatformeMobile(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
-        UpdatePlatformeMobile(player, &(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
-        UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
-        UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
-        UpdatePoursuivant(player, &(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
-        UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
-        UpdateBallDemolition(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_U));
+        UpdatePlatformeMobile(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_U), nbJoueur);
+        UpdatePlatformeMobile(player, &(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_U), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdateBallDemolition(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_I), nbJoueur);
 
         if (IsKeyPressed(KEY_Z))
         {

@@ -41,13 +41,13 @@ struct Piege {
     Rectangle sourcePiege ;
 };
 
-int proxi(Player pl, struct Piege *p);
+int proxi(Player pl, struct Piege *p, int nbJoueur);
 
-void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse);
+void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse, int nbJoueur);
 
-void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse);
+void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse, int nbJoueur);
 
-void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touchePresse);
+void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touchePresse, int nbJoueur);
 
 #endif
 
