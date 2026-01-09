@@ -4,20 +4,7 @@
 #include "piege.h"
 #include <unistd.h>
 
-typedef struct Player {
-    Vector2 position;
-    Texture2D texture;
-    float speed;
-    bool canJump;
-    bool canX_R;
-    bool canX_L;
-    Rectangle cameraPlayerACT;
-    Rectangle cameraPlayerActAnge;
-    Rectangle cameraPlayer;
-    Rectangle cameraPlayerUP;
-    Rectangle cameraPlayerDOWN;
-    Rectangle rectP;
-} Player;
+
 
 int carte_vodka();
 

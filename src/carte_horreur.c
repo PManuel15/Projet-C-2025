@@ -112,8 +112,6 @@ int carte_horreur(){
 
     //les valeur des pièges sont initialisé
     struct Piege envPieges[] = {
-        //{idpiege, actif, zoneAffichageOriginel, zoneAffichageActuelle, blocking, vitesse, atexture, texture}
-        {1, false, false, {352,334,640,64}, 3, 0, false, invisible, 21 }
         //pour l'instant je met de coté les textures
     };
 

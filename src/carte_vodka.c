@@ -268,13 +268,13 @@ int carte_vodka(){
 
 
         UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
-        UpdatePlatformeMobile(&(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
-        UpdatePlatformeMobile(&(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
-        UpdatePoursuivant(&(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
-        UpdatePoursuivant(&(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
-        UpdatePoursuivant(&(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
-        UpdatePoursuivant(&(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
-        UpdateBallDemolition(&(envPieges[10]), envItems, IsKeyPressed(KEY_U));
+        UpdatePlatformeMobile(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
+        UpdatePlatformeMobile(player, &(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_T));
+        UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
+        UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
+        UpdatePoursuivant(player, &(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
+        UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y));
+        UpdateBallDemolition(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_U));
 
         if (IsKeyPressed(KEY_Z))
         {

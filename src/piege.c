@@ -33,9 +33,17 @@ struct Piege {
 // pour que tout le piege de la même categorie ne s'actif pas en même temps
 // idee : R pour reset tour les piège qui peuvent etre reset pour l'instant
 
-void UpdatePlatformeMobile(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse) {
+int proxi(Player pl, struct Piege *p) {
+    if ((pl.position.x >= p->zoneAffichageActuelle.x - 150) && (pl.position.x <= p->zoneAffichageActuelle.x + p->zoneAffichageActuelle.width + 150 )) {
+        return 1 ;
+    }
+    else {
+        return 0 ;
+    }
+}
+void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse) {
     // Déclenche l’écroulement
-    if (touchePresse && !p->termine) {
+    if (proxi(pl,p) && touchePresse && !p->termine) {
         p->actif = true;
     }
 
@@ -58,9 +66,9 @@ void UpdatePlatformeMobile(struct Piege *p, EnvItem item[], int gravite, float d
     }
 }
 
-void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse){
+void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse){
     
-    if (!p->actif && touchePresse){
+    if (proxi(pl,p) && !p->actif && touchePresse){
         p->speed.y = -700 ;
         p->actif = true ;
     }
@@ -107,7 +115,7 @@ void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta
 // vitesse est stoqué dans speed.x
 // dans speed.y va etre stoquer le decalage de frame entre le lancement et les moments ou la ball est mobile
 // la position du point mobile lier à pivot est stoqué dans zoneAffichageActuelle.x et .y
-void UpdateBallDemolition(struct Piege *p, EnvItem item[], bool touchePresse){
+void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touchePresse){
     
     // Déclenche le piege
     if (touchePresse && !p->actif) {

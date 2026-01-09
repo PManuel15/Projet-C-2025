@@ -7,6 +7,21 @@ typedef struct EnvItem {
     Color color;
 } EnvItem;
 
+typedef struct Player {
+    Vector2 position;
+    Texture2D texture;
+    float speed;
+    bool canJump;
+    bool canX_R;
+    bool canX_L;
+    Rectangle cameraPlayerACT;
+    Rectangle cameraPlayerActAnge;
+    Rectangle cameraPlayer;
+    Rectangle cameraPlayerUP;
+    Rectangle cameraPlayerDOWN;
+    Rectangle rectP;
+} Player;
+
 struct Piege {
     int idpiege ; // pour identifier le piège
     // 1 == platforme mobile non mortelle
@@ -26,11 +41,13 @@ struct Piege {
     Rectangle sourcePiege ;
 };
 
-void UpdatePlatformeMobile(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse);
+int proxi(Player pl, struct Piege *p);
 
-void UpdatePoursuivant(struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse);
+void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse);
 
-void UpdateBallDemolition(struct Piege *p, EnvItem item[], bool touchePresse);
+void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse);
+
+void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touchePresse);
 
 #endif
 
