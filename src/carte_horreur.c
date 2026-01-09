@@ -311,7 +311,7 @@ int carte_horreur(){
                 }
 
                 DrawRectangleRec(player.rectP, RED);
-                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, BLANK);
 
                 //draw les collisions
                 for (int i = 0; i < envItemsLength; i++) {
