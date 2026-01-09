@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "carte_horreur.h"
+#include "carte_vodka.h"
 #include <stddef.h>
 
 
@@ -34,6 +35,8 @@ int carte_horreur(){
     bool gotomenu = false;
     bool ending = false;
 
+    int currentFloor = 0; //to start from the RDC
+
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
@@ -52,9 +55,9 @@ int carte_horreur(){
     
     Texture2D invisible = LoadTexture("../image/piege/blank.png");
 
-    Texture2D Bouton_Pause = LoadTexture("../image/carte_vodka/duck_pause.png");
-    Texture2D Bouton_Music = LoadTexture("../image/carte_vodka/duck_music.png");
-    Texture2D Bouton_Menu = LoadTexture("../image/carte_vodka/duck_menu.png");
+    Texture2D Bouton_Pause = LoadTexture("../image/map_horror/bouton_horror_pause.png");
+    Texture2D Bouton_Music = LoadTexture("../image/map_horror/bouton_horror_music.png");
+    Texture2D Bouton_Menu = LoadTexture("../image/map_horror/bouton_horror_menu.png");
 
     // Define frame rectangle for drawing menu button
     float MenuframeHeight = (float)Bouton_Menu.height;
@@ -94,7 +97,7 @@ int carte_horreur(){
     //Rectangle rectpiegeN1 = {288,334,64,64}
 
     //les valeur du personnage sont initialisé
-    PlayerHorror player = { 0 };
+    Player player = { 0 };
     player.position = (Vector2){ 180, 5340 };
     player.texture = Perso;
     player.speed = 0;
@@ -105,7 +108,7 @@ int carte_horreur(){
     player.cameraPlayer = destRecPlayer;
     player.cameraPlayerUP = destRecPlayerUP;
     player.cameraPlayerDOWN = destRecPlayerDown;
-    player.currentFloor = 0; //To start from the RDC
+    
 
     //les valeur des pièges sont initialisé
     struct Piege envPieges[] = {
@@ -125,7 +128,7 @@ int carte_horreur(){
         
     //Sol de chaque étage
     for(int i = 0; i < 8; i++){
-        envItems[idex++] = (EnvItem){{ 0, 615 + (i * FLOOR_HEIGHT), 1800, 20 }, 1, BLACK};
+        envItems[idex++] = (EnvItem){{ 0, 615 + (i * FLOOR_HEIGHT), 1800, 20 }, 1, BLANK};
     }
     //Obstacles devant les 3 portes de chaque étage
     for(int i = 0; i < 8; i++) {
@@ -175,21 +178,20 @@ int carte_horreur(){
         PbtnAction = false;
 
         if (!pause && !mort){
-            UpdatePlayerHorror(&player, envItems, envItemsLength, deltaTime);
-            //NextToStairs(&player);
+            UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
 
             //Pour changer d'étages
             // Escaliers de droite pour descendre (KEY_DOWN)
-            if (player.position.x < 200 && player.currentFloor > 0) {
+            if (player.position.x < 200 && currentFloor > 0) {
                 if ((IsKeyPressed(KEY_DOWN))){
-                    player.currentFloor--;
+                    currentFloor--;
                     player.position.y += FLOOR_HEIGHT;
                 }
             }
             // Escaliers de gauche pour monter
-            if (player.position.x > 1570 && player.currentFloor < 7) {
+            if (player.position.x > 1570 && currentFloor < 7) {
                 if ((IsKeyPressed(KEY_UP))){
-                    player.currentFloor++;
+                    currentFloor++;
                     player.position.y -= FLOOR_HEIGHT;
                 }
             }
@@ -272,7 +274,7 @@ int carte_horreur(){
                 mort = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 180, 5340 };
-                player.currentFloor = 7;
+                currentFloor = 7;
             }
             pause = ! pause;
             mort = false;
@@ -288,29 +290,29 @@ int carte_horreur(){
                 mort = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 180, 5340 };
-                player.currentFloor = 7;
+                currentFloor = 7;
             }
         }
 
         // Call camera
-        UpdateCameraCenterHorror(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
+        UpdateCameraCenter(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
         //----------------------------------------------------------------------------------
 
         // Draw
         //----------------------------------------------------------------------------------
         BeginDrawing();
 
-            ClearBackground(MAROON);
+            ClearBackground(BLACK);
 
             BeginMode2D(camera);
-                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
+                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, BLANK);
                 
                 //draw les collisions
                 for (int i = 0; i < envItemsLength; i++) {
                     DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 }
 
-                DrawRectangleRec(player.rectP, RED);
+                DrawRectangleRec(player.rectP, BLANK);
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
 
                 //draw les collisions
@@ -445,128 +447,3 @@ int carte_horreur(){
     return 0;
 }
 
-
-
-/*void NextToStairs(PlayerHorror *player) {
-    // Vérifie si le joueur est près des escaliers
-    float baseY = START_Y - (7- player->currentFloor * FLOOR_HEIGHT);
-    
-    Rectangle stairRect = { START_X, baseY - 120, STAIR_WIDTH, 120 };
-    
-    player->nearStairs = CheckCollisionRecs(player->rectP, stairRect);
-    player->canGoUp = (player->currentFloor > 0);
-    player->canGoDown = (player->currentFloor < NUM_FLOORS - 1);
-}*/
-
-
-void UpdatePlayerHorror(PlayerHorror *player, EnvItem *envItems, int envItemsLength, float delta)
-{
-    extern bool pause;
-    if (IsKeyDown(KEY_A) && player->canX_L && !pause) player->position.x -= PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_D) && player->canX_R && !pause) player->position.x += PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_SPACE) && player->canJump && !pause)
-    {
-        player->speed = -PLAYER_JUMP_SPD;
-        player->canJump = false;
-    }
-    
-    //colition vertical
-    bool hitObstacleY = false;
-    for (int i = 0; i < envItemsLength; i++)
-    {
-        EnvItem *ei = envItems + i;
-        Vector2 *p = &(player->position);
-        if (ei->blocking &&
-            ei->rect.x <= p->x + 20 &&
-            ei->rect.x + ei->rect.width >= p->x  - 20 &&
-            ei->rect.y >= p->y &&
-            ei->rect.y <= p->y + player->speed*delta)
-        {
-            hitObstacleY = true;
-            player->speed = 0.0f;
-            p->y = ei->rect.y;
-            break;
-        }
-    }
-
-    if (!hitObstacleY)
-    {
-        player->position.y += player->speed*delta;
-        player->speed += G*delta;
-        player->canJump = false;
-    }
-    else player->canJump = true;
-
-    //colition horizontale droite
-    bool hitObstacleX_R = false;
-    float nextX = player->position.x + PLAYER_HOR_SPD * delta;
-    for (int i = 0; i < envItemsLength; i++)
-    {
-        EnvItem *ei = &envItems[i];
-        if (!ei->blocking) continue;
-
-        // Overlap vertical entre joueur et bloc
-        bool overlapY =
-            player->position.y < ei->rect.y + ei->rect.height &&
-            player->position.y + 20 > ei->rect.y;
-
-        if (!overlapY) continue;
-
-        // Collision vers la droite
-        if (player->position.x + 20 <= ei->rect.x &&
-            nextX + 20 > ei->rect.x)
-        {
-            hitObstacleX_R = true;
-            player->position.x = ei->rect.x - 20;
-            break;
-        }
-    }
-    player->canX_R = !hitObstacleX_R;
-
-    //colition horizontale gauche
-    bool hitObstacleX_L = false;
-    nextX = player->position.x - PLAYER_HOR_SPD * delta;
-    for (int i = 0; i < envItemsLength; i++)
-    {
-        EnvItem *ei = &envItems[i];
-        if (!ei->blocking) continue;
-
-        bool overlapY =
-            player->position.y < ei->rect.y + ei->rect.height &&
-            player->position.y + 20 > ei->rect.y;
-
-        if (!overlapY) continue;
-
-        // Collision vers la gauche
-        if (player->position.x - 20 >= ei->rect.x + ei->rect.width &&
-            nextX - 20 < ei->rect.x + ei->rect.width)
-        {
-            hitObstacleX_L = true;
-            player->position.x = ei->rect.x + ei->rect.width + 20;
-            break;
-        }
-    }
-    player->canX_L = !hitObstacleX_L;
-}
-
-void UpdateCameraCenterHorror(Camera2D *camera, PlayerHorror *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
-{
-    if (IsKeyDown(KEY_W) && IsKeyDown(KEY_Q)) {
-        player->cameraPlayerACT = player->cameraPlayerUP;
-        camera->offset = (Vector2){ width/2.0f, height/2.0f };
-        camera->target.x = player->position.x;
-        camera->target.y = player->position.y-150;
-    }
-    else if (IsKeyDown(KEY_S) && IsKeyDown(KEY_Q)) {
-        player->cameraPlayerACT = player->cameraPlayerDOWN;
-        camera->offset = (Vector2){ width/2.0f, height/2.0f };
-        camera->target.x = player->position.x;
-        camera->target.y = player->position.y+20;
-    }
-    else {
-        player->cameraPlayerACT = player->cameraPlayer;
-        camera->offset = (Vector2){ width/2.0f, height/2.0f };
-        camera->target.x = player->position.x;
-        camera->target.y = player->position.y-80;
-    }
-}

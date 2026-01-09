@@ -3,7 +3,7 @@
 
 #include "piege.h"
 
-typedef struct {
+/*typedef struct {
     Vector2 position;
     Texture2D texture;
     float speed;
@@ -15,15 +15,14 @@ typedef struct {
     Rectangle cameraPlayerUP;
     Rectangle cameraPlayerDOWN;
     Rectangle rectP;
-    int currentFloor;
-} PlayerHorror;
+} Player; */
 
 int carte_horreur();
 
 //void NextToStairs(PlayerHorror *player);
 
-void UpdatePlayerHorror(PlayerHorror *player, EnvItem *envItems, int envItemsLength, float delta);
+//void UpdatePlayerHorror(PlayerHorror *player, EnvItem *envItems, int envItemsLength, float delta);
 
-void UpdateCameraCenterHorror(Camera2D *camera, PlayerHorror *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
+//void UpdateCameraCenterHorror(Camera2D *camera, PlayerHorror *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
 
 #endif
