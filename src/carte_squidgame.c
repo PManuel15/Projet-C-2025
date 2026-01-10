@@ -30,9 +30,11 @@ int carte_squidGame(int nbJoueur){
     // Textures du perso 
     Texture2D Perso = LoadTexture("image/SquidGameImages/squigameperso.png");
     Texture2D PersoDOWN = LoadTexture("image/SquidGameImages/squigameperso.png"); // quand il regarde en bas
-    Texture2D PersoUP = LoadTexture("image/SquidGameImages/saute2.png"); 
-    Texture2D PersoDeath = LoadTexture("image/SquidGameImages/persosquidmort.png"); // mort 
+    Texture2D PersoUP = LoadTexture("image/SquidGameImages/squidsaute.png"); 
+    Texture2D PersoDeath = LoadTexture("image/SquidGameImages/squidmort.png.webp"); // mort 
     Texture2D PersoTaunt = LoadTexture("image/SquidGameImages/squigameperso.png"); // la provocation quand mon perso gagne 
+
+    Texture2D PoupeeProfile = LoadTexture("image/SquidGameImages/poupeeprofilegem.png");
 
 
     Texture2D backG = LoadTexture("image/SquidGameImages/fondMapsquid.png");
@@ -53,70 +55,69 @@ int carte_squidGame(int nbJoueur){
 
 
     //positionnement des colisions pour le back ground 
-    EnvItem envItems[] = {
-        {{ -1500, 504, 13000, 200 }, 1, BLANK}, // les deux premieres (x,y)-> les points à partir desquels je dessine 
-        {{ 928, 398, 192, 140 }, 1, GRAY }, // les deux derniers -> longueur vers la droite et largeur vers le bas 
-        {{ 2000, 424, 150, 20 }, 1, PINK},
-        {{ 2200, 344, 150, 20 }, 1, BLUE},
-        {{ 2400, 264, 150, 20 }, 1, PURPLE},
-        {{ 2600, 184, 150, 20 }, 1, GRAY},
-        {{ 2000, 504, 560, 10 }, 1, BLACK},
-        {{ 3100, 398, 500, 150 }, 1, YELLOW},
-        {{ -362, 0, 10, 10000 }, 1, ORANGE},
-        {{ 1230, 306, 138, 65}, 1, BROWN},
-        {{ 400, 350, 100, 200 }, 1, RED},
+    EnvItem envItems[] = { // vert, rouge, gold, bleu 
+        {{ -1500, 504, 13000, 200 }, 1, BLANK}, // les deux premieres (x,y)-> les points à partir desquels je dessine  les deux derniers -> longueur vers la droite et largeur vers le bas 
+        {{ 928, 410, 192, 140 }, 1, BLUE}, // 1er bleu  // 398
+        {{ 2000, 424, 150, 20 }, 1, GOLD}, // 2 eme Gold 
+        {{ 2200, 344, 150, 20 }, 1, BLUE}, // 2 eme Blue 
+        {{ 2400, 264, 150, 20 }, 1, DARKGREEN}, // 3 ème vert 
+        {{ 2600, 184, 150, 20 }, 1, RED}, // 3 ème rouge
+        {{ 2000, 504, 900, 10 }, 1, BLACK}, //560
+        {{ 3100, 398, 500, 150 }, 1, BLUE}, // 3ème blue 
+        {{ -362, 0, 10, 10000 }, 1, BLANK}, // -362
+        {{ 1230, 306, 138, 65}, 1, DARKGREEN}, // 2ème vert 
+        {{ 363, 450, 100, 100 }, 1, GOLD}, // 1er gold 
 
         // la tour en escalier 
-        {{ 4600, 450, 40, 60 }, 1, GRAY},   // marche 1
-        {{ 4640, 400, 40, 110 }, 1, GRAY},  // marche 2
-        {{ 4680, 350, 40, 160 }, 1, GRAY},  // marche 3
-        {{ 4720, 300, 60, 210 }, 1, GRAY},  // sommet de la tour 
+        {{ 4680, 450, 40, 60 }, 1, DARKGREEN},   // marche 1
+        {{ 4720, 400, 40, 110 }, 1, DARKGREEN},  // marche 2
+        {{ 4760, 350, 40, 160 }, 1, DARKGREEN},  // marche 3
+        {{ 4800, 300, 60, 210 }, 1, DARKGREEN},  // sommet de la tour 
 
         // la colision juste après la tour escaliers 
-        {{ 4830, 220, 120, 15 }, 1, GRAY}, 
-        {{ 4950, 150, 20, 150 }, 1, GRAY},  
-        {{ 4970, 150, 150, 15 }, 1, GRAY}, 
-        {{ 5120, 200, 80, 15 }, 1, GRAY},   
+        {{ 4880, 220, 120, 20 }, 1, RED}, 
+        {{ 5000, 150, 20, 155 }, 1, RED},  
+        {{ 5020, 150, 150, 20 }, 1, RED}, 
+        //{{ 5150, 200, 80, 20 }, 1, GRAY},   
 
 
         // pente en escaliers un peu comme une descente inclinée
-        {{ 5210, 220, 80, 20 }, 1, GRAY},  
-        {{ 5290, 260, 80, 20 }, 1, GRAY}, 
-        {{ 5370, 300, 80, 20 }, 1, GRAY},
-        {{ 5450, 340, 80, 20 }, 1, GRAY},
-        {{ 5530, 380, 80, 20 }, 1, GRAY},
-        {{ 5610, 420, 80, 20 }, 1, GRAY},
-        {{ 5690, 460, 80, 20 }, 1, GRAY},
-        {{ 5770, 500, 80, 20 }, 1, GRAY},   
+        {{ 5210, 220, 80, 20 }, 1, GOLD},  
+        {{ 5290, 260, 80, 20 }, 1, DARKGREEN}, 
+        {{ 5370, 300, 80, 20 }, 1, GOLD},
+        {{ 5450, 340, 80, 20 }, 1, DARKGREEN},
+        {{ 5530, 380, 80, 20 }, 1, GOLD},
+        {{ 5610, 420, 80, 20 }, 1, DARKGREEN},
+        {{ 5690, 460, 80, 20 }, 1, GOLD},
+        {{ 5770, 500, 80, 20 }, 1, DARKGREEN},   
     
-        {{ -100, 450, 150, 20 }, 1, GRAY},  // marche 1
-        {{ 100, 380, 150, 20 }, 1, GRAY},   // marche 2
-        {{ 1450, 250, 100, 20 }, 1, GRAY},  // liaison vers brown
-        {{ 2700, 300, 200, 20 }, 1, GRAY},  // entre purple et yellow
+        {{ -100, 450, 127, 20 }, 1, DARKGREEN},  // marche 1 // 1er vert 
+        {{ 100, 350, 127, 20 }, 1, RED},   // marche 2       // 1er rouge 
+        {{ 1450, 250, 100, 20 }, 1, RED},  //  2ème Rouge 
+        {{ 2700, 300, 200, 20 }, 1, GOLD},  // 3ème gold 
 
-        // le saut rouge/marron 
-        {{ 6600, 504, 300, 200 }, 1, BLACK},  
-        {{ 7050, 504, 500, 200 }, 1, BLACK},  
-        {{ 6950, 420, 40, 300 }, 1, MAROON}, 
-       
+        // le saut poupée
+        {{ 6050, 420, 40, 300 }, 1, BLANK}, 
 
-        // Sol gris pour les paliers 
-        //{{ 8000, 504, 2000, 200 }, 1, DARKGRAY}, 
+        // gros piliers de fin 
+        {{ 6400, 0, 100, 400}, 1, BLUE},   //8200
+        {{ 6700, 410, 100, 100 }, 1, DARKGREEN},  //8500
+        {{ 7000, 0, 100, 400}, 1, RED},   //8800
+        {{ 7300, 410, 100, 100}, 1, GOLD},   //9100
 
-        // piliers noirs
-        {{ 8200, 0, 100, 400 }, 1, BLACK},  
-        {{ 8500, 404, 100, 100 }, 1, BLACK}, //{{ 8500, 0, 100, 400 }, 1, BLACK},  
-        {{ 8800, 0, 100, 400 }, 1, BLACK},  
-        {{ 9100, 404, 100, 100 }, 1, BLACK},   
-
-        {{ 9400, 400, 120, 30 }, 1, RED},   // marche 1
-        {{ 9600, 400, 120, 30 }, 1, RED},   // marche 2
-        {{ 9800, 400, 120, 30 }, 1, RED},   // marche 3
+        {{ 7600, 400, 120, 30 }, 1, BLUE},   // marche 1 // 9400
+        {{ 7800, 400, 120, 30 }, 1, DARKGREEN},   // marche 2 //9600
+        {{ 8000, 400, 120, 30 }, 1, RED},   // marche 3     //9800 
+        
+        {{ 8643, 480, 90, 15 }, 1, BLANK}, 
+        {{ 8733, 425, 90, 15 }, 1, BLANK}, 
+        {{ 8823, 370, 90, 15 }, 1, BLANK},
+        {{ 8913, 330, 210, 15 }, 1, BLANK},
 
         // fin du jeu 
-        {{ 10500, 504, 1000, 200 }, 1, DARKGRAY}, 
-        {{ 10600, -500, 50, 1000 }, 1, RED},      
-        {{ 10650, -500, 10, 1500 }, 1, BLACK}
+        //{{ 10500, 504, 1000, 200 }, 1, DARKGRAY}, 
+        //{{ 10600, -500, 50, 1000 }, 1, RED},      
+        {{ 9123, -500, 10, 1500 }, 1, BLANK}
 
     };
 
