@@ -23,7 +23,6 @@ bool niveau_completer = false;
 //----------------------------------------------------------------------------------
 void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta);
 void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
-void UpdateEnvItems(EnvItem item[], struct Piege p[], int decalage, int tailleItems);
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
@@ -605,25 +604,36 @@ int carte_vodka(int nbJoueur){
     // De-Initialization
     //--------------------------------------------------------------------------------------
     if (findujeu && ending){
-            return 1;
-        }
+        findujeu = false;
+        ending = true;
+        UnloadTexture(Perso);
+        UnloadTexture(PersoUP);
+        UnloadTexture(PersoDOWN);
+        UnloadTexture(PersoDeath);
+        UnloadTexture(PersoTaunt);
+        UnloadTexture(Bouton_Menu);
+        UnloadTexture(Bouton_Music);
+        UnloadTexture(Bouton_Pause);
+        return 1;
+    }
         
     if (findujeu && gotomenu){
-            return 2;
+        findujeu = false;
+        ending = true;
+        UnloadTexture(Perso);
+        UnloadTexture(PersoUP);
+        UnloadTexture(PersoDOWN);
+        UnloadTexture(PersoDeath);
+        UnloadTexture(PersoTaunt);
+        UnloadTexture(Bouton_Menu);
+        UnloadTexture(Bouton_Music);
+        UnloadTexture(Bouton_Pause);
+        return 2;
     }
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
-    findujeu = false;
-    ending = true;
-    UnloadTexture(Perso);
-    UnloadTexture(PersoUP);
-    UnloadTexture(PersoDOWN);
-    UnloadTexture(PersoDeath);
-    UnloadTexture(PersoTaunt);
-    UnloadTexture(Bouton_Menu);
-    UnloadTexture(Bouton_Music);
-    UnloadTexture(Bouton_Pause);
+    
 
 
     //CloseWindow();        // Close window and OpenGL context
@@ -758,13 +768,3 @@ void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int
         camera->target.y = player->position.y-80;
     }
 }
-
-/*void UpdateEnvItems(EnvItem item[], struct Piege p[], int tailleItems){
-    for (int i = 0 ; i < tailleItems; i++) {
-        if (item[i].blocking >= 3) {
-            item[i].rect.y = p[p->positionItem].zoneAffichageActuelle.y;
-        }
-    }
-}*/
-
-// if (map_choice == Duck){carte_vodka();}
