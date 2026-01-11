@@ -15,23 +15,23 @@
 #define Pique 3
 #define BallDemolition 4
 
-bool mort = false;
-bool pause_game = false;
-bool niveau_completer = false;
+bool mortCanard = false;
+bool pause_Canard = false;
+bool niveau_completerCanard = false;
 //----------------------------------------------------------------------------------
 // Module Functions Declaration
 //----------------------------------------------------------------------------------
-void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta);
-void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
+void UpdatePlayerCanard(Player *player, EnvItem *envItems, int envItemsLength, float delta);
+void UpdateCameraCenterCanard(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
 int carte_vodka(int nbJoueur){
 
     Vector2 origine = {0,0};
-    mort = false;
-    pause_game = false;
-    niveau_completer = false;
+    mortCanard = false;
+    pause_Canard = false;
+    niveau_completerCanard = false;
 
     bool findujeu = false;
     bool gotomenu = false;
@@ -44,7 +44,7 @@ int carte_vodka(int nbJoueur){
 
     //InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera platformer");
 
-    int timerMort = 0;
+    int timermortCanard = 0;
     int timerFin = 0;
 
     //chargement des textures
@@ -78,7 +78,7 @@ int carte_vodka(int nbJoueur){
     float MframeHeight = (float)Bouton_Music.height;
     Rectangle MsourceRec = { 0, 0, (float)Bouton_Music.width, MframeHeight };
 
-    // Define frame rectangle for drawing pause_game button
+    // Define frame rectangle for drawing pause_Canard button
     float PframeHeight = (float)Bouton_Pause.height;
     Rectangle PsourceRec = { 0, 0, (float)Bouton_Pause.width, PframeHeight };
 
@@ -266,7 +266,7 @@ int carte_vodka(int nbJoueur){
         PbtnAction = false;
 
 
-        UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
+        UpdatePlayerCanard(&player, envItems, envItemsLength, deltaTime);
         UpdatePlatformeMobile(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_U), nbJoueur);
         UpdatePlatformeMobile(player, &(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_U), nbJoueur);
         UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
@@ -277,26 +277,26 @@ int carte_vodka(int nbJoueur){
 
         if (IsKeyPressed(KEY_Z))
         {
-            mort = false;
-            pause_game = false;
+            mortCanard = false;
+            pause_Canard = false;
             camera.zoom = 1.0f;
             player.position = (Vector2){ 150, 500 };
         }
 
         if(IsKeyPressed(KEY_P))
         {
-            pause_game = !pause_game;
-            if(mort){
-                mort = false;
+            pause_Canard = !pause_Canard;
+            if(mortCanard){
+                mortCanard = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 150, 500 };
             }
         }
 
         if(IsKeyPressed(KEY_F)){  
-            if(pause_game){
-                pause_game = ! pause_game;
-                mort = false;
+            if(pause_Canard){
+                pause_Canard = ! pause_Canard;
+                mortCanard = false;
                 findujeu = true;
                 ending = true;
             }
@@ -344,26 +344,26 @@ int carte_vodka(int nbJoueur){
         if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
         {
             //usleep(250000);
-            //pause_game = ! pause_game;
-            if(mort){
+            //pause_Canard = ! pause_Canard;
+            if(mortCanard){
                 
-                mort = false;
+                mortCanard = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 150, 500 };
             }
-            pause_game = ! pause_game;
-            mort = false;
+            pause_Canard = ! pause_Canard;
+            mortCanard = false;
             findujeu = true;
             gotomenu = true;
 
         }
 
-        if ((CheckCollisionPointRec(mousePoint, PbtnBounds))&&(PbtnState == 2) && !pause_game)
+        if ((CheckCollisionPointRec(mousePoint, PbtnBounds))&&(PbtnState == 2) && !pause_Canard)
         {
             //usleep(250000);
-            pause_game = ! pause_game;
-            if(mort){
-                mort = false;
+            pause_Canard = ! pause_Canard;
+            if(mortCanard){
+                mortCanard = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 150, 500 };
             }
@@ -371,7 +371,7 @@ int carte_vodka(int nbJoueur){
 
 
         // Call camera
-        UpdateCameraCenter(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
+        UpdateCameraCenterCanard(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
         //----------------------------------------------------------------------------------
 
         // Draw
@@ -409,7 +409,7 @@ int carte_vodka(int nbJoueur){
 
             EndMode2D();
 
-            if(mort){
+            if(mortCanard){
                 player.texture=PersoDeath;
             }
             else if (IsKeyDown(KEY_W)) {
@@ -421,93 +421,93 @@ int carte_vodka(int nbJoueur){
             else if (IsKeyDown(KEY_E)) {
                 player.texture = PersoTaunt;
             }
-            else if (!niveau_completer){
+            else if (!niveau_completerCanard){
                 player.texture = Perso;
             }
             else {
                 player.texture = invisible;
             }
 
-            if (IsKeyDown(KEY_D) && !mort) {
+            if (IsKeyDown(KEY_D) && !mortCanard) {
                 sourceRecPlayer.width = -Perso.width;
             }
-            else if (IsKeyDown(KEY_A) && !mort) {
+            else if (IsKeyDown(KEY_A) && !mortCanard) {
                 sourceRecPlayer.width = Perso.width;
             }
 
             DrawTexturePro(player.texture, sourceRecPlayer, player.cameraPlayerACT, originPlayer, 0, WHITE);
             
-            if (mort){
+            if (mortCanard){
                 DrawTexturePro(PersoAnge, sourceRecPlayer, player.cameraPlayerActAnge, originPlayer, 0, WHITE);
             }
             else {
-                timerMort = 0;
+                timermortCanard = 0;
             }
 
-            if (pause_game){// idee : quand mort l'ecran ne bouge plus sauf le perso qui saute et fini dans les meandre du neant
-                if (player.speed>0 && !mort){
+            if (pause_Canard){// idee : quand mortCanard l'ecran ne bouge plus sauf le perso qui saute et fini dans les meandre du neant
+                if (player.speed>0 && !mortCanard){
                     player.speed = 0;
                 }
-                else if (timerMort < 3) {
-                    timerMort += 1;
+                else if (timermortCanard < 3) {
+                    timermortCanard += 1;
                     player.cameraPlayerACT.y -= 8;
                     player.cameraPlayerACT.x -= 2;
                 }
-                else if (timerMort < 6) {
-                    timerMort += 1;
+                else if (timermortCanard < 6) {
+                    timermortCanard += 1;
                     player.cameraPlayerACT.y -= 8;
                     player.cameraPlayerACT.x -= 4;
                 }
-                else if (timerMort < 9) {
-                    timerMort += 1;
+                else if (timermortCanard < 9) {
+                    timermortCanard += 1;
                     player.cameraPlayerActAnge.y -= 3;
                     player.cameraPlayerACT.y -= 8;
                     player.cameraPlayerACT.x -= 6;
                 }
-                else if (timerMort < 12) {
-                    timerMort += 1;
+                else if (timermortCanard < 12) {
+                    timermortCanard += 1;
                     player.cameraPlayerActAnge.y -= 3;
                     player.cameraPlayerACT.y -= 8;
                     player.cameraPlayerACT.x -= 8;
                 }
-                else if (timerMort < 15) {
-                    timerMort += 1;
+                else if (timermortCanard < 15) {
+                    timermortCanard += 1;
                     player.cameraPlayerActAnge.y -= 3;
                     player.cameraPlayerACT.y += 10;
                     player.cameraPlayerACT.x -= 6;
                 }
-                else if (timerMort < 18) {
-                    timerMort += 1;
+                else if (timermortCanard < 18) {
+                    timermortCanard += 1;
                     player.cameraPlayerActAnge.y -= 3;
                     player.cameraPlayerACT.y += 10;
                     player.cameraPlayerACT.x -= 4;
                 }
-                else if (timerMort < 21) {
-                    timerMort += 1;
+                else if (timermortCanard < 21) {
+                    timermortCanard += 1;
                     player.cameraPlayerActAnge.y -= 3;
                     player.cameraPlayerACT.y += 10;
                     player.cameraPlayerACT.x -= 2;
                 }
-                else if (timerMort < 24) {
-                    timerMort += 1;
+                else if (timermortCanard < 24) {
+                    timermortCanard += 1;
                     player.cameraPlayerActAnge.y -= 3;
                     player.cameraPlayerACT.y += 12;
                     player.cameraPlayerACT.x -= 2;
                 }
-                else if (timerMort < 27) {
-                    timerMort += 1;
+                else if (timermortCanard < 27) {
+                    timermortCanard += 1;
                     player.cameraPlayerActAnge.y -= 3;
                     player.cameraPlayerACT.y += 15;
                     player.cameraPlayerACT.x -= 2;
                 }
-                else if (timerMort < 45) {
-                    timerMort += 1;
+                else if (timermortCanard < 45) {
+                    timermortCanard += 1;
                     player.cameraPlayerActAnge.y -= 3;
                     player.cameraPlayerACT.y += 19;
                     player.cameraPlayerACT.x -= 2;
                 }
-                else if (timerMort < 300) {
-                    timerMort += 1;
+                else if (timermortCanard < 300) {
+                    timermortCanard += 1;
                     player.cameraPlayerActAnge.y -= 3;
                 }
                 
@@ -537,7 +537,7 @@ int carte_vodka(int nbJoueur){
 
             }
 
-            if(mort){
+            if(mortCanard){
                 player.texture=PersoDeath;
             }
             else {
@@ -558,23 +558,23 @@ int carte_vodka(int nbJoueur){
                 DrawTextureRec(Bouton_Menu, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, DARKGRAY); // Draw button frame
             }
             
-            //add pause_game button
+            //add pause_Canard button
             DrawTextureRec(Bouton_Pause, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, WHITE); // Draw button frame
-            if (PbtnState == 1 && !pause_game)
+            if (PbtnState == 1 && !pause_Canard)
             {
                 DrawTextureRec(Bouton_Pause, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKGRAY); // Draw button frame
             }
 
             // ici c'est la fin de jeu qui se fait
             if (CheckCollisionRecs(player.rectP, envPieges[11].rectColition)){
-                niveau_completer = true;
+                niveau_completerCanard = true;
                 envPieges[11].texture = canard_helico_fin;
             }
             else {
                 timerFin = 0;
             }
 
-            if (niveau_completer){
+            if (niveau_completerCanard){
                 if (timerFin < 75) {
                     timerFin += 1;
                 }
@@ -642,11 +642,11 @@ int carte_vodka(int nbJoueur){
     return 0;
 }
 
-void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta)
+void UpdatePlayerCanard(Player *player, EnvItem *envItems, int envItemsLength, float delta)
 {
-    if (IsKeyDown(KEY_A) && player->canX_L && !pause_game && !niveau_completer) player->position.x -= PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_D) && player->canX_R && !pause_game && !niveau_completer) player->position.x += PLAYER_HOR_SPD*delta;
-    if (IsKeyDown(KEY_SPACE) && player->canJump && !pause_game && !niveau_completer)
+    if (IsKeyDown(KEY_A) && player->canX_L && !pause_Canard && !niveau_completerCanard) player->position.x -= PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_D) && player->canX_R && !pause_Canard && !niveau_completerCanard) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_SPACE) && player->canJump && !pause_Canard && !niveau_completerCanard)
     {
         player->speed = -PLAYER_JUMP_SPD;
         player->canJump = false;
@@ -661,8 +661,8 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
             ei->rect.y >= p->y &&
             ei->rect.y <= p->y + player->speed*delta))){
 
-            mort = true;
-            pause_game = true;
+            mortCanard = true;
+            pause_Canard = true;
             break;
         }
     }
@@ -746,21 +746,21 @@ void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float d
     player->canX_L = !hitObstacleX_L;
 }
 
-void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
+void UpdateCameraCenterCanard(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
 {
-    if (IsKeyDown(KEY_W) && IsKeyDown(KEY_Q) && !mort) {
+    if (IsKeyDown(KEY_W) && IsKeyDown(KEY_Q) && !mortCanard) {
         player->cameraPlayerACT = player->cameraPlayerUP;
         camera->offset = (Vector2){ width/2.0f, height/2.0f };
         camera->target.x = player->position.x;
         camera->target.y = player->position.y-150;
     }
-    else if (IsKeyDown(KEY_S) && IsKeyDown(KEY_Q) && !mort) {
+    else if (IsKeyDown(KEY_S) && IsKeyDown(KEY_Q) && !mortCanard) {
         player->cameraPlayerACT = player->cameraPlayerDOWN;
         camera->offset = (Vector2){ width/2.0f, height/2.0f };
         camera->target.x = player->position.x;
         camera->target.y = player->position.y+20;
     }
-    else if (!mort){
+    else if (!mortCanard){
         player->cameraPlayerACT = player->cameraPlayer;
         player->cameraPlayerActAnge = player->cameraPlayer;
         camera->offset = (Vector2){ width/2.0f, height/2.0f };

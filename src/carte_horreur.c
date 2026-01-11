@@ -13,13 +13,15 @@
 #define FLOOR_HEIGHT 680
 #define STAIRS_WIDTH 200
  
+bool mortHorror = false;
+bool pauseHorror = false;
+bool niveau_completerHorror = false;
 
 //----------------------------------------------------------------------------------
 // Module Functions Declaration
 //----------------------------------------------------------------------------------
-//void UpdatePlayer(Player *player, EnvItem *envItems, int envItemsLength, float delta);
-//void UpdateCameraCenter(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);void UpdateCameraCenterInsideMap(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
-//void UpdateEnvItems(EnvItem item[], struct Piege p[], int decalage, int tailleItems);;
+void UpdatePlayerHorror(Player *player, EnvItem *envItems, int envItemsLength, float delta);
+void UpdateCameraCenterHorror(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
@@ -28,8 +30,9 @@
 
 int carte_horreur(){
 
-    bool mort = false;
-    bool pause = false;
+    mortHorror = false;
+    pauseHorror = false;
+    niveau_completerHorror = false;
 
     bool findujeu = false;
     bool gotomenu = false;
@@ -55,7 +58,7 @@ int carte_horreur(){
     
     Texture2D invisible = LoadTexture("../image/piege/blank.png");
 
-    Texture2D Bouton_Pause = LoadTexture("../image/map_horror/bouton_horror_pause.png");
+    Texture2D Bouton_pauseHorror = LoadTexture("../image/map_horror/bouton_horror_pauseHorror.png");
     Texture2D Bouton_Music = LoadTexture("../image/map_horror/bouton_horror_music.png");
     Texture2D Bouton_Menu = LoadTexture("../image/map_horror/bouton_horror_menu.png");
 
@@ -67,9 +70,9 @@ int carte_horreur(){
     float MframeHeight = (float)Bouton_Music.height;
     Rectangle MsourceRec = { 0, 0, (float)Bouton_Music.width, MframeHeight };
 
-    // Define frame rectangle for drawing pause button
-    float PframeHeight = (float)Bouton_Pause.height;
-    Rectangle PsourceRec = { 0, 0, (float)Bouton_Pause.width, PframeHeight };
+    // Define frame rectangle for drawing pauseHorror button
+    float PframeHeight = (float)Bouton_pauseHorror.height;
+    Rectangle PsourceRec = { 0, 0, (float)Bouton_pauseHorror.width, PframeHeight };
 
     //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
@@ -79,7 +82,7 @@ int carte_horreur(){
 
     Rectangle MbtnBounds = { screenWidth - Bouton_Music.width, screenHeight - Bouton_Music.height, (float)Bouton_Music.width, MframeHeight }; // Music Button
     Rectangle MenubtnBounds = { Bouton_Menu.width, screenHeight - Bouton_Menu.height, (float)Bouton_Menu.width, MenuframeHeight }; // Menu Button
-    Rectangle PbtnBounds = { 0.0f, screenHeight - Bouton_Pause.height, (float)Bouton_Pause.width, PframeHeight }; // Pause Game Button
+    Rectangle PbtnBounds = { 0.0f, screenHeight - Bouton_pauseHorror.height, (float)Bouton_pauseHorror.width, PframeHeight }; // pauseHorror Game Button
 
     
     Vector2 originPlayer = { Perso.width/2, Perso.height };
@@ -88,8 +91,8 @@ int carte_horreur(){
     bool MbtnAction = false;         // Music Button action should be activated
     int MenubtnState = 0;               // Menu Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
     bool MenubtnAction = false;         // Menu Button action should be activated
-    int PbtnState = 0;               // Pause Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
-    bool PbtnAction = false;         // Pause Button action should be activated
+    int PbtnState = 0;               // pauseHorror Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool PbtnAction = false;         // pauseHorror Button action should be activated
 
     Vector2 mousePoint = { 0.0f, 0.0f }; // IMPORTANT POUR NOUS GUIDER
 
@@ -175,8 +178,8 @@ int carte_horreur(){
         MenubtnAction = false;
         PbtnAction = false;
 
-        if (!pause && !mort){
-            UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
+        if (!pauseHorror && !mortHorror){
+            UpdatePlayerHorror(&player, envItems, envItemsLength, deltaTime);
 
             //Pour changer d'étages
             // Escaliers de droite pour descendre (KEY_DOWN)
@@ -204,26 +207,26 @@ int carte_horreur(){
 
         if (IsKeyPressed(KEY_Z))
         {
-            mort = false;
-            pause = false;
+            mortHorror = false;
+            pauseHorror = false;
             camera.zoom = 1.0f;
             player.position = (Vector2){ 180, 640 };
         }
 
         if(IsKeyPressed(KEY_P))
         {
-            pause = ! pause;
-            if(mort){
-                mort = false;
+            pauseHorror = ! pauseHorror;
+            if(mortHorror){
+                mortHorror = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 180, 640 };
             }
         }
 
         if(IsKeyPressed(KEY_F)){  
-            if(pause){
-                pause = ! pause;
-                mort = false;
+            if(pauseHorror){
+                pauseHorror = ! pauseHorror;
+                mortHorror = false;
                 findujeu = true;
                 ending = true;
             }
@@ -248,7 +251,7 @@ int carte_horreur(){
         }
         else MenubtnState = 0;
 
-        // Check Pause button state
+        // Check pauseHorror button state
         if (CheckCollisionPointRec(mousePoint, PbtnBounds))
         {
             if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) PbtnState = 2;
@@ -267,15 +270,15 @@ int carte_horreur(){
 
         if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
         {
-            //pause = ! pause;
-            if(mort){
-                mort = false;
+            //pauseHorror = ! pauseHorror;
+            if(mortHorror){
+                mortHorror = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 180, 5340 };
                 currentFloor = 7;
             }
-            pause = ! pause;
-            mort = false;
+            pauseHorror = ! pauseHorror;
+            mortHorror = false;
             findujeu = true;
             gotomenu = true;
 
@@ -283,9 +286,9 @@ int carte_horreur(){
 
         if ((CheckCollisionPointRec(mousePoint, PbtnBounds))&&(PbtnState == 2))
         {
-            pause = ! pause;
-            if(mort){
-                mort = false;
+            pauseHorror = ! pauseHorror;
+            if(mortHorror){
+                mortHorror = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 180, 5340 };
                 currentFloor = 7;
@@ -293,7 +296,7 @@ int carte_horreur(){
         }
 
         // Call camera
-        UpdateCameraCenter(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
+        UpdateCameraCenterHorror(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
         //----------------------------------------------------------------------------------
 
         // Draw
@@ -328,7 +331,7 @@ int carte_horreur(){
             EndMode2D();
 
 
-            if(mort){
+            if(mortHorror){
                 player.texture=PersoDeath;
             }
             else if (IsKeyDown(KEY_W)) {
@@ -354,15 +357,15 @@ int carte_horreur(){
             DrawTexturePro(player.texture, sourceRecPlayer, player.cameraPlayerACT, originPlayer, 0, WHITE);
             
 
-            if (pause)
+            if (pauseHorror)
             {
                 if (player.speed>0){player.speed = 0;}
                 // Rectangle semi-transparent pour estomper le jeu
                 DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 150});
 
-                // Texte "PAUSE"
-                DrawText("PAUSE",
-                screenWidth/2 - MeasureText("PAUSE", 40)/2,
+                // Texte "pauseHorror"
+                DrawText("pauseHorror",
+                screenWidth/2 - MeasureText("pauseHorror", 40)/2,
                 screenHeight/2 - 20,
                 40, WHITE);
 
@@ -381,7 +384,7 @@ int carte_horreur(){
 
             }
 
-            if(mort){
+            if(mortHorror){
                 player.texture=PersoDeath;
             }
             else {
@@ -403,11 +406,11 @@ int carte_horreur(){
                 DrawTextureRec(Bouton_Menu, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, DARKGRAY); // Draw button frame
             }
             
-            //add pause button
-            DrawTextureRec(Bouton_Pause, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, WHITE); // Draw button frame
+            //add pauseHorror button
+            DrawTextureRec(Bouton_pauseHorror, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, WHITE); // Draw button frame
             if (PbtnState == 1)
             {
-                DrawTextureRec(Bouton_Pause, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKGRAY); // Draw button frame
+                DrawTextureRec(Bouton_pauseHorror, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKGRAY); // Draw button frame
             }
 
             //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
@@ -435,7 +438,7 @@ int carte_horreur(){
     UnloadTexture(PersoTaunt);
     UnloadTexture(Bouton_Menu);
     UnloadTexture(Bouton_Music);
-    UnloadTexture(Bouton_Pause);
+    UnloadTexture(Bouton_pauseHorror);
     UnloadTexture(backG);
     UnloadTexture(invisible);
 
@@ -443,5 +446,132 @@ int carte_horreur(){
     //--------------------------------------------------------------------------------------
     
     return 0;
+}
+
+void UpdatePlayerHorror(Player *player, EnvItem *envItems, int envItemsLength, float delta)
+{
+    if (IsKeyDown(KEY_A) && player->canX_L && !pauseHorror && !niveau_completerHorror) player->position.x -= PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_D) && player->canX_R && !pauseHorror && !niveau_completerHorror) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_SPACE) && player->canJump && !pauseHorror && !niveau_completerHorror)
+    {
+        player->speed = -PLAYER_JUMP_SPD;
+        player->canJump = false;
+    }
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        Vector2 *p = &(player->position);
+        EnvItem *ei = envItems + i;
+        if((ei->blocking == 2 || ei->blocking == 4) && (CheckCollisionRecs(ei->rect,player->rectP) ||(ei->blocking &&
+            ei->rect.x <= p->x + 20 &&
+            ei->rect.x + ei->rect.width >= p->x  - 20 &&
+            ei->rect.y >= p->y &&
+            ei->rect.y <= p->y + player->speed*delta))){
+
+            mortHorror = true;
+            pauseHorror = true;
+            break;
+        }
+    }
+
+    //colition vertical
+    bool hitObstacleY = false;
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = envItems + i;
+        Vector2 *p = &(player->position);
+        if ((ei->blocking < 4)&&
+            ei->rect.x <= p->x + 20 &&
+            ei->rect.x + ei->rect.width >= p->x  - 20 &&
+            ei->rect.y >= p->y &&
+            ei->rect.y <= p->y + player->speed*delta)
+        {
+            hitObstacleY = true;
+            player->speed = 0.0f;
+            p->y = ei->rect.y;
+            break;
+        }
+    }
+
+    if (!hitObstacleY)
+    {
+        player->position.y += player->speed*delta;
+        player->speed += G*delta;
+        player->canJump = false;
+    }
+    else player->canJump = true;
+
+    //colition horizontale droite
+    bool hitObstacleX_R = false;
+    float nextX = player->position.x + PLAYER_HOR_SPD * delta;
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = &envItems[i];
+        if (!(ei->blocking < 4)) continue;
+
+        // Overlap vertical entre joueur et bloc
+        bool overlapY =
+            player->position.y < ei->rect.y + ei->rect.height &&
+            player->position.y + 20 > ei->rect.y;
+
+        if (!overlapY) continue;
+
+        // Collision vers la droite
+        if (player->position.x + 20 <= ei->rect.x &&
+            nextX + 20 > ei->rect.x)
+        {
+            hitObstacleX_R = true;
+            player->position.x = ei->rect.x - 20;
+            break;
+        }
+    }
+    player->canX_R = !hitObstacleX_R;
+
+    //colition horizontale gauche
+    bool hitObstacleX_L = false;
+    nextX = player->position.x - PLAYER_HOR_SPD * delta;
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = &envItems[i];
+        if (!(ei->blocking < 4)) continue;
+
+        bool overlapY =
+            player->position.y < ei->rect.y + ei->rect.height &&
+            player->position.y + 20 > ei->rect.y;
+
+        if (!overlapY) continue;
+
+        // Collision vers la gauche
+        if (player->position.x - 20 >= ei->rect.x + ei->rect.width &&
+            nextX - 20 < ei->rect.x + ei->rect.width)
+        {
+            hitObstacleX_L = true;
+            player->position.x = ei->rect.x + ei->rect.width + 20;
+            break;
+        }
+    }
+    player->canX_L = !hitObstacleX_L;
+}
+
+void UpdateCameraCenterHorror(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
+{
+    if (IsKeyDown(KEY_W) && IsKeyDown(KEY_Q) && !mortHorror) {
+        player->cameraPlayerACT = player->cameraPlayerUP;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y-150;
+    }
+    else if (IsKeyDown(KEY_S) && IsKeyDown(KEY_Q) && !mortHorror) {
+        player->cameraPlayerACT = player->cameraPlayerDOWN;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y+20;
+    }
+    else if (!mortHorror){
+        player->cameraPlayerACT = player->cameraPlayer;
+        player->cameraPlayerActAnge = player->cameraPlayer;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y-80;
+    }
 }
 

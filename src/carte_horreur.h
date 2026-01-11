@@ -19,10 +19,8 @@
 
 int carte_horreur();
 
-//void NextToStairs(PlayerHorror *player);
+void UpdatePlayerHorror(Player *player, EnvItem *envItems, int envItemsLength, float delta);
 
-//void UpdatePlayerHorror(PlayerHorror *player, EnvItem *envItems, int envItemsLength, float delta);
-
-//void UpdateCameraCenterHorror(Camera2D *camera, PlayerHorror *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
+void UpdateCameraCenterHorror(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
 
 #endif

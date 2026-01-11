@@ -4,7 +4,9 @@
 #include "carte_vodka.h"
 #include <stddef.h>
 
-
+bool mortSquid = false;
+bool pauseSquid = false;
+bool niveau_completerSquid = false;
 
 // ajouter un obsatcle ou on doit y passer par en dessous 
 #define G 2000
@@ -20,8 +22,9 @@
 
 int carte_squidGame(int nbJoueur){
 
-    bool mort = false;
-    bool pause = false;
+    mortSquid = false;
+    pauseSquid = false;
+    niveau_completerSquid = false;
 
     bool findujeu = false;
     bool gotomenu = false;
@@ -31,7 +34,7 @@ int carte_squidGame(int nbJoueur){
     Texture2D Perso = LoadTexture("image/SquidGameImages/squigameperso.png");
     Texture2D PersoDOWN = LoadTexture("image/SquidGameImages/squigameperso.png"); // quand il regarde en bas
     Texture2D PersoUP = LoadTexture("image/SquidGameImages/squidsaute.png"); 
-    Texture2D PersoDeath = LoadTexture("image/SquidGameImages/squidmort.png.webp"); // mort 
+    Texture2D PersoDeath = LoadTexture("image/SquidGameImages/squidmortSquid.png.webp"); // mortSquid 
     Texture2D PersoTaunt = LoadTexture("image/SquidGameImages/squigameperso.png"); // la provocation quand mon perso gagne 
 
     Texture2D PoupeeProfile = LoadTexture("image/SquidGameImages/poupeeprofilegem.png");
@@ -143,23 +146,40 @@ int carte_squidGame(int nbJoueur){
         player.rectP = (Rectangle){ player.position.x - 25, player.position.y - 70, 50.0f, 70.0f };
         float deltaTime = GetFrameTime();
 
-        UpdatePlayer(&player, envItems, envItemsLength, deltaTime);
+        UpdatePlayerSquid(&player, envItems, envItemsLength, deltaTime);
 
         if (IsKeyDown(KEY_A)) sourceRecPlayer.width = (float)Perso.width;  // à droite
         else if (IsKeyDown(KEY_D)) sourceRecPlayer.width = (float)-Perso.width; //  à gauche 
 
 
-        if (IsKeyPressed(KEY_P)){
-            if(mort){
-                mort = false; pause = false;
-                player.position = (Vector2){-300, 500 };
-                player.speed = 0;
-            } else {
-                pause = !pause;
+        if (IsKeyPressed(KEY_Z))
+        {
+            mortSquid = false;
+            pauseSquid = false;
+            camera.zoom = 1.0f;
+            player.position = (Vector2){ -300, 500 };
+        }
+
+        if(IsKeyPressed(KEY_P))
+        {
+            pauseSquid = !pauseSquid;
+            if(mortSquid){
+                mortSquid = false;
+                camera.zoom = 1.0f;
+                player.position = (Vector2){ -300, 500 };
             }
         }
 
-        UpdateCameraCenter(&camera, &player, envItems, envItemsLength, deltaTime, GetScreenWidth(), GetScreenHeight());
+        if(IsKeyPressed(KEY_F)){  
+            if(pauseSquid){
+                pauseSquid = ! pauseSquid;
+                mortSquid = false;
+                findujeu = true;
+                ending = true;
+            }
+        }
+
+        UpdateCameraCenterSquid(&camera, &player, envItems, envItemsLength, deltaTime, GetScreenWidth(), GetScreenHeight());
 
         BeginDrawing(); 
             ClearBackground(RAYWHITE);
@@ -173,7 +193,7 @@ int carte_squidGame(int nbJoueur){
             EndMode2D();
 
             
-            if(mort){
+            if(mortSquid){
                 player.texture = PersoDeath;
             }
             else if (!player.canJump){
@@ -185,16 +205,33 @@ int carte_squidGame(int nbJoueur){
             
             DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
 
-            // message de mort
-            if (mort) {
-                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), (Color){255, 0, 0, 100});
-                DrawText("Vous êtes mort", GetScreenWidth()/2 - MeasureText("Vous êtes mort", 40)/2, GetScreenHeight()/2 - 50, 40, WHITE);
-                DrawText("Appuyer sur P pour recommencer", GetScreenWidth()/2 - MeasureText("Appuyer sur P pour recommencer", 20)/2, GetScreenHeight()/2 + 10, 20, RAYWHITE);
-            }
+            if (pauseSquid){// idee : quand mortSquid l'ecran ne bouge plus sauf le perso qui saute et fini dans les meandre du neant
+                if (player.speed>0 && !mortSquid){
+                    player.speed = 0;
+                }
 
-            if (pause && !mort) {
-                 DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), (Color){0, 0, 0, 150});
-                 DrawText("pause", GetScreenWidth()/2 - MeasureText("pause", 40)/2, GetScreenHeight()/2 - 20, 40, WHITE);
+                // Rectangle semi-transparent pour estomper le jeu
+                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), (Color){0, 0, 0, 100});
+
+                // Texte "PAUSE"
+                DrawText("PAUSE",
+                GetScreenWidth()/2 - MeasureText("PAUSE", 60)/2,
+                GetScreenHeight()/3.5 - 20,
+                60, WHITE);
+
+                // Instructions pour reprendre
+                DrawText("Appuyez sur P pour reprendre",
+                GetScreenWidth()/2 - MeasureText("Appuyez sur P pour reprendre", 20)/2,
+                GetScreenHeight()/3 + 20,
+                20, WHITE);
+
+                // Instructions pour reprendre
+                DrawText("Appuyez sur F pour fin",
+                GetScreenWidth()/2 - MeasureText("Appuyez sur F pour fin", 20)/2,
+                GetScreenHeight()/2.5 + 20,
+                20, WHITE);
+
+
             }
 
         EndDrawing(); 
@@ -220,5 +257,132 @@ int carte_squidGame(int nbJoueur){
         UnloadTexture(PersoDeath);
         UnloadTexture(PersoTaunt);
         return 2;
+    }
+}
+
+void UpdatePlayerSquid(Player *player, EnvItem *envItems, int envItemsLength, float delta)
+{
+    if (IsKeyDown(KEY_A) && player->canX_L && !pauseSquid && !niveau_completerSquid) player->position.x -= PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_D) && player->canX_R && !pauseSquid && !niveau_completerSquid) player->position.x += PLAYER_HOR_SPD*delta;
+    if (IsKeyDown(KEY_SPACE) && player->canJump && !pauseSquid && !niveau_completerSquid)
+    {
+        player->speed = -PLAYER_JUMP_SPD;
+        player->canJump = false;
+    }
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        Vector2 *p = &(player->position);
+        EnvItem *ei = envItems + i;
+        if((ei->blocking == 2 || ei->blocking == 4) && (CheckCollisionRecs(ei->rect,player->rectP) ||(ei->blocking &&
+            ei->rect.x <= p->x + 20 &&
+            ei->rect.x + ei->rect.width >= p->x  - 20 &&
+            ei->rect.y >= p->y &&
+            ei->rect.y <= p->y + player->speed*delta))){
+
+            mortSquid = true;
+            pauseSquid = true;
+            break;
+        }
+    }
+
+    //colition vertical
+    bool hitObstacleY = false;
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = envItems + i;
+        Vector2 *p = &(player->position);
+        if ((ei->blocking < 4)&&
+            ei->rect.x <= p->x + 20 &&
+            ei->rect.x + ei->rect.width >= p->x  - 20 &&
+            ei->rect.y >= p->y &&
+            ei->rect.y <= p->y + player->speed*delta)
+        {
+            hitObstacleY = true;
+            player->speed = 0.0f;
+            p->y = ei->rect.y;
+            break;
+        }
+    }
+
+    if (!hitObstacleY)
+    {
+        player->position.y += player->speed*delta;
+        player->speed += G*delta;
+        player->canJump = false;
+    }
+    else player->canJump = true;
+
+    //colition horizontale droite
+    bool hitObstacleX_R = false;
+    float nextX = player->position.x + PLAYER_HOR_SPD * delta;
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = &envItems[i];
+        if (!(ei->blocking < 4)) continue;
+
+        // Overlap vertical entre joueur et bloc
+        bool overlapY =
+            player->position.y < ei->rect.y + ei->rect.height &&
+            player->position.y + 20 > ei->rect.y;
+
+        if (!overlapY) continue;
+
+        // Collision vers la droite
+        if (player->position.x + 20 <= ei->rect.x &&
+            nextX + 20 > ei->rect.x)
+        {
+            hitObstacleX_R = true;
+            player->position.x = ei->rect.x - 20;
+            break;
+        }
+    }
+    player->canX_R = !hitObstacleX_R;
+
+    //colition horizontale gauche
+    bool hitObstacleX_L = false;
+    nextX = player->position.x - PLAYER_HOR_SPD * delta;
+    for (int i = 0; i < envItemsLength; i++)
+    {
+        EnvItem *ei = &envItems[i];
+        if (!(ei->blocking < 4)) continue;
+
+        bool overlapY =
+            player->position.y < ei->rect.y + ei->rect.height &&
+            player->position.y + 20 > ei->rect.y;
+
+        if (!overlapY) continue;
+
+        // Collision vers la gauche
+        if (player->position.x - 20 >= ei->rect.x + ei->rect.width &&
+            nextX - 20 < ei->rect.x + ei->rect.width)
+        {
+            hitObstacleX_L = true;
+            player->position.x = ei->rect.x + ei->rect.width + 20;
+            break;
+        }
+    }
+    player->canX_L = !hitObstacleX_L;
+}
+
+void UpdateCameraCenterSquid(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height)
+{
+    if (IsKeyDown(KEY_W) && IsKeyDown(KEY_Q) && !mortSquid) {
+        player->cameraPlayerACT = player->cameraPlayerUP;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y-150;
+    }
+    else if (IsKeyDown(KEY_S) && IsKeyDown(KEY_Q) && !mortSquid) {
+        player->cameraPlayerACT = player->cameraPlayerDOWN;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y+20;
+    }
+    else if (!mortSquid){
+        player->cameraPlayerACT = player->cameraPlayer;
+        player->cameraPlayerActAnge = player->cameraPlayer;
+        camera->offset = (Vector2){ width/2.0f, height/2.0f };
+        camera->target.x = player->position.x;
+        camera->target.y = player->position.y-80;
     }
 }
