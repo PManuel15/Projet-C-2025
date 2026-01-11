@@ -47,20 +47,20 @@ int carte_horreur(){
 
     //chargement des textures:
 
-    Texture2D Perso = LoadTexture("../image/map_horror/vampire_perso.png");
-    Texture2D PersoDeath = LoadTexture("../image/map_horror/vampire_dead.png");
+    Texture2D Perso = LoadTexture("image/map_horror/vampire_perso.png");
+    Texture2D PersoDeath = LoadTexture("image/map_horror/vampire_dead.png");
 
-    Texture2D PersoDOWN = LoadTexture("../image/map_horror/vampire_down.png");
-    Texture2D PersoUP = LoadTexture("../image/map_horror/vampire_up.png");
-    Texture2D PersoTaunt = LoadTexture("../image/map_horror/vampire_taunt.png");
+    Texture2D PersoDOWN = LoadTexture("image/map_horror/vampire_down.png");
+    Texture2D PersoUP = LoadTexture("image/map_horror/vampire_up.png");
+    Texture2D PersoTaunt = LoadTexture("image/map_horror/vampire_taunt.png");
 
-    Texture2D backG = LoadTexture("../image/map_horror/map_horreur_floor.png"); // 1 cube de 32 pixel <=> 64 pixel
+    Texture2D backG = LoadTexture("image/map_horror/map_horreur_floor.png"); // 1 cube de 32 pixel <=> 64 pixel
     
-    Texture2D invisible = LoadTexture("../image/piege/blank.png");
+    Texture2D invisible = LoadTexture("image/piege/blank.png");
 
-    Texture2D Bouton_pauseHorror = LoadTexture("../image/map_horror/bouton_horror_pauseHorror.png");
-    Texture2D Bouton_Music = LoadTexture("../image/map_horror/bouton_horror_music.png");
-    Texture2D Bouton_Menu = LoadTexture("../image/map_horror/bouton_horror_menu.png");
+    Texture2D Bouton_pauseHorror = LoadTexture("image/map_horror/bouton_horror_pauseHorror.png");
+    Texture2D Bouton_Music = LoadTexture("image/map_horror/bouton_horror_music.png");
+    Texture2D Bouton_Menu = LoadTexture("image/map_horror/bouton_horror_menu.png");
 
     // Define frame rectangle for drawing menu button
     float MenuframeHeight = (float)Bouton_Menu.height;
