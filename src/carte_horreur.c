@@ -1,7 +1,6 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "carte_horreur.h"
-#include "carte_vodka.h"
 #include <stddef.h>
 
 

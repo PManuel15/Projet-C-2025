@@ -1,7 +1,6 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "carte_squidgame.h"
-#include "carte_vodka.h"
 #include <stddef.h>
 
 bool mortSquid = false;
