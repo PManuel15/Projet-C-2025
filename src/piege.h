@@ -1,5 +1,11 @@
 #ifndef PIEGE
 #define PIEGE
+#include "liquidetueurs.h"
+
+//position pour le liquide tueur (qui tue pas forcement comment on le rend blocking mais bon c'est pas grave ;) )
+#define ParticulePositionHaut 0
+#define ParticulePositionBas 1
+#define ParticulePositionMillieu 2
 
 typedef struct EnvItem {
     Rectangle rect;
@@ -39,6 +45,7 @@ struct Piege {
     Vector2 positionIni ;
     Rectangle rectColition ;
     Rectangle sourcePiege ;
+    CircularBuffer * liquideBuffer;
 };
 
 int proxi(Player pl, struct Piege *p, int nbJoueur);
@@ -48,6 +55,8 @@ void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravi
 void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse, int nbJoueur);
 
 void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touchePresse, int nbJoueur);
+
+void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePresse);
 
 #endif
 

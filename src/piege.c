@@ -170,6 +170,34 @@ void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touch
     */
 }
 
+void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePresse) {
+    // Déclenche le piege
+    if (!p->actif) {
+        Rectangle r = {1000, 1000, p->rectColition.width,p->rectColition.height};
+        item[p->positionItem].rect  = r;
+    }
+    if (touchePresse && !p->termine) {
+            p->actif = true;
+            item[p->positionItem].rect  = p->rectColition ;
+            p->cheminLineaire.x = GetTime();
+    }
+
+
+    // régénération au clavier
+    if (IsKeyPressed(KEY_R) && p->termine ) {
+        p->actif = false ;
+        p->termine = false ;
+        Rectangle r = {1000, 1000, p->rectColition.width,p->rectColition.height};
+        item[p->positionItem].rect  = r;
+    }
+
+    //desactivation automatique
+    if (p->actif && GetTime()-p->cheminLineaire.x >= 15) {
+        p->termine = true;
+        p->actif = false;
+    }
+}
+
 /*
 
 // structre bille pendule 
