@@ -184,12 +184,11 @@ int carte_squidGame(int nbJoueur){
         BeginDrawing(); 
             ClearBackground(RAYWHITE);
             BeginMode2D(camera);
+                DrawRectangleRec(player.rectP, RED);
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
                 for (int i = 0; i < envItemsLength; i++){
                     DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 }
-
-                DrawRectangleRec(player.rectP, RED);
             EndMode2D();
 
             
