@@ -6,5 +6,8 @@
 
 int carte_horreur();
 
+void UpdatePlayerHorror(Player *player, EnvItem *envItems, int envItemsLength, float delta);
+
+void UpdateCameraCenterHorror(Camera2D *camera, Player *player, EnvItem *envItems, int envItemsLength, float delta, int width, int height);
 
 #endif
