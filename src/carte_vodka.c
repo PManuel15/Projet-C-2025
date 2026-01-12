@@ -3,6 +3,9 @@
 #include "carte_vodka.h"
 #include "piege.h"
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "liquidetueurs.h"
 
 
 #define G 2000
@@ -14,6 +17,7 @@
 #define Poursuivant 2
 #define Pique 3
 #define BallDemolition 4
+#define LiquideTueur 5
 
 bool mortCanard = false;
 bool pause_Canard = false;
@@ -109,6 +113,9 @@ int carte_vodka(int nbJoueur){
     Texture2D BallDemilitionTexture = LoadTexture("./image/piege/BallDemolition.png");
     Rectangle sourceBallDemilition = {0.0f, 0.0f, BallDemilitionTexture.width, BallDemilitionTexture.height};
 
+	Texture2D tuyau = LoadTexture("./image/piege/tuyau.png");
+    Rectangle sourceRecTuyau = {0.0f, 0.0f,tuyau.width, tuyau.height};
+
     //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
     Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.58f, Perso.width, Perso.height };
@@ -151,25 +158,47 @@ int carte_vodka(int nbJoueur){
     //les valeur des pièges sont initialisé
     struct Piege envPieges[] = {
         //{idpiege, actif, termine, zoneAffichageOriginel, zoneAffichageActuelle, blocking, speed, texture, positionItem, cheminLineaire, positionIni, rectColition, sourcePiege}
-        {PlateformeTomb, false, false, {2784,276,512,64},{2784,276,512,64}, 3, {0,0}, platformetombante1, 40, {0,0}, origine, {2784,276,512,64}, sourceRecPlat1},
-        {Poursuivant, false, false, {632,334,100,100},{632,334,100,100}, 4, {250,0}, russian, 41, {100,526}, origine, {642,334,85,85}, sourceRecRussian},
-        {Poursuivant, false, false, {1920,334,100,100},{1920,334,100,100}, 4, {400,0}, russian, 42, {800,526}, origine, {1930,334,85,85}, sourceRecRussian},
-        {Pique, false, false, {3006,492,140,34},{3006,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {3006,492,140,34}, sourceRecPique},
-        {Pique, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 44, {0,0}, origine, {1534,108,24,34}, sourceRecPique2},
-        {Poursuivant, false, false, {4718,-306,100,100},{4718,-306,100,100}, 4, {1,0}, russian, 45, {1,-114}, origine, {4728,-306,85,85}, sourceRecRussian},
-        {Pique, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 46, {0,0}, {0,0}, {1534,108,24,34}, sourceRecPique2},
-        {Poursuivant, false, true, {4448,206,100,100},{4448,206,100,100}, 4, {0,0}, russianStaticBas, 47, {0,206}, origine, {4473,206,55,85}, sourceRecRussianStaticBas},
-        {Pique, false, false, {4724,364,24,34},{4724,364,24,34}, 2, {0,0}, pique2, 48, {0,0}, origine, {4724,364,24,34}, sourceRecPique2},
-        {PlateformeTomb, false, false, {4704,334,128,128},{4704,334,128,128}, 3, {0,0}, platformetombante2, 49, {0,0}, origine, {4704,334,128,128}, sourceRecPlat2},
+    /* 0*/ {PlateformeTomb, false, false, {2784,276,512,64},{2784,276,512,64}, 3, {0,0}, platformetombante1, 40, {0,0}, origine, {2784,276,512,64}, sourceRecPlat1, NULL },
+    /* 1*/ {Poursuivant, false, false, {632,334,100,100},{632,334,100,100}, 4, {250,0}, russian, 41, {100,526}, origine, {642,334,85,85}, sourceRecRussian, NULL },
+    /* 2*/ {Poursuivant, false, false, {1920,334,100,100},{1920,334,100,100}, 4, {400,0}, russian, 42, {800,526}, origine, {1930,334,85,85}, sourceRecRussian, NULL },
+    /* 3*/ {Pique, false, false, {3006,492,140,34},{3006,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {3006,492,140,34}, sourceRecPique2, NULL },
+    /* 4*/ {Pique, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 44, {0,0}, origine, {1534,108,24,34}, sourceRecPique2, NULL },
+    /* 5*/ {Poursuivant, false, false, {4718,-306,100,100},{4718,-306,100,100}, 4, {1,0}, russian, 45, {1,-114}, origine, {4728,-306,85,85}, sourceRecRussian, NULL },
+    /* 6*/ {Pique, false, false, {1534,108,24,34},{1534,108,24,34}, 2, {0,0}, pique2, 46, {0,0}, {0,0}, {1534,108,24,34}, sourceRecPique2, NULL },
+    /* 7*/ {Poursuivant, false, true, {4448,206,100,100},{4448,206,100,100}, 4, {0,0}, russianStaticBas, 47, {0,206}, origine, {4473,206,55,85}, sourceRecRussianStaticBas, NULL },
+    /* 8*/ {Pique, false, false, {4724,364,24,34},{4724,364,24,34}, 2, {0,0}, pique2, 48, {0,0}, origine, {4724,364,24,34}, sourceRecPique2, NULL },
+    /* 9*/ {PlateformeTomb, false, false, {4704,334,128,128},{4704,334,128,128}, 3, {0,0}, platformetombante2, 49, {0,0}, origine, {4704,334,128,128}, sourceRecPlat2, NULL },
         // initialiser une BallDemolition n'est pas intuitif, il y a 2 point important dont l'un est calcular en fonction de l'autre ( zoneaffichage.x et .y 
         // sont calculer à partir de positionIni) pour un bonne initialisation il faut faire le premier calcul soit même (voir le update dans piege.c)
-        {BallDemolition, false, false, {1808,-42,85,85},{1808,-42,85,85}, 4, {2.5f,0}, BallDemilitionTexture, 50, {350.0f, 0.0f}, {1500, 0}, {1813,-37,75,75}, sourceBallDemilition},
+    /*10*/ {BallDemolition, false, false, {1808,-42,85,85},{1808,-42,85,85}, 4, {2.5f,0}, BallDemilitionTexture, 50, {350.0f, 0.0f}, {1500, 0}, {1813,-37,75,75}, sourceBallDemilition, NULL },
         // ce n'est pas un piege mais je vais utiliser ça pour faire la fin avec l'helico
-        {HELICO, false, false, {6048,250,498,222},{6048,250,498,222}, 1, {0,0}, canard_helico, 51, {0,0}, origine, {6176,0,498,1000}, sourceCanard_helico}
+    /*11*/ {HELICO, false, false, {6048,250,498,222},{6048,250,498,222}, 1, {0,0}, canard_helico, 51, {0,0}, origine, {6176,0,498,1000}, sourceCanard_helico, NULL },
         //ATTENTION à créer le envItem associer
+    /*12*/ {LiquideTueur, false, false,{332,234,100,100},{332,234,100,100}, 2, {ParticulePositionHaut, WATER}, tuyau , 52, {0,0}, origine, {332,334,100,127},sourceRecTuyau, NULL }
     };
 
     int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
+
+    //init des liquide tueur
+	for(int indice = 0; indice < envPiegesLength; indice++){
+		if(envPieges[indice].idpiege == LiquideTueur){
+			CircularBuffer *lb = (CircularBuffer*)malloc(sizeof(CircularBuffer));
+			if (!lb) {
+    			printf("ERREUR allocation CircularBuffer\n");
+    			return -1;
+			}
+			int possition = envPieges[indice].speed.x; // je reutilse la speed dans Piege pour eviter de rajouter des atribue dans la struct
+			int type = envPieges[indice].speed.y;	// pareille mais avec le type de particule
+			Rectangle r = envPieges[indice].rectColition;
+			//crée la zonne ou l'eau tombe et crée la colision a cette endroit
+			if(!init_particule(type, r.x, r.y, r.width, r.height, lb, possition)){ // initialise les particule
+    			printf("ERREUR init_particule\n");
+    			free(lb);
+    			return -1;
+			}
+			envPieges[indice].liquideBuffer = lb; // buffer des particule
+		}
+	}
 
     //positionnement des colitions (se sont des rectangles)
     // il faut que ce soit bien ordonnée c'est à dire :
@@ -227,7 +256,8 @@ int carte_vodka(int nbJoueur){
         {envPieges[8].rectColition, envPieges[8].blocking, GRAY},
         {envPieges[9].rectColition, envPieges[9].blocking, GRAY},
         {envPieges[10].rectColition, envPieges[10].blocking, GRAY},
-        {envPieges[11].rectColition, envPieges[11].blocking, GRAY}
+        {envPieges[11].rectColition, envPieges[11].blocking, GRAY},
+ 		{envPieges[12].rectColition, envPieges[12].blocking, GRAY}
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
@@ -274,7 +304,7 @@ int carte_vodka(int nbJoueur){
         UpdatePoursuivant(player, &(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
         UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
         UpdateBallDemolition(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_I), nbJoueur);
-
+		UpdateLiquideTueur(player, &(envPieges[12]), envItems, IsKeyPressed(KEY_G));
         if (IsKeyPressed(KEY_Z))
         {
             mortCanard = false;
@@ -405,8 +435,14 @@ int carte_vodka(int nbJoueur){
                         DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, envPieges[i].positionIni, 0, WHITE);
                     }
                 }
-                
 
+                //afichage liquide tueur
+                for (int i = 0 ; i < envPiegesLength; i++) {
+                    struct Piege p = envPieges[i];
+                     if (p.idpiege == LiquideTueur && p.actif) {
+                        UpdateLiquideTueur_Draw(p.liquideBuffer);
+                    }
+                }
             EndMode2D();
 
             if(mortCanard){
@@ -596,7 +632,6 @@ int carte_vodka(int nbJoueur){
                     gotomenu = true ;
                 }
             }
-
         EndDrawing();
         //----------------------------------------------------------------------------------
     }
@@ -606,6 +641,12 @@ int carte_vodka(int nbJoueur){
     if (findujeu && ending){
         findujeu = false;
         ending = true;
+		for(int i = 0 ;i < envPiegesLength ; i++){
+			if(envPieges[i].idpiege == LiquideTueur){
+				free(envPieges[i].liquideBuffer->particles);
+				free(envPieges[i].liquideBuffer);
+			}
+		}
         UnloadTexture(Perso);
         UnloadTexture(PersoUP);
         UnloadTexture(PersoDOWN);
@@ -620,6 +661,12 @@ int carte_vodka(int nbJoueur){
     if (findujeu && gotomenu){
         findujeu = false;
         ending = true;
+		for(int i = 0 ;i < envPiegesLength ; i++){
+			if(envPieges[i].idpiege == LiquideTueur){
+				free(envPieges[i].liquideBuffer->particles);
+				free(envPieges[i].liquideBuffer);
+			}
+		}
         UnloadTexture(Perso);
         UnloadTexture(PersoUP);
         UnloadTexture(PersoDOWN);

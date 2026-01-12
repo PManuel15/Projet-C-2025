@@ -35,6 +35,7 @@ int carte_squidGame(int nbJoueur){
     Texture2D PersoUP = LoadTexture("image/SquidGameImages/squidsaute.png"); 
     Texture2D PersoDeath = LoadTexture("image/SquidGameImages/squidmortSquid.png.webp"); // mortSquid 
     Texture2D PersoTaunt = LoadTexture("image/SquidGameImages/squigameperso.png"); // la provocation quand mon perso gagne 
+    Texture2D PersoDos = LoadTexture("image/SquidGameImages/persodos.png");// Perso Dos
 
     Texture2D PoupeeProfile = LoadTexture("image/SquidGameImages/poupeeprofilegem.png");
 
@@ -111,14 +112,12 @@ int carte_squidGame(int nbJoueur){
         {{ 7800, 400, 120, 30 }, 1, DARKGREEN},   // marche 2 //9600
         {{ 8000, 400, 120, 30 }, 1, RED},   // marche 3     //9800 
         
-        {{ 8643, 480, 90, 15 }, 1, BLANK}, 
-        {{ 8733, 425, 90, 15 }, 1, BLANK}, 
-        {{ 8823, 370, 90, 15 }, 1, BLANK},
-        {{ 8913, 330, 210, 15 }, 1, BLANK},
+        {{ 8643, 480, 120, 30 }, 1, BLANK}, 
+        {{ 8733, 425, 120, 90 }, 1, BLANK}, 
+        {{ 8823, 370, 120, 120 }, 1, BLANK},
+        {{ 8913, 330, 210, 160 }, 1, BLANK},
 
-        // fin du jeu 
-        //{{ 10500, 504, 1000, 200 }, 1, DARKGRAY}, 
-        //{{ 10600, -500, 50, 1000 }, 1, RED},      
+        // fin du jeu    
         {{ 9123, -500, 10, 1500 }, 1, BLANK}
 
     };
@@ -188,7 +187,7 @@ int carte_squidGame(int nbJoueur){
                 for (int i = 0; i < envItemsLength; i++){
                     DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 }
-
+           
             DrawTexture(PoupeeProfile, 6015, 420, WHITE);
             EndMode2D();
 
@@ -198,6 +197,9 @@ int carte_squidGame(int nbJoueur){
             }
             else if (!player.canJump){
                 player.texture = PersoUP ;
+            }
+            else if (niveau_completerSquid){
+                player.texture = PersoDos ;
             }
             else {
                 player.texture = Perso;
@@ -235,6 +237,11 @@ int carte_squidGame(int nbJoueur){
             }
 
         EndDrawing(); 
+
+        if (CheckCollisionRecs(player.rectP, envItems[42].rect)){
+            niveau_completerSquid = true ;
+        }
+
     }
   
     if (findujeu && ending){
