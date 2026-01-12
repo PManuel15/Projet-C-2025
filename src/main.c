@@ -2,6 +2,7 @@
 #include "carte_vodka.h"
 #include "carte_horreur.h"
 #include "carte_squidgame.h"
+#include "carte_Polytech.h"
 #include <unistd.h>
 
 //------------------------------------------------------------------------------------------
@@ -671,6 +672,17 @@ int main(void)
                 if (map_choice == SquidGame){
                     map_choice = NONE;
                     int page = carte_squidGame();
+                    if (page == 1){  
+                        currentScreen = ENDING;
+                    }
+                    if (page == 2){  
+                        currentScreen = TITLE;
+                    }
+                }
+
+                if (map_choice == Polytech){
+                    map_choice = NONE;
+                    int page = carte_Polytech(numberplayer);
                     if (page == 1){  
                         currentScreen = ENDING;
                     }

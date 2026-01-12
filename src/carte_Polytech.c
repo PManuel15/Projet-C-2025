@@ -2,12 +2,21 @@
 #include <stdio.h>
 #include <math.h>
 #include "raymath.h"
+#include "carte_Polytech.h"
+#include <stdlib.h>
+#include "liquidetueurs.h"
 
- 
 
 #define G 2000
 #define PLAYER_JUMP_SPD 800.0f
 #define PLAYER_HOR_SPD 300.0f
+
+#define HELICO 0
+#define PlateformeTomb 1
+#define Poursuivant 2
+#define Pique 3
+#define BallDemolition 4
+#define LiquideTueur 5
 
 bool mortPolytech = false;
 bool pausePolytech = false;
@@ -23,11 +32,20 @@ void UpdateCameraCenterPolytech(Camera2D *camera, Player *player, EnvItem *envIt
 void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength, float delta);
 
 int carte_Polytech(int nbJoueur){
+    struct Piege envPieges[] = {};
+    int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
+
+
+    mortPolytech = false;
+    pausePolytech = false;
+    victoirePolytech = false;
+
+    bool findujeu = false;
+    bool gotomenu = false;
+    bool ending = false;
     
     const int screenWidth = 800;
     const int screenHeight = 600;
-
-    InitWindow(screenWidth, screenHeight, "Plateforme du Jeu");
 
     // chargement des textures pour le background et pour le joueur 
     Texture2D Perso = LoadTexture("image/mapPolytech/dragon_popo.png");
@@ -219,7 +237,7 @@ int carte_Polytech(int nbJoueur){
     SetTargetFPS(60);
 
     //game loop du main  
-    while (!WindowShouldClose()){
+    while (((!findujeu)&&(!ending))||((!findujeu)&&(!gotomenu))){
 
         //Mise à jour du rectangle par rapport à la position actuelle du joueur
         player.rectP = (Rectangle){ player.position.x - 15, player.position.y - 50, 30.0f, 50.0f };
@@ -355,8 +373,31 @@ int carte_Polytech(int nbJoueur){
 
     }
 
-    CloseWindow();   
-    return 0;
+    // De-Initialization
+    //--------------------------------------------------------------------------------------
+    if (findujeu && ending){
+        findujeu = false;
+        ending = true;
+		for(int i = 0 ;i < envPiegesLength ; i++){
+			if(envPieges[i].idpiege == LiquideTueur){
+				free(envPieges[i].liquideBuffer->particles);
+				free(envPieges[i].liquideBuffer);
+			}
+		}
+        return 1;
+    }
+        
+    if (findujeu && gotomenu){
+        findujeu = false;
+        ending = true;
+		for(int i = 0 ;i < envPiegesLength ; i++){
+			if(envPieges[i].idpiege == LiquideTueur){
+				free(envPieges[i].liquideBuffer->particles);
+				free(envPieges[i].liquideBuffer);
+			}
+		}
+        return 2;
+    }
 
 }
 

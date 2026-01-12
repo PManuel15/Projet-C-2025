@@ -1,7 +1,6 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "carte_vodka.h"
-#include "piege.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -605,9 +604,6 @@ int carte_vodka(int nbJoueur){
             if (CheckCollisionRecs(player.rectP, envPieges[11].rectColition)){
                 niveau_completerCanard = true;
                 envPieges[11].texture = canard_helico_fin;
-            }
-            else {
-                timerFin = 0;
             }
 
             if (niveau_completerCanard){
