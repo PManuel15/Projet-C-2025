@@ -8,6 +8,7 @@ bool mortSquid = false;
 bool pauseSquid = false;
 bool niveau_completerSquid = false;
 
+
 // ajouter un obsatcle ou on doit y passer par en dessous 
 #define G 2000
 #define PLAYER_JUMP_SPD 800.0f
@@ -29,6 +30,7 @@ int carte_squidGame(int nbJoueur){
     bool findujeu = false;
     bool gotomenu = false;
     bool ending = false;
+    int timerFin = 0 ;
 
     // Textures du perso 
     Texture2D Perso = LoadTexture("image/SquidGameImages/squigameperso.png");
@@ -115,11 +117,12 @@ int carte_squidGame(int nbJoueur){
         
         {{ 8643, 480, 120, 30 }, 1, BLANK}, 
         {{ 8733, 425, 120, 90 }, 1, BLANK}, 
-        {{ 8823, 370, 120, 120 }, 1, BLANK},
+        {{ 8823, 376, 120, 120 }, 1, BLANK},
         {{ 8913, 330, 210, 160 }, 1, BLANK},
 
         // fin du jeu    
-        {{ 9123, -500, 10, 1500 }, 1, BLANK}
+        {{ 9165, -500, 10, 1500 }, 1, BLANK}
+        
 
     };
 
@@ -196,11 +199,11 @@ int carte_squidGame(int nbJoueur){
             if(mortSquid){
                 player.texture = PersoDeath;
             }
-            else if (!player.canJump){
-                player.texture = PersoUP ;
-            }
             else if (niveau_completerSquid){
                 player.texture = PersoDos ;
+            }
+            else if (!player.canJump){
+                player.texture = PersoUP ;
             }
             else {
                 player.texture = Perso;
@@ -242,8 +245,21 @@ int carte_squidGame(int nbJoueur){
         if (CheckCollisionRecs(player.rectP, envItems[42].rect)){
             niveau_completerSquid = true ;
         }
+    
+        if (niveau_completerSquid){
+            player.speed = 0 ;
+            if (timerFin < 70){
+                timerFin += 1;
+                player.position.y -= 2;
+            }
+        }
+
+
+
 
     }
+
+   
   
     if (findujeu && ending){
         findujeu = false;
