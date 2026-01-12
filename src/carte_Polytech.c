@@ -247,21 +247,30 @@ int carte_Polytech(int nbJoueur){
 
         UpdatePlayerPolytech(&player, envItems, envItemsLength, deltaTime);
 
-        camera.zoom += ((float)GetMouseWheelMove()*0.05f);
+        if (IsKeyPressed(KEY_Z))
+        {
+            mortPolytech = false;
+            pausePolytech = false;
+            camera.zoom = 1.0f;
+            player.position = (Vector2){ 150, 500 };
+        }
 
-        if (camera.zoom > 3.0f){
-            camera.zoom = 3.0f;
-        } 
-        else if (camera.zoom < 0.25f){
-            camera.zoom = 0.25f;
-        } 
-
-        if (IsKeyPressed(KEY_P)){
+        if(IsKeyPressed(KEY_P))
+        {
+            pausePolytech = !pausePolytech;
             if(mortPolytech){
                 mortPolytech = false;
-                pausePolytech = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 150, 500 };
+            }
+        }
+
+        if(IsKeyPressed(KEY_F)){  
+            if(pausePolytech){
+                pausePolytech = ! pausePolytech;
+                mortPolytech = false;
+                findujeu = true;
+                ending = true;
             }
         }
 
@@ -271,15 +280,13 @@ int carte_Polytech(int nbJoueur){
             }
         } 
 
-    //Appel camera
-    UpdateCameraCenterPolytech(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
+        //Appel camera
+        UpdateCameraCenterPolytech(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
 
 
-    if (IsKeyPressed(KEY_P)){
+        if (IsKeyPressed(KEY_P)){
         pausePolytech = !pausePolytech; // Bascule l'état (true devient false, false devient true)
-    }
-
-    //Draw
+        }
 
         BeginDrawing(); 
         
@@ -309,58 +316,78 @@ int carte_Polytech(int nbJoueur){
                 DrawTexture(fireworks, 9000 - fireworks.width/2, 300 - 400, WHITE);
             }
 
-        EndMode2D();
-
-
-        if (IsKeyDown(KEY_W)) {
-            player.texture = PersoUP;
-        }
-        else if (IsKeyDown(KEY_S)) {
-            player.texture = PersoDOWN;
-        }
-            else if (IsKeyDown(KEY_E)) {
-            player.texture = PersoTaunt;
-        }
-        else {
-            player.texture = Perso;
-        }
-        if (IsKeyDown(KEY_D)) {
-            sourceRecPlayer.width = -Perso.width;
-        }
-        else if (IsKeyDown(KEY_A)) {
-             sourceRecPlayer.width = Perso.width;
-        }
+            EndMode2D();
         
-        if (pausePolytech){
-            // rectangle semi-transparent pour estomper le jeu
-            DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 150});
 
-            // pour mettre pausePolytech 
-            DrawText("pausePolytech", screenWidth/2 - MeasureText("pausePolytech", 40)/2, screenHeight/2 - 20, 40, WHITE);
+
+            if (IsKeyDown(KEY_W)) {
+                player.texture = PersoUP;
+            }
+            else if (IsKeyDown(KEY_S)) {
+                player.texture = PersoDOWN;
+            }
+                else if (IsKeyDown(KEY_E)) {
+                player.texture = PersoTaunt;
+            }
+            else {
+                player.texture = Perso;
+            }
+            if (IsKeyDown(KEY_D)) {
+                sourceRecPlayer.width = -Perso.width;
+            }
+            else if (IsKeyDown(KEY_A)) {
+                sourceRecPlayer.width = Perso.width;
+            }
+
+            if (pausePolytech){// idee : quand mortPolytech l'ecran ne bouge plus sauf le perso qui saute et fini dans les meandre du neant
+                if (player.speed>0 && !mortPolytech){
+                    player.speed = 0;
+                }
                 
-            // pour reprendre le jeu 
-            DrawText("Appuyez sur P pour reprendre", screenWidth/2 - MeasureText("Appuyez sur P pour reprendre", 20)/2, screenHeight/2 + 20, 20, WHITE);
-        }
-            
-        if(mortPolytech){
-            player.texture=PersoDeath;
-        }
-        else if (!player.canJump) {
-        // Si le joueur ne peut PAS sauter, c'est qu'il est déjà en l'air
-        // On affiche donc la texture de saut (Dragon_haut)
-            player.texture = PersoUP;
-        }
-        else if (IsKeyDown(KEY_S)) {
-            player.texture = PersoDOWN;
-        }
-        else if (IsKeyDown(KEY_E)) {
-            player.texture = PersoTaunt;
-        }
-        else {
-            player.texture=Perso;
-        }
+                // Rectangle semi-transparent pour estomper le jeu
+                DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 100});
 
-        //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
+                // Texte "PAUSE"
+                DrawText("PAUSE",
+                screenWidth/2 - MeasureText("PAUSE", 60)/2,
+                screenHeight/3.5 - 20,
+                60, WHITE);
+
+                // Instructions pour reprendre
+                DrawText("Appuyez sur P pour reprendre",
+                screenWidth/2 - MeasureText("Appuyez sur P pour reprendre", 20)/2,
+                screenHeight/3 + 20,
+                20, WHITE);
+
+                // Instructions pour reprendre
+                DrawText("Appuyez sur F pour fin",
+                screenWidth/2 - MeasureText("Appuyez sur F pour fin", 20)/2,
+                screenHeight/2.5 + 20,
+                20, WHITE);
+
+
+            }
+            
+            
+            if(mortPolytech){
+                player.texture=PersoDeath;
+            }
+            else if (!player.canJump) {
+            // Si le joueur ne peut PAS sauter, c'est qu'il est déjà en l'air
+            // On affiche donc la texture de saut (Dragon_haut)
+                player.texture = PersoUP;
+            }
+            else if (IsKeyDown(KEY_S)) {
+                player.texture = PersoDOWN;
+            }
+            else if (IsKeyDown(KEY_E)) {
+                player.texture = PersoTaunt;
+            }
+            else {
+                player.texture=Perso;
+            }
+
+            //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
 
 
         EndDrawing(); 

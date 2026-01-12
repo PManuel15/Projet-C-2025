@@ -568,8 +568,6 @@ int carte_vodka(int nbJoueur){
                 screenWidth/2 - MeasureText("Appuyez sur F pour fin", 20)/2,
                 screenHeight/2.5 + 20,
                 20, WHITE);
-
-
             }
 
             if(mortCanard){
