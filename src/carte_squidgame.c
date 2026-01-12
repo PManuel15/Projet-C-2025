@@ -189,6 +189,8 @@ int carte_squidGame(int nbJoueur){
                 for (int i = 0; i < envItemsLength; i++){
                     DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 }
+
+            DrawTexture(PoupeeProfile, 6015, 420, WHITE);
             EndMode2D();
 
             
