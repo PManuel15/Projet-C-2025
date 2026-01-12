@@ -27,7 +27,8 @@ int main(void)
 
     //----------------IMAGES/TEXTURES/SOUNDS-------------------------------------------------------
 
-    //Sound fx_start_Button = LoadSound("resources/buttonfx.wav");   // Load button sound
+    Music menu_sound = LoadMusicStream("../Sound/Smooth_operator.mp3");   // Load menu music
+
     Texture2D Background = LoadTexture("../image/menu_images/Background.png"); // Load Background texture
     Texture2D start_button = LoadTexture("../image/menu_images/startButton1.png"); // Load Start button texture
     Texture2D exit_button = LoadTexture("../image/menu_images/exit_button.png"); // Load Exit button texture
@@ -198,6 +199,10 @@ int main(void)
     int framesCounter = 0;          // Useful to count frames
     int framesCounterCuntdown = 0;  // Useful to count frames for our countdown
 
+    int countclick = 0; //On va l'utiliser pour compter le nb de fois ou on a click sur le bouton music
+
+    PlayMusicStream(menu_sound); //Starts playing the music
+
     SetTargetFPS(60);               // Set desired framerate (frames-per-second)
     //--------------------------------------------------------------------------------------
 
@@ -207,6 +212,8 @@ int main(void)
         // Update
         //----------------------------------------------------------------------------------
         
+        UpdateMusicStream(menu_sound);
+
         mousePoint = GetMousePosition();
         
         SbtnAction = false;
@@ -242,7 +249,10 @@ int main(void)
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
@@ -252,12 +262,22 @@ int main(void)
                 // Calculate music button frame rectangle to draw depending on button state
                 MsourceRec.y = MbtnState*MframeHeight;
 
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
+                    }
+                }
+
                 // Press enter to change to TITLE screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
                     usleep(450000);
                     currentScreen = TITLE;
                 }
+
             } break;
             
             case TITLE:
@@ -286,19 +306,16 @@ int main(void)
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
                 }
                 else MbtnState = 0;
 
-                /*if (btnAction)
-                {
-                    PlaySound(fxButton);
-
-                    // TODO: Any desired action
-                }*/
 
                 // Calculate start button frame rectangle to draw depending on button state
                 SsourceRec.y = SbtnState*SframeHeight;
@@ -315,10 +332,21 @@ int main(void)
                         currentScreen = PLAYER;
                     }
                 }
+                
                 if ((CheckCollisionPointRec(mousePoint, EbtnBounds))&&(EbtnState == 2))
                 {
                     CloseWindow();
                 }
+                
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
+                    }
+                }
+
             } break;
             
             case PLAYER:
@@ -350,7 +378,10 @@ int main(void)
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
@@ -410,6 +441,14 @@ int main(void)
                     if (framesCounter > 80){
                         usleep(450000);
                         currentScreen = TITLE;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
                     }
                 }
                 if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
@@ -520,7 +559,10 @@ int main(void)
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
@@ -561,6 +603,14 @@ int main(void)
                         currentScreen = TITLE;
                     }
                 }
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
+                    }
+                }
                 if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
                 {
                     CloseWindow();
@@ -578,10 +628,14 @@ int main(void)
                     currentScreen = COUNTDOWN;
                 }
 
+                // A adapter au autres map...
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
@@ -620,6 +674,14 @@ int main(void)
                     if (framesCounter > 80){
                         usleep(450000);
                         currentScreen = TITLE;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
                     }
                 }
                 if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
@@ -675,7 +737,10 @@ int main(void)
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
@@ -715,6 +780,14 @@ int main(void)
                     if (framesCounter > 80){
                         usleep(450000);
                         currentScreen = TITLE;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
                     }
                 }
                 if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
@@ -1035,7 +1108,7 @@ int main(void)
     UnloadTexture(STORY_HORROR);  // Unload MAP_PSYCH image texture
     UnloadTexture(STORY_POLYTECH);  // Unload MAP_POLYTECH image texture
 
-    //UnloadSound(fx_start_Button);  // Unload sound
+    UnloadMusicStream(menu_sound);   //Unload music 
 
     CloseAudioDevice();     // Close audio device
     CloseWindow();        // Close window and OpenGL context
