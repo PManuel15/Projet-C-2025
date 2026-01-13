@@ -380,22 +380,31 @@ int carte_squidGame(int nbJoueur){
                 DrawTextureRec(Bouton_PauseSG, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, MAROON); // Draw button frame
             }
 
-        EndDrawing(); 
-
-        if (CheckCollisionRecs(player.rectP, envItems[42].rect)){
-            niveau_completerSquid = true ;
-        }
-    
-        if (niveau_completerSquid){
-            player.speed = 0 ;
-            if (timerFin < 70){
-                timerFin += 1;
-                player.position.y -= 2;
+            if (CheckCollisionRecs(player.rectP, envItems[42].rect)){
+                niveau_completerSquid = true ;
             }
+        
+            if (niveau_completerSquid){
+                player.speed = 0 ;
+                if (timerFin < 70){
+                    timerFin += 1;
+                    player.position.y -= 2;
+                }
+                else if (timerFin < 270) {
+                    timerFin += 1;
+                    // Texte "VICTOIRE"
+                    DrawText("VICTOIRE",
+                    GetScreenWidth()/2 - MeasureText("VICTOIRE", 60)/2,
+                    GetScreenHeight()/3.5 - 20,
+                    60, WHITE);
+                }
+                else {
+                    findujeu = true ;
+                    gotomenu = true ;
+                }
         }
 
-
-
+        EndDrawing(); 
 
     }
 

@@ -584,8 +584,6 @@ int carte_vodka(int nbJoueur){
                 screenWidth/2 - MeasureText("Appuyez sur F pour fin", 20)/2,
                 screenHeight/2.5 + 20,
                 20, WHITE);
-
-
             }
 
             if(mortCanard){
@@ -623,6 +621,11 @@ int carte_vodka(int nbJoueur){
             }
 
             if (niveau_completerCanard){
+                // Texte "VICTOIRE"
+                    DrawText("VICTOIRE",
+                    GetScreenWidth()/2 - MeasureText("VICTOIRE", 60)/2,
+                    GetScreenHeight()/3.5 - 20,
+                    60, WHITE);
                 if (timerFin < 75) {
                     timerFin += 1;
                 }
