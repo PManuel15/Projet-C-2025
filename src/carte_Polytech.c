@@ -328,12 +328,13 @@ int carte_Polytech(int nbJoueur){
             else if (IsKeyDown(KEY_S)) {
                 player.texture = PersoDOWN;
             }
-                else if (IsKeyDown(KEY_E)) {
+            else if (IsKeyDown(KEY_E)) {
                 player.texture = PersoTaunt;
             }
             else {
                 player.texture = Perso;
             }
+            
             if (IsKeyDown(KEY_D)) {
                 sourceRecPlayer.width = -Perso.width;
             }
@@ -391,24 +392,29 @@ int carte_Polytech(int nbJoueur){
 
             //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
 
+            if (player.position.x >= 9200) {
+                if (!victoirePolytech) { 
+                    victoirePolytech = true;
+                }
+            }
+
+            if (victoirePolytech){
+                if (timerFin < 200) {
+                    timerFin += 1;
+                    // Texte "VICTOIRE"
+                    DrawText("VICTOIRE",
+                    GetScreenWidth()/2 - MeasureText("VICTOIRE", 60)/2,
+                    GetScreenHeight()/3.5 - 20,
+                    60, WHITE);
+                }
+                else {
+                    findujeu = true ;
+                    gotomenu = true ;
+                }
+            }
 
         EndDrawing(); 
 
-        if (player.position.x >= 9200) {
-            if (!victoirePolytech) { 
-                victoirePolytech = true;
-            }
-        }
-
-        if (victoirePolytech){
-            if (timerFin < 100) {
-                timerFin += 1;
-            }
-            else {
-                findujeu = true ;
-                gotomenu = true ;
-            }
-        }
     }
 
     // De-Initialization

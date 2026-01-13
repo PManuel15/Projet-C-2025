@@ -44,6 +44,8 @@ int carte_squidGame(int nbJoueur){
 
     Texture2D backG = LoadTexture("image/SquidGameImages/fondMapsquid.png");
 
+    Texture2D invisible = LoadTexture("./image/piege/blank.png");
+
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
     Rectangle destRecPlayer = { GetScreenWidth()/2.0f, GetScreenHeight()/1.58f, Perso.width, Perso.height };
 
@@ -239,22 +241,31 @@ int carte_squidGame(int nbJoueur){
 
             }
 
-        EndDrawing(); 
-
-        if (CheckCollisionRecs(player.rectP, envItems[42].rect)){
-            niveau_completerSquid = true ;
-        }
-    
-        if (niveau_completerSquid){
-            player.speed = 0 ;
-            if (timerFin < 70){
-                timerFin += 1;
-                player.position.y -= 2;
+            if (CheckCollisionRecs(player.rectP, envItems[42].rect)){
+                niveau_completerSquid = true ;
             }
+        
+            if (niveau_completerSquid){
+                player.speed = 0 ;
+                if (timerFin < 70){
+                    timerFin += 1;
+                    player.position.y -= 2;
+                }
+                else if (timerFin < 270) {
+                    timerFin += 1;
+                    // Texte "VICTOIRE"
+                    DrawText("VICTOIRE",
+                    GetScreenWidth()/2 - MeasureText("VICTOIRE", 60)/2,
+                    GetScreenHeight()/3.5 - 20,
+                    60, WHITE);
+                }
+                else {
+                    findujeu = true ;
+                    gotomenu = true ;
+                }
         }
 
-
-
+        EndDrawing(); 
 
     }
 
