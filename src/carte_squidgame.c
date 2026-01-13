@@ -45,7 +45,8 @@ int carte_squidGame(int nbJoueur){
 
     Texture2D PoupeeProfile = LoadTexture("image/SquidGameImages/poupeeprofilegem.png");
 
-
+    Texture2D invisible = LoadTexture("./image/piege/blank.png");
+    
     Texture2D backG = LoadTexture("image/SquidGameImages/fondMapsquid.png");
 
     //Game boutons 
