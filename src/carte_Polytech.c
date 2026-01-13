@@ -50,12 +50,12 @@ int carte_Polytech(int nbJoueur){
     // chargement des textures pour le background et pour le joueur 
     Texture2D Perso = LoadTexture("image/mapPolytech/dragon_popo.png");
     Texture2D PersoDOWN = LoadTexture("image/mapPolytech/dragon_popo.png");
-    Texture2D PersoUP = LoadTexture("image/mapPolytech/dragonvoleee.png");
+    Texture2D PersoUP = LoadTexture("image/mapPolytech/dragon_vole.png");
     Texture2D PersoDeath = LoadTexture("image/mapPolytech/dragon_mort.png");
     Texture2D PersoTaunt = LoadTexture("image/mapPolytech/dragon_popo.png");
 
     Texture2D backG = LoadTexture("image/mapPolytech/mapPopofinal2.png");
-    Texture2D fireworks = LoadTexture("image/mapPolytech/fireworks22.png");
+    Texture2D fireworks = LoadTexture("image/mapPolytech/fireworks.png");
 
     //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
@@ -168,7 +168,7 @@ int carte_Polytech(int nbJoueur){
 
     
         {{ 5650, 170, 150, 50 }, 1, DARKBLUE}, 
-        {{ 5650, 360, 60, 10 }, 2, RED},       
+        {{ 5700, 370, 60, 10 }, 2, RED},       
         {{ 5640, 420, 150, 10 }, 1, GRAY},
 
         
@@ -301,19 +301,19 @@ int carte_Polytech(int nbJoueur){
                
             };
 
-            DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
+            //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
             
             for (int i = 0; i < envItemsLength; i++){
                 DrawRectangleRec(envItems[i].rect, envItems[i].color);
             }
 
-            //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
+            DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
             DrawRectangleRec(player.rectP, BLANK);
             DrawTexturePro(player.texture, sourceRecPlayer, destInWorld, originPlayer, 0, WHITE);
 
             if (victoirePolytech) {
                 // On dessine l'image un peu au dessus du joueur
-                DrawTexture(fireworks, 9000 - fireworks.width/2, 300 - 400, WHITE);
+                DrawTexture(fireworks, 9300 - fireworks.width/2, 80, WHITE);
             }
 
             EndMode2D();
@@ -392,12 +392,11 @@ int carte_Polytech(int nbJoueur){
 
         EndDrawing(); 
 
-        if (player.position.x >= 9000) {
+        if (player.position.x >= 9200) {
             if (!victoirePolytech) { 
                 victoirePolytech = true;
             }
         }
-
     }
 
     // De-Initialization
@@ -435,7 +434,6 @@ void UpdateCameraCenterPolytech(Camera2D *camera, Player *player, EnvItem *envIt
     camera->target.y = player->position.y-80;
 
 }
-
 
 
 void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength, float delta)
