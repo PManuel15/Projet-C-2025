@@ -43,6 +43,8 @@ int carte_Polytech(int nbJoueur){
     bool findujeu = false;
     bool gotomenu = false;
     bool ending = false;
+
+    int timerFin = 0;
     
     const int screenWidth = 800;
     const int screenHeight = 600;
@@ -397,6 +399,16 @@ int carte_Polytech(int nbJoueur){
                 victoirePolytech = true;
             }
         }
+
+        if (victoirePolytech){
+            if (timerFin < 100) {
+                timerFin += 1;
+            }
+            else {
+                findujeu = true ;
+                gotomenu = true ;
+            }
+        }
     }
 
     // De-Initialization
@@ -438,15 +450,15 @@ void UpdateCameraCenterPolytech(Camera2D *camera, Player *player, EnvItem *envIt
 
 void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength, float delta)
 {
-    if (IsKeyDown(KEY_A) && player->canX_L && !pausePolytech){
+    if (IsKeyDown(KEY_A) && player->canX_L && !pausePolytech && !victoirePolytech){
         player->position.x -= PLAYER_HOR_SPD*delta;
     } 
 
-    if (IsKeyDown(KEY_D) && player->canX_R && !pausePolytech){
+    if (IsKeyDown(KEY_D) && player->canX_R && !pausePolytech && !victoirePolytech){
         player->position.x += PLAYER_HOR_SPD*delta;
     } 
 
-    if (IsKeyDown(KEY_SPACE) && player->canJump && !pausePolytech){
+    if (IsKeyDown(KEY_SPACE) && player->canJump && !pausePolytech && !victoirePolytech){
         player->speed = -PLAYER_JUMP_SPD;
         player->canJump = false;
     }
