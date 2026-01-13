@@ -253,10 +253,10 @@ int main(void)
         //----------------------------------------------------------------------------------
         
         UpdateMusicStream(menu_sound);
-        //UpdateMusicStream(map_SG_sound);
-        //UpdateMusicStream(map_vodka_sound);
-        //UpdateMusicStream(map_Horror_sound);
-        //UpdateMusicStream(map_Polytech_sound);
+        UpdateMusicStream(map_SG_sound);
+        UpdateMusicStream(map_vodka_sound);
+        UpdateMusicStream(map_Horror_sound);
+        UpdateMusicStream(map_Polytech_sound);
 
         mousePoint = GetMousePosition();
         
@@ -281,7 +281,7 @@ int main(void)
         {
             case LOGO:
             {
-
+                
                 framesCounter++;    // Count frames
 
                 // Wait for 2 seconds (120 frames) before jumping to REGLES screen
@@ -566,6 +566,8 @@ int main(void)
                     map_choice = SquidGame;
                     if (framesCounter > 80){ 
                         usleep(250000);
+                        StopMusicStream(menu_sound);
+                        PlayMusicStream(map_SG_sound);
                         currentScreen = STORY;
                     }
                 
@@ -576,6 +578,8 @@ int main(void)
                     map_choice = Duck;
                     if (framesCounter > 80){ 
                         usleep(250000);
+                        StopMusicStream(menu_sound);
+                        PlayMusicStream(map_vodka_sound);
                         currentScreen = STORY;
                     }
         
@@ -586,6 +590,8 @@ int main(void)
                     map_choice = HORROR;
                     if (framesCounter > 80){
                         usleep(250000);
+                        StopMusicStream(menu_sound);
+                        PlayMusicStream(map_Horror_sound);
                         currentScreen = STORY;
                     }
         
@@ -595,7 +601,9 @@ int main(void)
                 {
                     map_choice = Polytech;
                     if (framesCounter > 80){
-                        usleep(250000); 
+                        usleep(250000);
+                        StopMusicStream(menu_sound);
+                        PlayMusicStream(map_Polytech_sound); 
                         currentScreen = STORY;
                     }
         
@@ -667,7 +675,6 @@ int main(void)
 
             case STORY:
             { 
-                
                 // Press enter to change to ENDING screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
@@ -676,7 +683,6 @@ int main(void)
                 }
 
                 if (map_choice == Duck){
-
                     // Check Music button state
                     if (CheckCollisionPointRec(mousePoint, MbtnBoundsB))
                     {
@@ -711,6 +717,8 @@ int main(void)
                     {
                         if (framesCounter > 80){
                             usleep(250000);
+                            StopMusicStream(map_vodka_sound);
+                            PlayMusicStream(menu_sound);
                             currentScreen = TITLE;
                             
                         }
@@ -718,9 +726,9 @@ int main(void)
                     if ((CheckCollisionPointRec(mousePoint, MbtnBoundsB))&&(MbtnStateB == 2))
                     {
                         if(countclick % 2 != 0){
-                            StopMusicStream(menu_sound);
+                            StopMusicStream(map_vodka_sound);
                         }else{
-                            PlayMusicStream(menu_sound);
+                            PlayMusicStream(map_vodka_sound);
                         }
                     }
                     
@@ -728,7 +736,6 @@ int main(void)
                 }
 
                 if (map_choice == SquidGame){
-
                     // Check Music button state
                     if (CheckCollisionPointRec(mousePoint, MbtnBoundsB))
                     {
@@ -763,6 +770,8 @@ int main(void)
                     {
                         if (framesCounter > 80){
                             usleep(250000);
+                            StopMusicStream(map_SG_sound);
+                            PlayMusicStream(menu_sound);
                             currentScreen = TITLE;
                             
                         }
@@ -770,9 +779,9 @@ int main(void)
                     if ((CheckCollisionPointRec(mousePoint, MbtnBoundsB))&&(MbtnStateB == 2))
                     {
                         if(countclick % 2 != 0){
-                            StopMusicStream(menu_sound);
+                            StopMusicStream(map_SG_sound);
                         }else{
-                            PlayMusicStream(menu_sound);
+                            PlayMusicStream(map_SG_sound);
                         }
                     }
                     
@@ -780,7 +789,6 @@ int main(void)
                 }
 
                 if (map_choice == HORROR){
-
                     // Check Music button state
                     if (CheckCollisionPointRec(mousePoint, MbtnBoundsB))
                     {
@@ -815,6 +823,8 @@ int main(void)
                     {
                         if (framesCounter > 80){
                             usleep(250000);
+                            StopMusicStream(map_Horror_sound);
+                            PlayMusicStream(menu_sound);
                             currentScreen = TITLE;
                             
                         }
@@ -822,9 +832,9 @@ int main(void)
                     if ((CheckCollisionPointRec(mousePoint, MbtnBoundsB))&&(MbtnStateB == 2))
                     {
                         if(countclick % 2 != 0){
-                            StopMusicStream(menu_sound);
+                            StopMusicStream(map_Horror_sound);
                         }else{
-                            PlayMusicStream(menu_sound);
+                            PlayMusicStream(map_Horror_sound);
                         }
                     }
                     
@@ -833,7 +843,6 @@ int main(void)
                 }
 
                 if (map_choice == Polytech){
-                    
                     // Check Music button state
                     if (CheckCollisionPointRec(mousePoint, MbtnBoundsB))
                     {
@@ -868,6 +877,8 @@ int main(void)
                     {
                         if (framesCounter > 80){
                             usleep(250000);
+                            StopMusicStream(map_Polytech_sound);
+                            PlayMusicStream(menu_sound);
                             currentScreen = TITLE;
                             
                         }
@@ -875,9 +886,9 @@ int main(void)
                     if ((CheckCollisionPointRec(mousePoint, MbtnBoundsB))&&(MbtnStateB == 2))
                     {
                         if(countclick % 2 != 0){
-                            StopMusicStream(menu_sound);
+                            StopMusicStream(map_Polytech_sound);
                         }else{
-                            PlayMusicStream(menu_sound);
+                            PlayMusicStream(map_Polytech_sound);
                         }
                     }
                     
@@ -901,14 +912,18 @@ int main(void)
 
             case GAMEPLAY:
             {
-                // TO COMPLETE !
+                
                 if (map_choice == Duck){
                     map_choice = NONE;
                     int page = carte_vodka(numberplayer);
-                    if (page == 1){  
+                    if (page == 1){
+                        StopMusicStream(map_vodka_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = ENDING;
                     }
-                    if (page == 2){  
+                    if (page == 2){
+                        StopMusicStream(map_vodka_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = TITLE;
                     }
                 }
@@ -916,10 +931,14 @@ int main(void)
                 if (map_choice == HORROR){
                     map_choice = NONE;
                     int page = carte_horreur();
-                    if (page == 1){  
+                    if (page == 1){
+                        StopMusicStream(map_Horror_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = ENDING;
                     }
-                    if (page == 2){  
+                    if (page == 2){
+                        StopMusicStream(map_Horror_sound);
+                        PlayMusicStream(menu_sound); 
                         currentScreen = TITLE;
                     }
                 }
@@ -927,10 +946,14 @@ int main(void)
                 if (map_choice == SquidGame){
                     map_choice = NONE;
                     int page = carte_squidGame();
-                    if (page == 1){  
+                    if (page == 1){
+                        StopMusicStream(map_SG_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = ENDING;
                     }
                     if (page == 2){  
+                        StopMusicStream(map_SG_sound);
+                        PlayMusicStream(menu_sound);
                         currentScreen = TITLE;
                     }
                 }
@@ -938,10 +961,14 @@ int main(void)
                 if (map_choice == Polytech){
                     map_choice = NONE;
                     int page = carte_Polytech(numberplayer);
-                    if (page == 1){  
+                    if (page == 1){
+                        StopMusicStream(map_Polytech_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = ENDING;
                     }
-                    if (page == 2){  
+                    if (page == 2){
+                        StopMusicStream(map_Polytech_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = TITLE;
                     }
                 }
@@ -951,6 +978,7 @@ int main(void)
 
             case ENDING:
             {
+
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
