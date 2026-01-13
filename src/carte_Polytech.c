@@ -51,7 +51,7 @@ int carte_Polytech(int nbJoueur){
     Texture2D Perso = LoadTexture("image/mapPolytech/dragon_popo.png");
     Texture2D PersoDOWN = LoadTexture("image/mapPolytech/dragon_popo.png");
     Texture2D PersoUP = LoadTexture("image/mapPolytech/dragonvoleee.png");
-    Texture2D PersoDeath = LoadTexture("image/mapPolytech/dragon_mortPolytech.png");
+    Texture2D PersoDeath = LoadTexture("image/mapPolytech/dragon_mort.png");
     Texture2D PersoTaunt = LoadTexture("image/mapPolytech/dragon_popo.png");
 
     Texture2D backG = LoadTexture("image/mapPolytech/mapPopofinal2.png");
