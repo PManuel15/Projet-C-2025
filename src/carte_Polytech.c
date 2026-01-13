@@ -478,6 +478,15 @@ int carte_Polytech(int nbJoueur){
                 DrawTextureRec(Bouton_PausePoly, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKBLUE); // Draw button frame
             }
 
+            if (pausePolytech){// idee : quand mortPolytech l'ecran ne bouge plus sauf le perso qui saute et fini dans les meandre du neant
+                if (player.speed>0 && !mortPolytech){
+                    player.speed = 0;
+                }
+                
+                // Rectangle semi-transparent pour estomper le jeu
+                DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 100});
+
+
                 // Texte "PAUSE"
                 DrawText("PAUSE",
                 screenWidth/2 - MeasureText("PAUSE", 60)/2,
