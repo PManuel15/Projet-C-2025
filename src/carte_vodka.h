@@ -6,7 +6,7 @@
 
 
 
-int carte_vodka();
+int carte_vodka(int nbJoueur);
 
 void UpdatePlayerCanard(Player *player, EnvItem *envItems, int envItemsLength, float delta);
 
