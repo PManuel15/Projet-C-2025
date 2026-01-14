@@ -41,7 +41,7 @@ struct Piege {
     Vector2 speed ; // vitesse du piege {(0,0} si immobile ou s'il ne fait que tomber)
     Texture2D texture ; // la texture en question
     int positionItem ; //position dans envItems
-    Vector2 cheminLineaire ; //pour enregistrer un chemin linéaire {variationxmax,variationymax}
+    Vector2 cheminLineaire ; //pour enregistrer un chemin linéaire {variationxmax,variationymax} (pour les aller -retour avec x)
     Vector2 positionIni ;
     Rectangle rectColition ;
     Rectangle sourcePiege ;

@@ -2,6 +2,8 @@
 #include "raymath.h"
 #include "carte_squidgame.h"
 #include <stddef.h>
+#include <stdlib.h>
+#include <stdio.h>
 
 bool mortSquid = false;
 bool pauseSquid = false;
@@ -18,10 +20,12 @@ bool niveau_completerSquid = false;
 #define Poursuivant 2
 #define Pique 3
 #define BallDemolition 4
+#define LiquideTueur 5
 
 
 int carte_squidGame(int nbJoueur){
 
+    Vector2 origine = {0,0};
     mortSquid = false;
     pauseSquid = false;
     niveau_completerSquid = false;
@@ -44,10 +48,24 @@ int carte_squidGame(int nbJoueur){
     Texture2D PersoDos = LoadTexture("image/SquidGameImages/persodos.png");// Perso Dos
 
     Texture2D PoupeeProfile = LoadTexture("image/SquidGameImages/poupeeprofilegem.png");
-
     Texture2D invisible = LoadTexture("./image/piege/blank.png");
-    
     Texture2D backG = LoadTexture("image/SquidGameImages/fondMapsquid.png");
+
+    // textures des pieges 
+    Texture2D pique = LoadTexture("./image/piege/spikes.png");
+    Rectangle sourceRecPique = {0.0f, 0.0f, pique.width, pique.height};
+
+    Texture2D pique2 = LoadTexture("image/piege/picenvers.png");
+    Rectangle sourceRecPique2 = {0.0f, 0.0f, 75.0f, pique2.height};
+
+
+    Texture2D platformetombante = LoadTexture("image/piege/rouuggeeeeeeeplatf.png"); // ca ne marche pas à revoir 
+    Rectangle sourceRecPlat = {0.0f, 0.0f, platformetombante.width, platformetombante.height};
+
+    //Texture2D tuyau = LoadTexture("image/piege/tuyausquid.png");
+    //Rectangle sourceRecTuyau = {0.0f, 0.0f,tuyau.width, tuyau.height};
+
+    
 
     //Game boutons 
     Texture2D Bouton_PauseSG = LoadTexture("image/SquidGameImages/pause_squid.png");
@@ -94,6 +112,49 @@ int carte_squidGame(int nbJoueur){
     player.cameraPlayerACT = destRecPlayer;
     player.cameraPlayerUP = destRecPlayer;
 
+// Tableau des pieges 
+
+    struct Piege envPieges[] = {
+       /*0*/{Pique, false, false, {2000,492,240,34},{2000,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2000,492,140,34}, sourceRecPique, NULL },
+      /*1*/ {Pique, false, false, {2147,492,240,34},{2147,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2147,492,140,34}, sourceRecPique, NULL },
+      /*2*/ {Pique, false, false, {2295,492,240,34},{2295,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2295,492,140,34}, sourceRecPique, NULL },
+      /*3*/ {Pique, false, false, {2442,492,240,34},{2442,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2442,492,140,34}, sourceRecPique, NULL },
+      /*4*/ {Pique, false, false, {2589,492,240,34},{2589,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2589,492,140,34}, sourceRecPique, NULL },
+      /*5*/ {Pique, false, false, {2736,492,240,34},{2736,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2736,492,140,34}, sourceRecPique, NULL },
+      ///*6*/ {PlateformeTomb, false, false, {100,300,128,128},{100,300,128,128}, 3, {0,0}, platformetombante, 49, {0,0}, origine, {100,300,128,128}, sourceRecPlat, NULL },
+      /*7*/ {Pique, false, false, {2878,492,240,34},{2878,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2878,492,140,34}, sourceRecPique, NULL },
+      /*8*/ {Pique, false, false, {7790,400,70,34},{7790,400,70,34}, 2, {0,0}, pique2, 43, {0,0}, origine, {7790,400,70,34}, sourceRecPique2, NULL }
+      ///*9*/ {LiquideTueur, false, false,{4300,234,100,100},{4300,234,100,100}, 2, {ParticulePositionHaut, WATER}, tuyau , 52, {0,0}, origine, {4300,334,100,127},sourceRecTuyau, NULL }
+    
+      
+    };
+
+    int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
+
+
+
+    /*init des liquide tueur
+	for(int indice = 0; indice < envPiegesLength; indice++){
+		if(envPieges[indice].idpiege == LiquideTueur){
+			CircularBuffer *lb = (CircularBuffer*)malloc(sizeof(CircularBuffer));
+			if (!lb) {
+    			printf("ERREUR allocation CircularBuffer\n");
+    			return -1;
+			}
+			int possition = envPieges[indice].speed.x; // je reutilse la speed dans Piege pour eviter de rajouter des atribue dans la struct
+			int type = envPieges[indice].speed.y;	// pareille mais avec le type de particule
+			Rectangle r = envPieges[indice].rectColition;
+			//crée la zonne ou l'eau tombe et crée la colision a cette endroit
+			if(!init_particule(type, r.x, r.y, r.width, r.height, lb, possition)){ // initialise les particule
+    			printf("ERREUR init_particule\n");
+    			free(lb);
+    			return -1;
+			}
+			envPieges[indice].liquideBuffer = lb; // buffer des particule
+		}
+	}
+
+*/
 
     //positionnement des colisions pour le back ground 
     EnvItem envItems[] = { // vert, rouge, gold, bleu 
@@ -103,7 +164,7 @@ int carte_squidGame(int nbJoueur){
         {{ 2200, 344, 150, 20 }, 1, BLUE}, // 2 eme Blue 
         {{ 2400, 264, 150, 20 }, 1, DARKGREEN}, // 3 ème vert 
         {{ 2600, 184, 150, 20 }, 1, RED}, // 3 ème rouge
-        {{ 2000, 504, 900, 10 }, 1, BLACK}, //560
+        {{ 2000, 504, 900, 10 }, 1, BLANK}, //560 // le noir 
         {{ 3100, 398, 500, 150 }, 1, BLUE}, // 3ème blue 
         {{ -362, 0, 10, 10000 }, 1, BLANK}, // -362
         {{ 1230, 306, 138, 65}, 1, DARKGREEN}, // 2ème vert 
@@ -119,7 +180,7 @@ int carte_squidGame(int nbJoueur){
         {{ 4880, 220, 120, 20 }, 1, RED}, 
         {{ 5000, 150, 20, 155 }, 1, RED},  
         {{ 5020, 150, 150, 20 }, 1, RED}, 
-        //{{ 5150, 200, 80, 20 }, 1, GRAY},   
+       
 
 
         // pente en escaliers un peu comme une descente inclinée
@@ -147,7 +208,7 @@ int carte_squidGame(int nbJoueur){
         {{ 7300, 410, 100, 100}, 1, GOLD},   //9100
 
         {{ 7600, 400, 120, 30 }, 1, BLUE},   // marche 1 // 9400
-        {{ 7800, 400, 120, 30 }, 1, DARKGREEN},   // marche 2 //9600
+        {{ 7800, 400, 120, 30 }, 1, BLANK},   // marche 2 //9600 // darkgreen
         {{ 8000, 400, 120, 30 }, 1, RED},   // marche 3     //9800 
         
         {{ 8643, 480, 120, 30 }, 1, BLANK}, 
@@ -156,8 +217,18 @@ int carte_squidGame(int nbJoueur){
         {{ 8913, 330, 210, 160 }, 1, BLANK},
 
         // fin du jeu    
-        {{ 9165, -500, 10, 1500 }, 1, BLANK}
-        
+        {{ 9165, -500, 10, 1500 }, 1, BLANK},
+
+        {envPieges[0].rectColition, envPieges[0].blocking, BLANK},
+        {envPieges[1].rectColition, envPieges[1].blocking, BLANK},
+        {envPieges[2].rectColition, envPieges[2].blocking, BLANK},
+        {envPieges[3].rectColition, envPieges[3].blocking, BLANK},
+        {envPieges[4].rectColition, envPieges[4].blocking, BLANK},
+        {envPieges[5].rectColition, envPieges[5].blocking, BLANK},
+        //{envPieges[6].rectColition, envPieges[6].blocking, BLANK},
+        {envPieges[7].rectColition, envPieges[7].blocking, BLANK},
+        {envPieges[8].rectColition, envPieges[8].blocking, BLANK}
+        //{envPieges[9].rectColition, envPieges[9].blocking, BLANK}
 
     };
 
@@ -312,6 +383,30 @@ int carte_squidGame(int nbJoueur){
                 for (int i = 0; i < envItemsLength; i++){
                     DrawRectangleRec(envItems[i].rect, envItems[i].color);
                 }
+
+                //draw tout les pieges
+                for (int i = 0; i < envPiegesLength; i++) {
+                    if (envPieges[i].idpiege == BallDemolition ) {
+                        Vector2 pb = {
+                            envPieges[i].zoneAffichageActuelle.x + envPieges[i].zoneAffichageActuelle.width/2, 
+                            envPieges[i].zoneAffichageActuelle.y + envPieges[i].zoneAffichageActuelle.width/2
+                        };
+                        DrawLineEx(envPieges[i].positionIni, pb, 3.5f, DARKGRAY);
+                        DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, origine, 0, WHITE);
+                    }
+                    else {
+                        DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, envPieges[i].positionIni, 0, WHITE);
+                    }
+                }
+
+                //afichage liquide tueur
+                for (int i = 0 ; i < envPiegesLength; i++) {
+                    struct Piege p = envPieges[i];
+                     if (p.idpiege == LiquideTueur && p.actif) {
+                        UpdateLiquideTueur_Draw(p.liquideBuffer);
+                    }
+                }
+
            
             DrawTexture(PoupeeProfile, 6015, 420, WHITE);
             EndMode2D();
