@@ -56,7 +56,7 @@ void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, 
 
 void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touchePresse, int nbJoueur);
 
-void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePresse);
+void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePresse, int nb_Joueur);
 
 #endif
 
