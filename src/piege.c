@@ -73,6 +73,7 @@ origine,  c'est le point {0,0} pour absolument tout les pieges sauf les ball  de
 {2784,276,512,64}, la zone de colition qui vas etre mise dans le envItem corespondant au piege (c'est la colition)
 sourceRecPlat1, le restangle source de la texture
 NULL }, pour le liquide tueur à prendre à part
+
 */
 void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse, int nbJoueur) {
     // Déclenche l’écroulement
