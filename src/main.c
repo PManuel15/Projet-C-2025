@@ -912,18 +912,21 @@ int main(void)
 
             case GAMEPLAY:
             {
-                
+                int temp_debut = (int)GetTime(); // temps au debut du lancement de la map
+                int temp_fin = 0; // temps a la fin de la map
+
                 if (map_choice == Duck){
                     map_choice = NONE;
                     int page = carte_vodka(numberplayer);
                     if (page == 1){
+                        temp_fin = (int)GetTime();
                         StopMusicStream(map_vodka_sound);
-                        PlayMusicStream(menu_sound);  
+                        PlayMusicStream(menu_sound);
                         currentScreen = ENDING;
                     }
                     if (page == 2){
                         StopMusicStream(map_vodka_sound);
-                        PlayMusicStream(menu_sound);  
+                        PlayMusicStream(menu_sound);
                         currentScreen = TITLE;
                     }
                 }
@@ -932,13 +935,14 @@ int main(void)
                     map_choice = NONE;
                     int page = carte_horreur();
                     if (page == 1){
+                        temp_fin = (int)GetTime();
                         StopMusicStream(map_Horror_sound);
-                        PlayMusicStream(menu_sound);  
+                        PlayMusicStream(menu_sound);
                         currentScreen = ENDING;
                     }
                     if (page == 2){
                         StopMusicStream(map_Horror_sound);
-                        PlayMusicStream(menu_sound); 
+                        PlayMusicStream(menu_sound);
                         currentScreen = TITLE;
                     }
                 }
@@ -947,11 +951,12 @@ int main(void)
                     map_choice = NONE;
                     int page = carte_squidGame();
                     if (page == 1){
+                        temp_fin = (int)GetTime();
                         StopMusicStream(map_SG_sound);
-                        PlayMusicStream(menu_sound);  
+                        PlayMusicStream(menu_sound);
                         currentScreen = ENDING;
                     }
-                    if (page == 2){  
+                    if (page == 2){
                         StopMusicStream(map_SG_sound);
                         PlayMusicStream(menu_sound);
                         currentScreen = TITLE;
@@ -962,13 +967,14 @@ int main(void)
                     map_choice = NONE;
                     int page = carte_Polytech(numberplayer);
                     if (page == 1){
+                        temp_fin = (int)GetTime();
                         StopMusicStream(map_Polytech_sound);
-                        PlayMusicStream(menu_sound);  
+                        PlayMusicStream(menu_sound);
                         currentScreen = ENDING;
                     }
                     if (page == 2){
                         StopMusicStream(map_Polytech_sound);
-                        PlayMusicStream(menu_sound);  
+                        PlayMusicStream(menu_sound);
                         currentScreen = TITLE;
                     }
                 }
