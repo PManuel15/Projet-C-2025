@@ -64,7 +64,7 @@ false,  s'il est terminer (toujours initialiser à faux)
 {2784,276,512,64}, c'est le rectangle qui va dire ou est affiché (c'est pas les colitions) actuellement le piege (varie si le piege se deplace)
 {2784,276,512,64}, stock l'emplacement original du piege (c'est une constante)
 
-3, ici on indique si le piege est juste blockant et immobile (1) lethal et immobile (2) blockant et mobile (3) lethal et mobile (4) 
+3(le blocking), ici on indique si le piege est juste blockant et immobile (1) lethal et immobile (2) blockant et mobile (3) lethal et mobile (4) 
 {0,0}, ici c'est la vitesse du piege, comme il est inicialement immobile c'est à 0,0
 platformetombante1, la texture
 40,  le envitem correspondant à se piege
