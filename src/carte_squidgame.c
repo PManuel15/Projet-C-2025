@@ -31,6 +31,10 @@ int carte_squidGame(int nbJoueur){
     bool ending = false;
     int timerFin = 0 ;
 
+    const int screenWidth = 800;
+    const int screenHeight = 600;
+
+    Music map_SG_sound = LoadMusicStream("./Sound/Squidgame_music.mp3");   // Load map_SquidGame music
     // Textures du perso 
     Texture2D Perso = LoadTexture("image/SquidGameImages/squigameperso.png");
     Texture2D PersoDOWN = LoadTexture("image/SquidGameImages/squigameperso.png"); // quand il regarde en bas
@@ -41,13 +45,43 @@ int carte_squidGame(int nbJoueur){
 
     Texture2D PoupeeProfile = LoadTexture("image/SquidGameImages/poupeeprofilegem.png");
 
-
+    Texture2D invisible = LoadTexture("./image/piege/blank.png");
+    
     Texture2D backG = LoadTexture("image/SquidGameImages/fondMapsquid.png");
 
-    Texture2D invisible = LoadTexture("./image/piege/blank.png");
+    //Game boutons 
+    Texture2D Bouton_PauseSG = LoadTexture("image/SquidGameImages/pause_squid.png");
+    Texture2D Bouton_Music = LoadTexture("image/SquidGameImages/music_squid.png");
+    Texture2D Bouton_Menu = LoadTexture("image/SquidGameImages/menu_squid.png");
 
+    // Define frame rectangle for drawing menu button
+    float MenuframeHeight = (float)Bouton_Menu.height;
+    Rectangle MenusourceRec = { 0, 0, (float)Bouton_Menu.width, MenuframeHeight };
+
+    // Define frame rectangle for drawing music button
+    float MframeHeight = (float)Bouton_Music.height;
+    Rectangle MsourceRec = { 0, 0, (float)Bouton_Music.width, MframeHeight };
+
+    // Define frame rectangle for drawing pauseHorror button
+    float PframeHeight = (float)Bouton_PauseSG.height;
+    Rectangle PsourceRec = { 0, 0, (float)Bouton_PauseSG.width, PframeHeight };
+
+    //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
     Rectangle destRecPlayer = { GetScreenWidth()/2.0f, GetScreenHeight()/1.58f, Perso.width, Perso.height };
+
+    Rectangle MbtnBounds = { screenWidth - Bouton_Music.width, screenHeight - Bouton_Music.height, (float)Bouton_Music.width, MframeHeight }; // Music Button
+    Rectangle MenubtnBounds = { Bouton_Menu.width, screenHeight - Bouton_Menu.height, (float)Bouton_Menu.width, MenuframeHeight }; // Menu Button
+    Rectangle PbtnBounds = { 0.0f, screenHeight - Bouton_PauseSG.height, (float)Bouton_PauseSG.width, PframeHeight }; // pauseHorror Game Button
+
+    int MbtnState = 0;               // Music Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool MbtnAction = false;         // Music Button action should be activated
+    int MenubtnState = 0;               // Menu Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool MenubtnAction = false;         // Menu Button action should be activated
+    int PbtnState = 0;               // pauseHorror Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool PbtnAction = false;         // pauseHorror Button action should be activated
+
+    Vector2 mousePoint = { 0.0f, 0.0f }; // IMPORTANT POUR NOUS GUIDER
 
     // initialisation du personnage
     Player player = { 0 };
@@ -143,11 +177,24 @@ int carte_squidGame(int nbJoueur){
     Vector2 originback = { 50, 100};
     Vector2 originPlayer = { Perso.width/2, Perso.height };
 
+    int countclick_squid = 0; //On va l'utiliser pour compter le nb de fois ou on a click sur le bouton music
+
+    PlayMusicStream(map_SG_sound); //Starts playing the music
+
     SetTargetFPS(60);
 
     while (((!findujeu)&&(!ending))||((!findujeu)&&(!gotomenu))){
+
+        UpdateMusicStream(map_SG_sound);
+
         player.rectP = (Rectangle){ player.position.x - 25, player.position.y - 70, 50.0f, 70.0f };
         float deltaTime = GetFrameTime();
+
+        mousePoint = GetMousePosition();
+        
+        MbtnAction = false;
+        MenubtnAction = false;
+        PbtnAction = false;
 
         UpdatePlayerSquid(&player, envItems, envItemsLength, deltaTime);
 
@@ -181,6 +228,79 @@ int carte_squidGame(int nbJoueur){
                 ending = true;
             }
         }
+
+        // Check Music button state
+        if (CheckCollisionPointRec(mousePoint, MbtnBounds))
+        {
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                MbtnState = 2;
+                countclick_squid++;
+            }
+            else MbtnState = 1;
+
+            if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
+        }
+            else MbtnState = 0;
+                
+        // Check Menu button state
+        if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
+        {
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnState = 2;
+            else MenubtnState = 1;
+            if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnAction = true;
+        }
+        else MenubtnState = 0;
+
+        // Check pauseHorror button state
+        if (CheckCollisionPointRec(mousePoint, PbtnBounds))
+        {
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) PbtnState = 2;
+            else PbtnState = 1;
+
+            if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) PbtnAction = true;
+        }
+        else PbtnState = 0;
+
+        // Calculate music button frame rectangle to draw depending on button state
+        MsourceRec.y = MbtnState*MframeHeight;
+        // Calculate menu button frame rectangle to draw depending on button state
+        MenusourceRec.y = MenubtnState*MenuframeHeight;
+        // Calculate exit game button frame rectangle to draw depending on button state
+        PsourceRec.y = PbtnState*PframeHeight;
+
+        if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
+        {
+            if(mortSquid){
+                mortSquid = false;
+                camera.zoom = 1.0f;
+                player.position = (Vector2){ -300, 500 };
+            }
+            pauseSquid = !pauseSquid;
+            mortSquid = false;
+            findujeu = true;
+            gotomenu = true;
+
+        }
+
+        if ((CheckCollisionPointRec(mousePoint, PbtnBounds))&&(PbtnState == 2))
+        {
+            pauseSquid = !pauseSquid;
+            if(mortSquid){
+                mortSquid = false;
+                camera.zoom = 1.0f;
+                player.position = (Vector2){ -300, 500 };
+            }
+        }
+
+        if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+        {
+            if(countclick_squid % 2 != 0){
+                StopMusicStream(map_SG_sound);
+            }else{
+                PlayMusicStream(map_SG_sound);
+            }
+        }
+
 
         UpdateCameraCenterSquid(&camera, &player, envItems, envItemsLength, deltaTime, GetScreenWidth(), GetScreenHeight());
 
@@ -238,7 +358,27 @@ int carte_squidGame(int nbJoueur){
                 GetScreenHeight()/2.5 + 20,
                 20, WHITE);
 
+            }
 
+            //add music button
+            DrawTextureRec(Bouton_Music, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
+            if (MbtnState == 1)
+            {
+               DrawTextureRec(Bouton_Music, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, MAROON); // Draw button frame
+            }
+
+            //add menu button
+            DrawTextureRec(Bouton_Menu, MenusourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, WHITE); // Draw button frame
+            if (MenubtnState == 1)
+            {
+                DrawTextureRec(Bouton_Menu, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, MAROON); // Draw button frame
+            }
+            
+            //add pauseHorror button
+            DrawTextureRec(Bouton_PauseSG, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, WHITE); // Draw button frame
+            if (PbtnState == 1)
+            {
+                DrawTextureRec(Bouton_PauseSG, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, MAROON); // Draw button frame
             }
 
             if (CheckCollisionRecs(player.rectP, envItems[42].rect)){
@@ -292,6 +432,20 @@ int carte_squidGame(int nbJoueur){
         UnloadTexture(PersoTaunt);
         return 2;
     }
+
+    UnloadTexture(Perso);
+    UnloadTexture(PersoUP);
+    UnloadTexture(PersoDOWN);
+    UnloadTexture(PersoDeath);
+    UnloadTexture(PersoTaunt);
+    UnloadTexture(PersoDos);
+    UnloadTexture(Bouton_Menu);
+    UnloadTexture(Bouton_Music);
+    UnloadTexture(Bouton_PauseSG);
+    UnloadTexture(backG);
+    UnloadTexture(PoupeeProfile);
+    UnloadMusicStream(map_SG_sound);
+
 }
 
 void UpdatePlayerSquid(Player *player, EnvItem *envItems, int envItemsLength, float delta)
