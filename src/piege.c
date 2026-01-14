@@ -51,6 +51,29 @@ int proxi(Player pl, struct Piege *p, int nbJoueur) {
         }
     }
 }
+
+/*
+exemple de platforme tombante
+{PlateformeTomb, false, false, {2784,276,512,64},{2784,276,512,64}, 3, {0,0}, platformetombante1, 40, {0,0}, origine, {2784,276,512,64}, sourceRecPlat1, NULL }
+
+{PlateformeTomb, l'id du piege
+
+false, s'il est actif (toujours initialiser à faux)
+false,  s'il est terminer (toujours initialiser à faux)
+
+{2784,276,512,64}, c'est le rectangle qui va dire ou est affiché (c'est pas les colitions) actuellement le piege (varie si le piege se deplace)
+{2784,276,512,64}, stock l'emplacement original du piege (c'est une constante)
+
+3, ici on indique si le piege est juste blockant et immobile (1) lethal et immobile (2) blockant et mobile (3) lethal et mobile (4) 
+{0,0}, ici c'est la vitesse du piege, comme il est inicialement immobile c'est à 0,0
+platformetombante1, la texture
+40,  le envitem correspondant à se piege
+{0,0}, ici on stock de combien peux varier le piege en coordonner x ou y (utilisé que sur des poursuivant)
+origine,  c'est le point {0,0} pour absolument tout les pieges sauf les ball  de demolition
+{2784,276,512,64}, la zone de colition qui vas etre mise dans le envItem corespondant au piege (c'est la colition)
+sourceRecPlat1, le restangle source de la texture
+NULL }, pour le liquide tueur à prendre à part
+*/
 void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse, int nbJoueur) {
     // Déclenche l’écroulement
     if ( (nbJoueur==2 && proxi(pl,p, nbJoueur) && touchePresse && !p->termine) || (nbJoueur==1 && proxi(pl,p, nbJoueur) && !p->termine) ) {
@@ -76,6 +99,25 @@ void UpdatePlatformeMobile(Player pl, struct Piege *p, EnvItem item[], int gravi
     }
 }
 
+/*
+{Poursuivant, l'id du piege
+
+false, s'il est actif (toujours initialiser à faux)
+false,  s'il est terminer (toujours initialiser à faux)
+
+{632,334,100,100}, c'est le rectangle qui va dire ou est affiché (c'est pas les colitions) actuellement le piege (ici il varie)
+{632,334,100,100}, stock l'emplacement original du piege (c'est une constante)
+
+4, 
+{250,0}, ici c'est la vitesse du piege, il a une vitesse x de 250 et y est modifier pas la "graviter"
+russian, la texture
+41, 
+{100,526}, 
+origine, 
+{642,334,85,85}, 
+sourceRecRussian, 
+NULL },
+*/
 void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, float delta, bool touchePresse, int nbJoueur){
     
     if ((nbJoueur==2 && proxi(pl,p, nbJoueur) && touchePresse && !p->actif) || (nbJoueur==1 && proxi(pl,p, nbJoueur) && !p->actif)){

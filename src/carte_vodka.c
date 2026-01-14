@@ -50,9 +50,9 @@ int carte_vodka(int nbJoueur){
     int timermortCanard = 0;
     int timerFin = 0;
 
+    
+    Music map_vodka_sound = LoadMusicStream("./Sound/music_duck.mp3");   // Load map_vodka music
     //chargement des textures
-    //Texture2D Perso = LoadTexture("./image/carte_vodka/canard/canard_1.png");
-
     Texture2D Perso = LoadTexture("./image/carte_vodka/canard/canard_1.png");
     Texture2D PersoDeath = LoadTexture("./image/carte_vodka/canard/canard_4.png");
     Texture2D PersoAnge = LoadTexture("./image/carte_vodka/canard/canard_6.png");
@@ -273,6 +273,9 @@ int carte_vodka(int nbJoueur){
     Rectangle destRecbackG = { -750, -718, backG.width*2, backG.height*2 };
     Vector2 originback = { 50, 100};
 
+    int countclick_duck = 0; //On va l'utiliser pour compter le nb de fois ou on a click sur le bouton music
+
+    PlayMusicStream(map_vodka_sound); //Starts playing the music
 
     SetTargetFPS(60);
     //--------------------------------------------------------------------------------------
@@ -281,6 +284,8 @@ int carte_vodka(int nbJoueur){
     while (((!findujeu)&&(!ending))||((!findujeu)&&(!gotomenu))){
         // Update
         //----------------------------------------------------------------------------------
+
+        UpdateMusicStream(map_vodka_sound);
 
         // Mise à jour du rectangle rouge par rapport à la position actuelle du joueur
         player.rectP = (Rectangle){ player.position.x - 21, player.position.y - 65, 45.0f, 65.0f };
@@ -334,14 +339,16 @@ int carte_vodka(int nbJoueur){
         // Check Music button state
         if (CheckCollisionPointRec(mousePoint, MbtnBounds))
         {
-            //usleep(250000);
-            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                MbtnState = 2;
+                countclick_duck++;
+            }
             else MbtnState = 1;
 
             if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
         }
-        else MbtnState = 0;
-                
+            else MbtnState = 0;
+               
         // Check Menu button state
         if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
         {
@@ -395,6 +402,15 @@ int carte_vodka(int nbJoueur){
                 mortCanard = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 150, 500 };
+            }
+        }
+
+        if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+        {
+            if(countclick_duck % 2 != 0){
+                StopMusicStream(map_vodka_sound);
+            }else{
+                PlayMusicStream(map_vodka_sound);
             }
         }
 
@@ -568,8 +584,6 @@ int carte_vodka(int nbJoueur){
                 screenWidth/2 - MeasureText("Appuyez sur F pour fin", 20)/2,
                 screenHeight/2.5 + 20,
                 20, WHITE);
-
-
             }
 
             if(mortCanard){
@@ -607,6 +621,11 @@ int carte_vodka(int nbJoueur){
             }
 
             if (niveau_completerCanard){
+                // Texte "VICTOIRE"
+                    DrawText("VICTOIRE",
+                    GetScreenWidth()/2 - MeasureText("VICTOIRE", 60)/2,
+                    GetScreenHeight()/3.5 - 20,
+                    60, WHITE);
                 if (timerFin < 75) {
                     timerFin += 1;
                 }
@@ -651,6 +670,7 @@ int carte_vodka(int nbJoueur){
         UnloadTexture(Bouton_Menu);
         UnloadTexture(Bouton_Music);
         UnloadTexture(Bouton_Pause);
+        UnloadMusicStream(map_vodka_sound);   //Unload music
         return 1;
     }
         
@@ -671,6 +691,7 @@ int carte_vodka(int nbJoueur){
         UnloadTexture(Bouton_Menu);
         UnloadTexture(Bouton_Music);
         UnloadTexture(Bouton_Pause);
+        UnloadMusicStream(map_vodka_sound); //Unload music
         return 2;
     }
 

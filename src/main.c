@@ -12,7 +12,7 @@ typedef enum GameScreen { LOGO = 0, REGLES, TITLE, PLAYER, MAP_CHOICE, STORY, CO
 
 typedef enum NbPlayer { ONE = 1, TWO = 2 } NbPlayer;
 
-typedef enum MAP {Duck, SquidGame, Psych, Polytech, NONE} MAP;
+typedef enum MAP {Duck, SquidGame, HORROR, Polytech, NONE} MAP;
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -29,7 +29,12 @@ int main(void)
 
     //----------------IMAGES/TEXTURES/SOUNDS-------------------------------------------------------
 
-    //Sound fx_start_Button = LoadSound("resources/buttonfx.wav");   // Load button sound
+    Music menu_sound = LoadMusicStream("./Sound/logobi-musiccc.mp3");   // Load menu music
+    Music map_vodka_sound = LoadMusicStream("./Sound/music_duck.mp3");   // Load map_vodka music
+    Music map_SG_sound = LoadMusicStream("./Sound/Squidgame_music.mp3");   // Load map_SquidGame music
+    Music map_Polytech_sound = LoadMusicStream("./Sound/Polytech_song.mp3");   // Load map_Polytech music
+    Music map_Horror_sound = LoadMusicStream("./Sound/creepy_song.mp3");   // Load map_Horror music
+
     Texture2D Background = LoadTexture("./image/menu_images/Background.png"); // Load Background texture
     Texture2D start_button = LoadTexture("./image/menu_images/startButton1.png"); // Load Start button texture
     Texture2D exit_button = LoadTexture("./image/menu_images/exit_button.png"); // Load Exit button texture
@@ -44,13 +49,31 @@ int main(void)
 
     Texture2D MAP_DUCK = LoadTexture("./image/menu_images/MAP_duck.png"); // Load the image of our first map (duck thief) texture
     Texture2D MAP_SQUIDGAME = LoadTexture("./image/menu_images/MAP_Squid.png"); // Load the image of our second map (Squid Game) texture
-    Texture2D MAP_PSYCH = LoadTexture("./image/menu_images/MAP_Story3.png"); // Load the image of our 3rd map (Horror Mental Hospital) texture
+    Texture2D MAP_HORROR = LoadTexture("./image/menu_images/MAP_Story3.png"); // Load the image of our 3rd map (Horror Mental Hospital) texture
     Texture2D MAP_POLYTECH = LoadTexture("./image/menu_images/MAP_polytech.png"); // Load the image of our 4th map (Polytech) texture
 
     Texture2D STORY_DUCK = LoadTexture("./image/menu_images/STORY_DUCKVODKA.png"); // Load the image of our first map STORY(duck thief) texture
     Texture2D STORY_SQUIDGAME = LoadTexture("./image/menu_images/STORY_SQUIDGAME.png"); // Load the image of our second map STORY(Squid Game) texture
     Texture2D STORY_HORROR = LoadTexture("./image/menu_images/STORY_HORROR.png"); // Load the image of our 3rd map STORY (Horror Mental Hospital) texture
     Texture2D STORY_POLYTECH = LoadTexture("./image/menu_images/STORY_POLYTECH.png"); // Load the image of our 4th map STORY(Polytech) texture
+
+
+    //Game boutons Polytech 
+    Texture2D Bouton_MusicPoly = LoadTexture("image/mapPolytech/Bouton_music_polytech.png");
+    Texture2D Bouton_MenuPoly = LoadTexture("image/mapPolytech/Bouton_menu_polytech.png");
+
+    //Game boutons Horror 
+    Texture2D Bouton_MusicHorror = LoadTexture("image/map_horror/bouton_horror_music.png");
+    Texture2D Bouton_MenuHorror = LoadTexture("image/map_horror/bouton_horror_menu.png");
+
+    //Game boutons SquidGame
+    Texture2D Bouton_MusicSG = LoadTexture("image/SquidGameImages/music_squid.png");
+    Texture2D Bouton_MenuSG = LoadTexture("image/SquidGameImages/menu_squid.png");
+
+    //Game boutons Duck
+    Texture2D Bouton_MusicDuck = LoadTexture("./image/carte_vodka/duck_music.png");
+    Texture2D Bouton_MenuDuck = LoadTexture("./image/carte_vodka/duck_menu.png");
+
 
     // Define frame rectangle for drawing start button
     float SframeHeight = (float)start_button.height;
@@ -96,6 +119,14 @@ int main(void)
     float CframeHeight = (float)countdown_image.height;
     Rectangle CsourceRec = { 0, 0, (float)countdown_image.width, CframeHeight };
 
+    // Define frame rectangle for drawing menu button Story
+    float MenuframeHeightB = (float)Bouton_MenuDuck.height;
+    Rectangle MenusourceRecB = { 0, 0, (float)Bouton_MenuDuck.width, MenuframeHeightB };
+
+    // Define frame rectangle for drawing music button Story
+    float MframeHeightB = (float)Bouton_MusicDuck.height;
+    Rectangle MsourceRecB = { 0, 0, (float)Bouton_MusicDuck.width, MframeHeightB };
+
     /********************************** MAPS **************************************/
 
     // Define frame rectangle for drawing MAP_DUCK image
@@ -106,9 +137,9 @@ int main(void)
     float SGframeHeight = (float)MAP_SQUIDGAME.height;
     Rectangle SGsourceRec = { 0, 0, (float)MAP_SQUIDGAME.width, SGframeHeight };
 
-    // Define frame rectangle for drawing MAP_PSYCH image
-    float PframeHeight = (float)MAP_PSYCH.height;
-    Rectangle PsourceRec = { 0, 0, (float)MAP_PSYCH.width, PframeHeight };
+    // Define frame rectangle for drawing MAP_HORROR image
+    float PframeHeight = (float)MAP_HORROR.height;
+    Rectangle PsourceRec = { 0, 0, (float)MAP_HORROR.width, PframeHeight };
 
     // Define frame rectangle for drawing MAP_POLYTECH image
     float PopoframeHeight = (float)MAP_POLYTECH.height;
@@ -124,7 +155,7 @@ int main(void)
     float SSGframeHeight = (float)STORY_SQUIDGAME.height;
     Rectangle SSGsourceRec = { 0, 0, (float)STORY_SQUIDGAME.width, SSGframeHeight };
 
-    // Define frame rectangle for drawing MAP_PSYCH image
+    // Define frame rectangle for drawing MAP_HORROR image
     float SPframeHeight = (float)STORY_HORROR.height;
     Rectangle SPsourceRec = { 0, 0, (float)STORY_HORROR.width, SPframeHeight };
 
@@ -147,8 +178,11 @@ int main(void)
     Rectangle RbtnBounds = { replay_button.width, screenHeight - replay_button.height, (float)replay_button.width, RframeHeight }; // Replay Button
     Rectangle DbtnBounds = { 150, 100, (float)MAP_DUCK.width, DframeHeight }; // MAP_DUCK button
     Rectangle SGbtnBounds = { 450 , 100, (float)MAP_SQUIDGAME.width, SGframeHeight }; // MAP_SQUIDGAME button
-    Rectangle PbtnBounds = { 150 , 300, (float)MAP_PSYCH.width, PframeHeight }; // MAP_PSYCH button
+    Rectangle PbtnBounds = { 150 , 300, (float)MAP_HORROR.width, PframeHeight }; // MAP_HORROR button
     Rectangle PopobtnBounds = { 450 , 300, (float)MAP_POLYTECH.width, PopoframeHeight }; // MAP_POLYTECH button
+
+    Rectangle MbtnBoundsB = { screenWidth - music_button.width, screenHeight - music_button.height, (float)music_button.width, MframeHeightB }; // Music Button Story
+    Rectangle MenubtnBoundsB = {0.0f, screenHeight - Bouton_MenuDuck.height, (float)Bouton_MenuDuck.width, MenuframeHeightB }; // Menu Button Story
 
 
     //Define the images bounds on screen
@@ -183,10 +217,15 @@ int main(void)
     bool DbtnAction = false;         // MAP_DUCK Button action should be activated
     int SGbtnState = 0;               // MAP_SQUIDGAME Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
     bool SGbtnAction = false;         // MAP_SQUIDGAME Button action should be activated
-    int PbtnState = 0;               // MAP_PSYCH Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
-    bool PbtnAction = false;         // MAP_PSYCH Button action should be activated
+    int PbtnState = 0;               // MAP_HORROR Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool PbtnAction = false;         // MAP_HORROR Button action should be activated
     int PopobtnState = 0;               // MAP_POLYTECH Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
     bool PopobtnAction = false;         // MAP_POLYTECH Button action should be activated
+
+    int MbtnStateB = 0;               // Music Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool MbtnActionB = false;         // Music Button action should be activated
+    int MenubtnStateB = 0;               // Menu Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool MenubtnActionB = false;         // Menu Button action should be activated
 
 
     Vector2 mousePoint = { 0.0f, 0.0f }; // IMPORTANT POUR NOUS GUIDER
@@ -200,6 +239,10 @@ int main(void)
     int framesCounter = 0;          // Useful to count frames
     int framesCounterCuntdown = 0;  // Useful to count frames for our countdown
 
+    int countclick = 0; //On va l'utiliser pour compter le nb de fois ou on a click sur le bouton music
+
+    PlayMusicStream(menu_sound); //Starts playing the music
+
     SetTargetFPS(60);               // Set desired framerate (frames-per-second)
     //--------------------------------------------------------------------------------------
 
@@ -209,6 +252,12 @@ int main(void)
         // Update
         //----------------------------------------------------------------------------------
         
+        UpdateMusicStream(menu_sound);
+        UpdateMusicStream(map_SG_sound);
+        UpdateMusicStream(map_vodka_sound);
+        UpdateMusicStream(map_Horror_sound);
+        UpdateMusicStream(map_Polytech_sound);
+
         mousePoint = GetMousePosition();
         
         SbtnAction = false;
@@ -224,12 +273,15 @@ int main(void)
         PbtnAction = false;
         PopobtnAction = false;
 
+        MbtnActionB = false;
+        MenubtnActionB = false;
+
 
         switch (currentScreen)
         {
             case LOGO:
             {
-
+                
                 framesCounter++;    // Count frames
 
                 // Wait for 2 seconds (120 frames) before jumping to REGLES screen
@@ -244,7 +296,10 @@ int main(void)
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
@@ -254,12 +309,22 @@ int main(void)
                 // Calculate music button frame rectangle to draw depending on button state
                 MsourceRec.y = MbtnState*MframeHeight;
 
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
+                    }
+                }
+
                 // Press enter to change to TITLE screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
                     usleep(250000);
                     currentScreen = TITLE;
                 }
+
             } break;
             
             case TITLE:
@@ -288,19 +353,16 @@ int main(void)
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
                 }
                 else MbtnState = 0;
 
-                /*if (btnAction)
-                {
-                    PlaySound(fxButton);
-
-                    // TODO: Any desired action
-                }*/
 
                 // Calculate start button frame rectangle to draw depending on button state
                 SsourceRec.y = SbtnState*SframeHeight;
@@ -317,10 +379,21 @@ int main(void)
                         currentScreen = PLAYER;
                     }
                 }
+                
                 if ((CheckCollisionPointRec(mousePoint, EbtnBounds))&&(EbtnState == 2))
                 {
                     CloseWindow();
                 }
+                
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
+                    }
+                }
+
             } break;
             
             case PLAYER:
@@ -352,7 +425,10 @@ int main(void)
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
@@ -414,6 +490,14 @@ int main(void)
                         currentScreen = TITLE;
                     }
                 }
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
+                    }
+                }
                 if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
                 {
                     CloseWindow();
@@ -445,7 +529,7 @@ int main(void)
                 }
                 else SGbtnState = 0;
 
-                // Check MAP_PSYCH button state
+                // Check MAP_HORROR button state
                 if (CheckCollisionPointRec(mousePoint, PbtnBounds))
                 {
                     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) PbtnState = 2;
@@ -471,7 +555,7 @@ int main(void)
                 // Calculate MAP_SQUIDGAME button frame rectangle to draw depending on button state
                 SGsourceRec.y = SGbtnState*SGframeHeight;
 
-                // Calculate MAP_PSYCH button frame rectangle to draw depending on button state
+                // Calculate MAP_HORROR button frame rectangle to draw depending on button state
                 PsourceRec.y = PbtnState*PframeHeight;
 
                 // Calculate MAP_POLYTECH button frame rectangle to draw depending on button state
@@ -482,6 +566,8 @@ int main(void)
                     map_choice = SquidGame;
                     if (framesCounter > 80){ 
                         usleep(250000);
+                        StopMusicStream(menu_sound);
+                        PlayMusicStream(map_SG_sound);
                         currentScreen = STORY;
                     }
                 
@@ -492,6 +578,8 @@ int main(void)
                     map_choice = Duck;
                     if (framesCounter > 80){ 
                         usleep(250000);
+                        StopMusicStream(menu_sound);
+                        PlayMusicStream(map_vodka_sound);
                         currentScreen = STORY;
                     }
         
@@ -499,9 +587,11 @@ int main(void)
 
                 if ((CheckCollisionPointRec(mousePoint, PbtnBounds))&&(PbtnState == 2))
                 {
-                    map_choice = Psych;
+                    map_choice = HORROR;
                     if (framesCounter > 80){
                         usleep(250000);
+                        StopMusicStream(menu_sound);
+                        PlayMusicStream(map_Horror_sound);
                         currentScreen = STORY;
                     }
         
@@ -511,7 +601,9 @@ int main(void)
                 {
                     map_choice = Polytech;
                     if (framesCounter > 80){
-                        usleep(250000); 
+                        usleep(250000);
+                        StopMusicStream(menu_sound);
+                        PlayMusicStream(map_Polytech_sound); 
                         currentScreen = STORY;
                     }
         
@@ -522,7 +614,10 @@ int main(void)
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
@@ -561,6 +656,14 @@ int main(void)
                     if (framesCounter > 80){
                         usleep(250000);
                         currentScreen = TITLE;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
                     }
                 }
                 if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
@@ -572,7 +675,6 @@ int main(void)
 
             case STORY:
             { 
-
                 // Press enter to change to ENDING screen
                 if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
                 {
@@ -580,55 +682,219 @@ int main(void)
                     currentScreen = COUNTDOWN;
                 }
 
-                // Check Music button state
-                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
-                {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
-                    else MbtnState = 1;
+                if (map_choice == Duck){
+                    // Check Music button state
+                    if (CheckCollisionPointRec(mousePoint, MbtnBoundsB))
+                    {
+                        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                            MbtnState = 2;
+                            countclick++;
+                        }
+                        else MbtnStateB = 1;
 
-                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
-                }
-                else MbtnState = 0;
-                
-                // Check Menu button state
-                if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
-                {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnState = 2;
-                    else MenubtnState = 1;
-
-                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnAction = true;
-                }
-                else MenubtnState = 0;
-
-                // Check Exit Game button state
-                if (CheckCollisionPointRec(mousePoint, EGbtnBounds))
-                {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) EGbtnState = 2;
-                    else EGbtnState = 1;
-
-                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) EGbtnAction = true;
-                }
-                else EGbtnState = 0;
-
-                // Calculate music button frame rectangle to draw depending on button state
-                MsourceRec.y = MbtnState*MframeHeight;
-                // Calculate menu button frame rectangle to draw depending on button state
-                MenusourceRec.y = MenubtnState*MenuframeHeight;
-                // Calculate exit game button frame rectangle to draw depending on button state
-                EGsourceRec.y = EGbtnState*EGframeHeight;
-
-                if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
-                {
-                    if (framesCounter > 80){
-                        usleep(250000);
-                        currentScreen = TITLE;
+                        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnActionB = true;
                     }
-                }
-                if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
-                {
-                    CloseWindow();
+                    else MbtnStateB = 0;
+                
+                    // Check Menu button state
+                    if (CheckCollisionPointRec(mousePoint, MenubtnBoundsB))
+                    {
+                        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnStateB = 2;
+                        else MenubtnStateB = 1;
+
+                        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnActionB = true;
+                    }
+                    else MenubtnStateB = 0;
+
+
+                    // Calculate music button frame rectangle to draw depending on button state
+                    MsourceRecB.y = MbtnStateB*MframeHeightB;
+                    // Calculate menu button frame rectangle to draw depending on button state
+                    MenusourceRecB.y = MenubtnStateB*MenuframeHeightB;
+                    
+
+                    if ((CheckCollisionPointRec(mousePoint, MenubtnBoundsB))&&(MenubtnStateB == 2))
+                    {
+                        if (framesCounter > 80){
+                            usleep(250000);
+                            StopMusicStream(map_vodka_sound);
+                            PlayMusicStream(menu_sound);
+                            currentScreen = TITLE;
+                            
+                        }
+                    }
+                    if ((CheckCollisionPointRec(mousePoint, MbtnBoundsB))&&(MbtnStateB == 2))
+                    {
+                        if(countclick % 2 != 0){
+                            StopMusicStream(map_vodka_sound);
+                        }else{
+                            PlayMusicStream(map_vodka_sound);
+                        }
+                    }
+                    
+
                 }
 
+                if (map_choice == SquidGame){
+                    // Check Music button state
+                    if (CheckCollisionPointRec(mousePoint, MbtnBoundsB))
+                    {
+                        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                            MbtnState = 2;
+                            countclick++;
+                        }
+                        else MbtnStateB = 1;
+
+                        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnActionB = true;
+                    }
+                    else MbtnStateB = 0;
+                
+                    // Check Menu button state
+                    if (CheckCollisionPointRec(mousePoint, MenubtnBoundsB))
+                    {
+                        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnStateB = 2;
+                        else MenubtnStateB = 1;
+
+                        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnActionB = true;
+                    }
+                    else MenubtnStateB = 0;
+
+
+                    // Calculate music button frame rectangle to draw depending on button state
+                    MsourceRecB.y = MbtnStateB*MframeHeightB;
+                    // Calculate menu button frame rectangle to draw depending on button state
+                    MenusourceRecB.y = MenubtnStateB*MenuframeHeightB;
+                    
+
+                    if ((CheckCollisionPointRec(mousePoint, MenubtnBoundsB))&&(MenubtnStateB == 2))
+                    {
+                        if (framesCounter > 80){
+                            usleep(250000);
+                            StopMusicStream(map_SG_sound);
+                            PlayMusicStream(menu_sound);
+                            currentScreen = TITLE;
+                            
+                        }
+                    }
+                    if ((CheckCollisionPointRec(mousePoint, MbtnBoundsB))&&(MbtnStateB == 2))
+                    {
+                        if(countclick % 2 != 0){
+                            StopMusicStream(map_SG_sound);
+                        }else{
+                            PlayMusicStream(map_SG_sound);
+                        }
+                    }
+                    
+                    
+                }
+
+                if (map_choice == HORROR){
+                    // Check Music button state
+                    if (CheckCollisionPointRec(mousePoint, MbtnBoundsB))
+                    {
+                        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                            MbtnState = 2;
+                            countclick++;
+                        }
+                        else MbtnStateB = 1;
+
+                        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnActionB = true;
+                    }
+                    else MbtnStateB = 0;
+                
+                    // Check Menu button state
+                    if (CheckCollisionPointRec(mousePoint, MenubtnBoundsB))
+                    {
+                        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnStateB = 2;
+                        else MenubtnStateB = 1;
+
+                        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnActionB = true;
+                    }
+                    else MenubtnStateB = 0;
+
+
+                    // Calculate music button frame rectangle to draw depending on button state
+                    MsourceRecB.y = MbtnStateB*MframeHeightB;
+                    // Calculate menu button frame rectangle to draw depending on button state
+                    MenusourceRecB.y = MenubtnStateB*MenuframeHeightB;
+                    
+
+                    if ((CheckCollisionPointRec(mousePoint, MenubtnBoundsB))&&(MenubtnStateB == 2))
+                    {
+                        if (framesCounter > 80){
+                            usleep(250000);
+                            StopMusicStream(map_Horror_sound);
+                            PlayMusicStream(menu_sound);
+                            currentScreen = TITLE;
+                            
+                        }
+                    }
+                    if ((CheckCollisionPointRec(mousePoint, MbtnBoundsB))&&(MbtnStateB == 2))
+                    {
+                        if(countclick % 2 != 0){
+                            StopMusicStream(map_Horror_sound);
+                        }else{
+                            PlayMusicStream(map_Horror_sound);
+                        }
+                    }
+                    
+                    
+
+                }
+
+                if (map_choice == Polytech){
+                    // Check Music button state
+                    if (CheckCollisionPointRec(mousePoint, MbtnBoundsB))
+                    {
+                        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                            MbtnState = 2;
+                            countclick++;
+                        }
+                        else MbtnStateB = 1;
+
+                        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnActionB = true;
+                    }
+                    else MbtnStateB = 0;
+                
+                    // Check Menu button state
+                    if (CheckCollisionPointRec(mousePoint, MenubtnBoundsB))
+                    {
+                        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnStateB = 2;
+                        else MenubtnStateB = 1;
+
+                        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnActionB = true;
+                    }
+                    else MenubtnStateB = 0;
+
+
+                    // Calculate music button frame rectangle to draw depending on button state
+                    MsourceRecB.y = MbtnStateB*MframeHeightB;
+                    // Calculate menu button frame rectangle to draw depending on button state
+                    MenusourceRecB.y = MenubtnStateB*MenuframeHeightB;
+                    
+
+                    if ((CheckCollisionPointRec(mousePoint, MenubtnBoundsB))&&(MenubtnStateB == 2))
+                    {
+                        if (framesCounter > 80){
+                            usleep(250000);
+                            StopMusicStream(map_Polytech_sound);
+                            PlayMusicStream(menu_sound);
+                            currentScreen = TITLE;
+                            
+                        }
+                    }
+                    if ((CheckCollisionPointRec(mousePoint, MbtnBoundsB))&&(MbtnStateB == 2))
+                    {
+                        if(countclick % 2 != 0){
+                            StopMusicStream(map_Polytech_sound);
+                        }else{
+                            PlayMusicStream(map_Polytech_sound);
+                        }
+                    }
+                    
+                    
+                }
+                
             } break;
 
             case COUNTDOWN:
@@ -646,25 +912,33 @@ int main(void)
 
             case GAMEPLAY:
             {
-                // TO COMPLETE !
+                
                 if (map_choice == Duck){
                     map_choice = NONE;
                     int page = carte_vodka(numberplayer);
-                    if (page == 1){  
+                    if (page == 1){
+                        StopMusicStream(map_vodka_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = ENDING;
                     }
-                    if (page == 2){  
+                    if (page == 2){
+                        StopMusicStream(map_vodka_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = TITLE;
                     }
                 }
 
-                if (map_choice == Psych){
+                if (map_choice == HORROR){
                     map_choice = NONE;
                     int page = carte_horreur();
-                    if (page == 1){  
+                    if (page == 1){
+                        StopMusicStream(map_Horror_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = ENDING;
                     }
-                    if (page == 2){  
+                    if (page == 2){
+                        StopMusicStream(map_Horror_sound);
+                        PlayMusicStream(menu_sound); 
                         currentScreen = TITLE;
                     }
                 }
@@ -672,10 +946,14 @@ int main(void)
                 if (map_choice == SquidGame){
                     map_choice = NONE;
                     int page = carte_squidGame();
-                    if (page == 1){  
+                    if (page == 1){
+                        StopMusicStream(map_SG_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = ENDING;
                     }
                     if (page == 2){  
+                        StopMusicStream(map_SG_sound);
+                        PlayMusicStream(menu_sound);
                         currentScreen = TITLE;
                     }
                 }
@@ -683,10 +961,14 @@ int main(void)
                 if (map_choice == Polytech){
                     map_choice = NONE;
                     int page = carte_Polytech(numberplayer);
-                    if (page == 1){  
+                    if (page == 1){
+                        StopMusicStream(map_Polytech_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = ENDING;
                     }
-                    if (page == 2){  
+                    if (page == 2){
+                        StopMusicStream(map_Polytech_sound);
+                        PlayMusicStream(menu_sound);  
                         currentScreen = TITLE;
                     }
                 }
@@ -696,10 +978,14 @@ int main(void)
 
             case ENDING:
             {
+
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
                 {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
                     else MbtnState = 1;
 
                     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
@@ -739,6 +1025,14 @@ int main(void)
                     if (framesCounter > 80){
                         usleep(250000);
                         currentScreen = TITLE;
+                    }
+                }
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
                     }
                 }
                 if ((CheckCollisionPointRec(mousePoint, EGbtnBounds))&&(EGbtnState == 2))
@@ -887,11 +1181,11 @@ int main(void)
                         DrawTextureRec(MAP_SQUIDGAME, SGsourceRec, (Vector2){ SGbtnBounds.x, SGbtnBounds.y }, PINK); // Draw button frame
                     }
 
-                    //add MAP_PSYCH button
-                    DrawTextureRec(MAP_PSYCH, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, WHITE); // Draw button frame
+                    //add MAP_HORROR button
+                    DrawTextureRec(MAP_HORROR, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, WHITE); // Draw button frame
                     if (PbtnState == 1)
                     {
-                        DrawTextureRec(MAP_PSYCH, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKPURPLE); // Draw button frame
+                        DrawTextureRec(MAP_HORROR, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKPURPLE); // Draw button frame
                     }
 
                     //add MAP_POLYTECH button
@@ -931,38 +1225,75 @@ int main(void)
 
                     if (map_choice == Duck ){
                         DrawTextureRec(STORY_DUCK, SDsourceRec, (Vector2){ SDbtnBounds.x, SDbtnBounds.y }, WHITE); // Draw background
+                        
+                        //add music button
+                        DrawTextureRec(Bouton_MusicDuck, MsourceRecB, (Vector2){ MbtnBoundsB.x, MbtnBoundsB.y }, WHITE); // Draw button frame
+                        if (MbtnStateB == 1)
+                        {
+                            DrawTextureRec(Bouton_MusicDuck, MsourceRecB, (Vector2){ MbtnBoundsB.x, MbtnBoundsB.y }, RED); // Draw button frame
+                        }
+
+                        //add menu button
+                        DrawTextureRec(Bouton_MenuDuck, MenusourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, WHITE); // Draw button frame
+                        if (MenubtnStateB == 1)
+                        {
+                            DrawTextureRec(Bouton_MenuDuck, MsourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, RED); // Draw button frame
+                        }
+
                     }else if (map_choice == SquidGame){
                         DrawTextureRec(STORY_SQUIDGAME, SSGsourceRec, (Vector2){ SSGbtnBounds.x, SSGbtnBounds.y }, WHITE); // Draw background
-                    }else if (map_choice == Psych){
+
+                        //add music button
+                        DrawTextureRec(Bouton_MusicSG, MsourceRecB, (Vector2){ MbtnBoundsB.x, MbtnBoundsB.y }, WHITE); // Draw button frame
+                        if (MbtnStateB == 1)
+                        {
+                            DrawTextureRec(Bouton_MusicSG, MsourceRecB, (Vector2){ MbtnBoundsB.x, MbtnBoundsB.y }, RED); // Draw button frame
+                        }
+
+                        //add menu button
+                        DrawTextureRec(Bouton_MenuSG, MenusourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, WHITE); // Draw button frame
+                        if (MenubtnStateB == 1)
+                        {
+                            DrawTextureRec(Bouton_MenuSG, MsourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, RED); // Draw button frame
+                        }
+                    }else if (map_choice == HORROR){
                         DrawTextureRec(STORY_HORROR, SPsourceRec, (Vector2){ SPbtnBounds.x, SPbtnBounds.y }, WHITE); // Draw background
+
+                        //add music button
+                        DrawTextureRec(Bouton_MusicHorror, MsourceRecB, (Vector2){ MbtnBoundsB.x, MbtnBoundsB.y }, WHITE); // Draw button frame
+                        if (MbtnStateB == 1)
+                        {
+                            DrawTextureRec(Bouton_MusicHorror, MsourceRecB, (Vector2){ MbtnBoundsB.x, MbtnBoundsB.y }, RED); // Draw button frame
+                        }
+
+                        //add menu button
+                        DrawTextureRec(Bouton_MenuHorror, MenusourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, WHITE); // Draw button frame
+                        if (MenubtnStateB == 1)
+                        {
+                            DrawTextureRec(Bouton_MenuHorror, MsourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, RED); // Draw button frame
+                        }
                     }else{
                         DrawTextureRec(STORY_POLYTECH, SPoposourceRec, (Vector2){ SPopobtnBounds.x, SPopobtnBounds.y }, WHITE); // Draw background
-                    }
 
-                 
+                        //add music button
+                        DrawTextureRec(Bouton_MusicPoly, MsourceRecB, (Vector2){ MbtnBoundsB.x, MbtnBoundsB.y }, WHITE); // Draw button frame
+                        if (MbtnStateB == 1)
+                        {
+                            DrawTextureRec(Bouton_MusicPoly, MsourceRecB, (Vector2){ MbtnBoundsB.x, MbtnBoundsB.y }, RED); // Draw button frame
+                        }
+
+                        //add menu button
+                        DrawTextureRec(Bouton_MenuPoly, MenusourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, WHITE); // Draw button frame
+                        if (MenubtnStateB == 1)
+                        {
+                            DrawTextureRec(Bouton_MenuPoly, MsourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, RED); // Draw button frame
+                        }
+                    }
+ 
                     DrawText("Once upon a time ...", 250, 20, 40, WHITE);
                     DrawText("PRESS ENTER or TAP to JUMP to START GAME", 250, 450, 20, WHITE);
 
-                    //add music button
-                    DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
-                    if (MbtnState == 1)
-                    {
-                        DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
-                    }
-
-                    //add menu button
-                    DrawTextureRec(menu_button, MenusourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, WHITE); // Draw button frame
-                    if (MenubtnState == 1)
-                    {
-                        DrawTextureRec(menu_button, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, RED); // Draw button frame
-                    }
-
-                    //add exit game button
-                    DrawTextureRec(exitGame_button, EGsourceRec, (Vector2){ EGbtnBounds.x, EGbtnBounds.y }, WHITE); // Draw button frame
-                    if (EGbtnState == 1)
-                    {
-                        DrawTextureRec(exitGame_button, EGsourceRec, (Vector2){ EGbtnBounds.x, EGbtnBounds.y }, RED); // Draw button frame
-                    }
+           
 
                 } break;
 
@@ -1051,15 +1382,31 @@ int main(void)
 
     UnloadTexture(MAP_DUCK);  // Unload MAP_DUCK image texture
     UnloadTexture(MAP_SQUIDGAME);  // Unload MAP_SQUIDGAME image texture
-    UnloadTexture(MAP_PSYCH);  // Unload MAP_PSYCH image texture
+    UnloadTexture(MAP_HORROR);  // Unload MAP_HORROR image texture
     UnloadTexture(MAP_POLYTECH);  // Unload MAP_POLYTECH image texture
 
     UnloadTexture(STORY_DUCK);  // Unload MAP_DUCK image texture
     UnloadTexture(STORY_SQUIDGAME);  // Unload MAP_SQUIDGAME image texture
-    UnloadTexture(STORY_HORROR);  // Unload MAP_PSYCH image texture
+    UnloadTexture(STORY_HORROR);  // Unload MAP_HORROR image texture
     UnloadTexture(STORY_POLYTECH);  // Unload MAP_POLYTECH image texture
 
-    //UnloadSound(fx_start_Button);  // Unload sound
+    UnloadTexture(Bouton_MenuHorror);
+    UnloadTexture(Bouton_MusicHorror);
+
+    UnloadTexture(Bouton_MenuSG);
+    UnloadTexture(Bouton_MusicSG);
+
+    UnloadTexture(Bouton_MenuPoly);
+    UnloadTexture(Bouton_MusicPoly);
+
+    UnloadTexture(Bouton_MenuDuck);
+    UnloadTexture(Bouton_MusicDuck);
+
+    UnloadMusicStream(menu_sound);   //Unload music
+    UnloadMusicStream(map_vodka_sound);
+    UnloadMusicStream(map_SG_sound);
+    UnloadMusicStream(map_Polytech_sound); 
+    UnloadMusicStream(map_Horror_sound);
 
     CloseAudioDevice();     // Close audio device
     CloseWindow();        // Close window and OpenGL context

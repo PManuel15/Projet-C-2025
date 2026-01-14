@@ -43,25 +43,58 @@ int carte_Polytech(int nbJoueur){
     bool findujeu = false;
     bool gotomenu = false;
     bool ending = false;
+
+    int timerFin = 0;
     
     const int screenWidth = 800;
     const int screenHeight = 600;
 
+    Music map_Polytech_sound = LoadMusicStream("./Sound/Polytech_song.mp3");   // Load map_Polytech music
     // chargement des textures pour le background et pour le joueur 
     Texture2D Perso = LoadTexture("image/mapPolytech/dragon_popo.png");
     Texture2D PersoDOWN = LoadTexture("image/mapPolytech/dragon_popo.png");
-    Texture2D PersoUP = LoadTexture("image/mapPolytech/dragonvoleee.png");
-    Texture2D PersoDeath = LoadTexture("image/mapPolytech/dragon_mortPolytech.png");
+    Texture2D PersoUP = LoadTexture("image/mapPolytech/dragon_vole.png");
+    Texture2D PersoDeath = LoadTexture("image/mapPolytech/dragon_mort.png");
     Texture2D PersoTaunt = LoadTexture("image/mapPolytech/dragon_popo.png");
 
     Texture2D backG = LoadTexture("image/mapPolytech/mapPopofinal2.png");
-    Texture2D fireworks = LoadTexture("image/mapPolytech/fireworks22.png");
+    Texture2D fireworks = LoadTexture("image/mapPolytech/fireworks.png");
+
+    //Game boutons 
+    Texture2D Bouton_PausePoly = LoadTexture("image/mapPolytech/Bouton_pause_polytech.png");
+    Texture2D Bouton_Music = LoadTexture("image/mapPolytech/Bouton_music_polytech.png");
+    Texture2D Bouton_Menu = LoadTexture("image/mapPolytech/Bouton_menu_polytech.png");
+
+    // Define frame rectangle for drawing menu button
+    float MenuframeHeight = (float)Bouton_Menu.height;
+    Rectangle MenusourceRec = { 0, 0, (float)Bouton_Menu.width, MenuframeHeight };
+
+    // Define frame rectangle for drawing music button
+    float MframeHeight = (float)Bouton_Music.height;
+    Rectangle MsourceRec = { 0, 0, (float)Bouton_Music.width, MframeHeight };
+
+    // Define frame rectangle for drawing pauseHorror button
+    float PframeHeight = (float)Bouton_PausePoly.height;
+    Rectangle PsourceRec = { 0, 0, (float)Bouton_PausePoly.width, PframeHeight };
 
     //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
     Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.58f, Perso.width, Perso.height };
     Rectangle destRecPlayerUP = { screenWidth/2.0f, screenHeight/1.2f, Perso.width, Perso.height };
     Rectangle destRecPlayerDown = { screenWidth/2.0f, screenHeight/2.2f, Perso.width, Perso.height };
+
+    Rectangle MbtnBounds = { screenWidth - Bouton_Music.width, screenHeight - Bouton_Music.height, (float)Bouton_Music.width, MframeHeight }; // Music Button
+    Rectangle MenubtnBounds = { Bouton_Menu.width, screenHeight - Bouton_Menu.height, (float)Bouton_Menu.width, MenuframeHeight }; // Menu Button
+    Rectangle PbtnBounds = { 0.0f, screenHeight - Bouton_PausePoly.height, (float)Bouton_PausePoly.width, PframeHeight }; // pauseHorror Game Button
+
+    int MbtnState = 0;               // Music Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool MbtnAction = false;         // Music Button action should be activated
+    int MenubtnState = 0;               // Menu Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool MenubtnAction = false;         // Menu Button action should be activated
+    int PbtnState = 0;               // pauseHorror Button state: 0-NORMAL, 1-MOUSE_HOVER, 2-PRESSED
+    bool PbtnAction = false;         // pauseHorror Button action should be activated
+
+    Vector2 mousePoint = { 0.0f, 0.0f }; // IMPORTANT POUR NOUS GUIDER
 
     // initialisation des personnages 
     Player player = { 0 };
@@ -168,7 +201,7 @@ int carte_Polytech(int nbJoueur){
 
     
         {{ 5650, 170, 150, 50 }, 1, DARKBLUE}, 
-        {{ 5650, 360, 60, 10 }, 2, RED},       
+        {{ 5700, 370, 60, 10 }, 2, RED},       
         {{ 5640, 420, 150, 10 }, 1, GRAY},
 
         
@@ -234,34 +267,54 @@ int carte_Polytech(int nbJoueur){
     float zoomperso = 1.0f;
     Vector2 originPlayer = { (Perso.width*zoomperso)/2.0f, Perso.height*zoomperso };
 
+    int countclick_poly = 0; //On va l'utiliser pour compter le nb de fois ou on a click sur le bouton music
+
+    PlayMusicStream(map_Polytech_sound); //Starts playing the music
+
     SetTargetFPS(60);
 
     //game loop du main  
     while (((!findujeu)&&(!ending))||((!findujeu)&&(!gotomenu))){
+
+        UpdateMusicStream(map_Polytech_sound);
 
         //Mise à jour du rectangle par rapport à la position actuelle du joueur
         player.rectP = (Rectangle){ player.position.x - 15, player.position.y - 50, 30.0f, 50.0f };
 
         float deltaTime = GetFrameTime();
 
-
+        mousePoint = GetMousePosition();
+        
+        MbtnAction = false;
+        MenubtnAction = false;
+        PbtnAction = false;
+        
         UpdatePlayerPolytech(&player, envItems, envItemsLength, deltaTime);
 
-        camera.zoom += ((float)GetMouseWheelMove()*0.05f);
+        if (IsKeyPressed(KEY_Z))
+        {
+            mortPolytech = false;
+            pausePolytech = false;
+            camera.zoom = 1.0f;
+            player.position = (Vector2){ 150, 500 };
+        }
 
-        if (camera.zoom > 3.0f){
-            camera.zoom = 3.0f;
-        } 
-        else if (camera.zoom < 0.25f){
-            camera.zoom = 0.25f;
-        } 
-
-        if (IsKeyPressed(KEY_P)){
+        if(IsKeyPressed(KEY_P))
+        {
+            pausePolytech = !pausePolytech;
             if(mortPolytech){
                 mortPolytech = false;
-                pausePolytech = false;
                 camera.zoom = 1.0f;
                 player.position = (Vector2){ 150, 500 };
+            }
+        }
+
+        if(IsKeyPressed(KEY_F)){  
+            if(pausePolytech){
+                pausePolytech = ! pausePolytech;
+                mortPolytech = false;
+                findujeu = true;
+                ending = true;
             }
         }
 
@@ -271,15 +324,86 @@ int carte_Polytech(int nbJoueur){
             }
         } 
 
+        // Check Music button state
+        if (CheckCollisionPointRec(mousePoint, MbtnBounds))
+        {
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                MbtnState = 2;
+                countclick_poly++;
+            }
+            else MbtnState = 1;
+
+            if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
+        }
+            else MbtnState = 0;
+                
+        // Check Menu button state
+        if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
+        {
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MenubtnState = 2;
+            else MenubtnState = 1;
+            if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MenubtnAction = true;
+        }
+        else MenubtnState = 0;
+
+        // Check pauseHorror button state
+        if (CheckCollisionPointRec(mousePoint, PbtnBounds))
+        {
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) PbtnState = 2;
+            else PbtnState = 1;
+
+            if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) PbtnAction = true;
+        }
+        else PbtnState = 0;
+
+        // Calculate music button frame rectangle to draw depending on button state
+        MsourceRec.y = MbtnState*MframeHeight;
+        // Calculate menu button frame rectangle to draw depending on button state
+        MenusourceRec.y = MenubtnState*MenuframeHeight;
+        // Calculate exit game button frame rectangle to draw depending on button state
+        PsourceRec.y = PbtnState*PframeHeight;
+
+        if ((CheckCollisionPointRec(mousePoint, MenubtnBounds))&&(MenubtnState == 2))
+        {
+            if(mortPolytech){
+                mortPolytech = false;
+                camera.zoom = 1.0f;
+                player.position = (Vector2){ 150, 500 };
+            }
+            pausePolytech = !pausePolytech;
+            mortPolytech = false;
+            findujeu = true;
+            gotomenu = true;
+
+        }
+
+        if ((CheckCollisionPointRec(mousePoint, PbtnBounds))&&(PbtnState == 2))
+        {
+            pausePolytech = !pausePolytech;
+            if(mortPolytech){
+                mortPolytech = false;
+                camera.zoom = 1.0f;
+                player.position = (Vector2){ 150, 500 };
+            }
+        }
+
+        if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+        {
+            if(countclick_poly % 2 != 0){
+                StopMusicStream(map_Polytech_sound);
+            }else{
+                PlayMusicStream(map_Polytech_sound);
+            }
+        }
+
+
     //Appel camera
     UpdateCameraCenterPolytech(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
 
 
-    if (IsKeyPressed(KEY_P)){
+        if (IsKeyPressed(KEY_P)){
         pausePolytech = !pausePolytech; // Bascule l'état (true devient false, false devient true)
-    }
-
-    //Draw
+        }
 
         BeginDrawing(); 
         
@@ -294,82 +418,139 @@ int carte_Polytech(int nbJoueur){
                
             };
 
-            DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
+            //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
             
             for (int i = 0; i < envItemsLength; i++){
                 DrawRectangleRec(envItems[i].rect, envItems[i].color);
             }
 
-            //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
+            DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
             DrawRectangleRec(player.rectP, BLANK);
             DrawTexturePro(player.texture, sourceRecPlayer, destInWorld, originPlayer, 0, WHITE);
 
             if (victoirePolytech) {
                 // On dessine l'image un peu au dessus du joueur
-                DrawTexture(fireworks, 9000 - fireworks.width/2, 300 - 400, WHITE);
+                DrawTexture(fireworks, 9300 - fireworks.width/2, 80, WHITE);
             }
 
-        EndMode2D();
-
-
-        if (IsKeyDown(KEY_W)) {
-            player.texture = PersoUP;
-        }
-        else if (IsKeyDown(KEY_S)) {
-            player.texture = PersoDOWN;
-        }
-            else if (IsKeyDown(KEY_E)) {
-            player.texture = PersoTaunt;
-        }
-        else {
-            player.texture = Perso;
-        }
-        if (IsKeyDown(KEY_D)) {
-            sourceRecPlayer.width = -Perso.width;
-        }
-        else if (IsKeyDown(KEY_A)) {
-             sourceRecPlayer.width = Perso.width;
-        }
+            EndMode2D();
         
-        if (pausePolytech){
-            // rectangle semi-transparent pour estomper le jeu
-            DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 150});
 
-            // pour mettre pausePolytech 
-            DrawText("pausePolytech", screenWidth/2 - MeasureText("pausePolytech", 40)/2, screenHeight/2 - 20, 40, WHITE);
-                
-            // pour reprendre le jeu 
-            DrawText("Appuyez sur P pour reprendre", screenWidth/2 - MeasureText("Appuyez sur P pour reprendre", 20)/2, screenHeight/2 + 20, 20, WHITE);
-        }
+
+            if (IsKeyDown(KEY_W)) {
+                player.texture = PersoUP;
+            }
+            else if (IsKeyDown(KEY_S)) {
+                player.texture = PersoDOWN;
+            }
+            else if (IsKeyDown(KEY_E)) {
+                player.texture = PersoTaunt;
+            }
+            else {
+                player.texture = Perso;
+            }
             
-        if(mortPolytech){
-            player.texture=PersoDeath;
-        }
-        else if (!player.canJump) {
-        // Si le joueur ne peut PAS sauter, c'est qu'il est déjà en l'air
-        // On affiche donc la texture de saut (Dragon_haut)
-            player.texture = PersoUP;
-        }
-        else if (IsKeyDown(KEY_S)) {
-            player.texture = PersoDOWN;
-        }
-        else if (IsKeyDown(KEY_E)) {
-            player.texture = PersoTaunt;
-        }
-        else {
-            player.texture=Perso;
-        }
+            if (IsKeyDown(KEY_D)) {
+                sourceRecPlayer.width = -Perso.width;
+            }
+            else if (IsKeyDown(KEY_A)) {
+                sourceRecPlayer.width = Perso.width;
+            }
 
-        //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
+            //add music button
+            DrawTextureRec(Bouton_Music, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
+            if (MbtnState == 1)
+            {
+                DrawTextureRec(Bouton_Music, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, DARKBLUE); // Draw button frame
+            }
 
+            //add menu button
+            DrawTextureRec(Bouton_Menu, MenusourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, WHITE); // Draw button frame
+           if (MenubtnState == 1)
+            {
+                DrawTextureRec(Bouton_Menu, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, DARKBLUE); // Draw button frame
+            }
+            
+            //add pause button
+            DrawTextureRec(Bouton_PausePoly, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, WHITE); // Draw button frame
+            if (PbtnState == 1)
+            {
+                DrawTextureRec(Bouton_PausePoly, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKBLUE); // Draw button frame
+            }
+
+            if (pausePolytech){// idee : quand mortPolytech l'ecran ne bouge plus sauf le perso qui saute et fini dans les meandre du neant
+                if (player.speed>0 && !mortPolytech){
+                    player.speed = 0;
+                }
+                
+                // Rectangle semi-transparent pour estomper le jeu
+                DrawRectangle(0, 0, screenWidth, screenHeight, (Color){0, 0, 0, 100});
+
+
+                // Texte "PAUSE"
+                DrawText("PAUSE",
+                screenWidth/2 - MeasureText("PAUSE", 60)/2,
+                screenHeight/3.5 - 20,
+                60, WHITE);
+
+                // Instructions pour reprendre
+                DrawText("Appuyez sur P pour reprendre",
+                screenWidth/2 - MeasureText("Appuyez sur P pour reprendre", 20)/2,
+                screenHeight/3 + 20,
+                20, WHITE);
+
+                // Instructions pour reprendre
+                DrawText("Appuyez sur F pour fin",
+                screenWidth/2 - MeasureText("Appuyez sur F pour fin", 20)/2,
+                screenHeight/2.5 + 20,
+                20, WHITE);
+
+
+            }
+            
+            
+            if(mortPolytech){
+                player.texture=PersoDeath;
+            }
+            else if (!player.canJump) {
+            // Si le joueur ne peut PAS sauter, c'est qu'il est déjà en l'air
+            // On affiche donc la texture de saut (Dragon_haut)
+                player.texture = PersoUP;
+            }
+            else if (IsKeyDown(KEY_S)) {
+                player.texture = PersoDOWN;
+            }
+            else if (IsKeyDown(KEY_E)) {
+                player.texture = PersoTaunt;
+            }
+            else {
+                player.texture=Perso;
+            }
+
+            //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
+
+            if (player.position.x >= 9200) {
+                if (!victoirePolytech) { 
+                    victoirePolytech = true;
+                }
+            }
+
+            if (victoirePolytech){
+                if (timerFin < 200) {
+                    timerFin += 1;
+                    // Texte "VICTOIRE"
+                    DrawText("VICTOIRE",
+                    GetScreenWidth()/2 - MeasureText("VICTOIRE", 60)/2,
+                    GetScreenHeight()/3.5 - 20,
+                    60, WHITE);
+                }
+                else {
+                    findujeu = true ;
+                    gotomenu = true ;
+                }
+            }
 
         EndDrawing(); 
-
-        if (player.position.x >= 9000) {
-            if (!victoirePolytech) { 
-                victoirePolytech = true;
-            }
-        }
 
     }
 
@@ -399,6 +580,19 @@ int carte_Polytech(int nbJoueur){
         return 2;
     }
 
+
+    UnloadTexture(Perso);
+    UnloadTexture(PersoUP);
+    UnloadTexture(PersoDOWN);
+    UnloadTexture(PersoDeath);
+    UnloadTexture(PersoTaunt);
+    UnloadTexture(Bouton_Menu);
+    UnloadTexture(Bouton_Music);
+    UnloadTexture(Bouton_PausePoly);
+    UnloadTexture(backG);
+    UnloadTexture(fireworks);
+    UnloadMusicStream(map_Polytech_sound);
+
 }
 
 
@@ -410,18 +604,17 @@ void UpdateCameraCenterPolytech(Camera2D *camera, Player *player, EnvItem *envIt
 }
 
 
-
 void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength, float delta)
 {
-    if (IsKeyDown(KEY_A) && player->canX_L && !pausePolytech){
+    if (IsKeyDown(KEY_A) && player->canX_L && !pausePolytech && !victoirePolytech){
         player->position.x -= PLAYER_HOR_SPD*delta;
     } 
 
-    if (IsKeyDown(KEY_D) && player->canX_R && !pausePolytech){
+    if (IsKeyDown(KEY_D) && player->canX_R && !pausePolytech && !victoirePolytech){
         player->position.x += PLAYER_HOR_SPD*delta;
     } 
 
-    if (IsKeyDown(KEY_SPACE) && player->canJump && !pausePolytech){
+    if (IsKeyDown(KEY_SPACE) && player->canJump && !pausePolytech && !victoirePolytech){
         player->speed = -PLAYER_JUMP_SPD;
         player->canJump = false;
     }

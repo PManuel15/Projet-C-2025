@@ -39,13 +39,20 @@ int carte_horreur(){
 
     int currentFloor = 0; //to start from the RDC
 
+    bool finishFloor = false;
+    int reachedfloormax = 0;
+
+    bool victoryHorror = false;
+
     // Initialization
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
     const int screenHeight = 600;
 
-    //chargement des textures:
 
+    Music map_Horror_sound = LoadMusicStream("./Sound/creepy_song.mp3");   // Load map_Horror music
+
+    //chargement des textures:
     Texture2D Perso = LoadTexture("image/map_horror/vampire_perso.png");
     Texture2D PersoDeath = LoadTexture("image/map_horror/vampire_dead.png");
 
@@ -53,11 +60,13 @@ int carte_horreur(){
     Texture2D PersoUP = LoadTexture("image/map_horror/vampire_up.png");
     Texture2D PersoTaunt = LoadTexture("image/map_horror/vampire_taunt.png");
 
-    Texture2D backG = LoadTexture("image/map_horror/map_horreur_floor.png"); // 1 cube de 32 pixel <=> 64 pixel
+    Texture2D backG = LoadTexture("./image/map_horror/map_horreur_floor_clear.png"); // 1 cube de 32 pixel <=> 64 pixel
+
+    Texture2D Victory = LoadTexture("./image/map_horror/Victory_image.png");
     
     Texture2D invisible = LoadTexture("image/piege/blank.png");
 
-    Texture2D Bouton_pauseHorror = LoadTexture("image/map_horror/bouton_horror_pauseHorror.png");
+    Texture2D Bouton_pauseHorror = LoadTexture("image/map_horror/bouton_horror_pause.png");
     Texture2D Bouton_Music = LoadTexture("image/map_horror/bouton_horror_music.png");
     Texture2D Bouton_Menu = LoadTexture("image/map_horror/bouton_horror_menu.png");
 
@@ -73,6 +82,10 @@ int carte_horreur(){
     float PframeHeight = (float)Bouton_pauseHorror.height;
     Rectangle PsourceRec = { 0, 0, (float)Bouton_pauseHorror.width, PframeHeight };
 
+    // Define frame rectangle for drawing victory image
+    float VframeHeight = (float)Victory.height;
+    Rectangle VsourceRec = { 0, 0, (float)Victory.width, VframeHeight };
+
     //création des valeurs pour l'affichage du jouer
     Rectangle sourceRecPlayer = { 0.0f, 0.0f, -Perso.width, Perso.height };
     Rectangle destRecPlayer = { screenWidth/2.0f, screenHeight/1.58f, Perso.width, Perso.height };
@@ -83,6 +96,7 @@ int carte_horreur(){
     Rectangle MenubtnBounds = { Bouton_Menu.width, screenHeight - Bouton_Menu.height, (float)Bouton_Menu.width, MenuframeHeight }; // Menu Button
     Rectangle PbtnBounds = { 0.0f, screenHeight - Bouton_pauseHorror.height, (float)Bouton_pauseHorror.width, PframeHeight }; // pauseHorror Game Button
 
+    Rectangle VbtnBounds = { 0.0f, 0.0f, (float)Victory.width, VframeHeight }; // Victory Image
     
     Vector2 originPlayer = { Perso.width/2, Perso.height };
 
@@ -155,6 +169,10 @@ int carte_horreur(){
     
     Vector2 originback = {0.0f, 0.0f};
 
+    int countclick_horror = 0; //On va l'utiliser pour compter le nb de fois ou on a click sur le bouton music
+
+    PlayMusicStream(map_Horror_sound); //Starts playing the music
+
     SetTargetFPS(60);
     //--------------------------------------------------------------------------------------
 
@@ -163,7 +181,7 @@ int carte_horreur(){
         // Update
         //----------------------------------------------------------------------------------
 
-
+        UpdateMusicStream(map_Horror_sound);
 
         // Mise à jour du rectangle rouge par rapport à la position actuelle du joueur
         player.rectP = (Rectangle){ player.position.x - 25, player.position.y - 70, 50, 70 };
@@ -180,19 +198,32 @@ int carte_horreur(){
         if (!pauseHorror && !mortHorror){
             UpdatePlayerHorror(&player, envItems, envItemsLength, deltaTime);
 
+            //On verifie si le joueur a traverser l'etage
             //Pour changer d'étages
+            // Escaliers de gauche pour monter (KEY_UP)
+            if (player.position.x > 1570 && currentFloor < 7) {
+                if ((finishFloor || currentFloor<reachedfloormax) && (IsKeyPressed(KEY_UP))){
+                    currentFloor++;
+                    if (finishFloor){
+                        reachedfloormax++;}
+                    player.position.y -= FLOOR_HEIGHT;
+                    finishFloor = false;
+        
+                }
+            }
             // Escaliers de droite pour descendre (KEY_DOWN)
-            if (player.position.x < 200 && currentFloor > 0) {
-                if ((IsKeyPressed(KEY_DOWN))){
+            if (player.position.x < 200 && currentFloor >= 0) {
+                finishFloor = (currentFloor==reachedfloormax);
+                if (currentFloor>0 && (IsKeyPressed(KEY_DOWN))){
                     currentFloor--;
                     player.position.y += FLOOR_HEIGHT;
                 }
             }
-            // Escaliers de gauche pour monter
-            if (player.position.x > 1570 && currentFloor < 7) {
-                if ((IsKeyPressed(KEY_UP))){
-                    currentFloor++;
-                    player.position.y -= FLOOR_HEIGHT;
+
+            //On vérifie si le joueur a gagné
+            if (currentFloor == 7 && player.position.x > 1570){
+                if ((finishFloor || currentFloor==reachedfloormax) && (IsKeyPressed(KEY_UP))){
+                    victoryHorror = true;
                 }
             }
             
@@ -231,15 +262,19 @@ int carte_horreur(){
             }
         }
 
+
         // Check Music button state
         if (CheckCollisionPointRec(mousePoint, MbtnBounds))
         {
-            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) MbtnState = 2;
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                MbtnState = 2;
+                countclick_horror++;
+            }
             else MbtnState = 1;
 
             if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
         }
-        else MbtnState = 0;
+            else MbtnState = 0;
                 
         // Check Menu button state
         if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
@@ -294,6 +329,15 @@ int carte_horreur(){
             }
         }
 
+        if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+        {
+            if(countclick_horror % 2 != 0){
+                StopMusicStream(map_Horror_sound);
+            }else{
+                PlayMusicStream(map_Horror_sound);
+            }
+        }
+
         // Call camera
         UpdateCameraCenterHorror(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
         //----------------------------------------------------------------------------------
@@ -313,6 +357,7 @@ int carte_horreur(){
                 }
 
                 DrawRectangleRec(player.rectP, BLANK);
+                
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
 
                 //draw les collisions
@@ -390,29 +435,31 @@ int carte_horreur(){
                 player.texture=Perso;
             }
 
+            if(victoryHorror){
+                DrawTextureRec(Victory, VsourceRec, (Vector2){ VbtnBounds.x, VbtnBounds.y }, WHITE);
+            }
+
 
             //add music button
             DrawTextureRec(Bouton_Music, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
             if (MbtnState == 1)
             {
-                DrawTextureRec(Bouton_Music, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, DARKGRAY); // Draw button frame
+                DrawTextureRec(Bouton_Music, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, DARKPURPLE); // Draw button frame
             }
 
             //add menu button
             DrawTextureRec(Bouton_Menu, MenusourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, WHITE); // Draw button frame
            if (MenubtnState == 1)
             {
-                DrawTextureRec(Bouton_Menu, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, DARKGRAY); // Draw button frame
+                DrawTextureRec(Bouton_Menu, MsourceRec, (Vector2){ MenubtnBounds.x, MenubtnBounds.y }, DARKPURPLE); // Draw button frame
             }
             
             //add pauseHorror button
             DrawTextureRec(Bouton_pauseHorror, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, WHITE); // Draw button frame
             if (PbtnState == 1)
             {
-                DrawTextureRec(Bouton_pauseHorror, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKGRAY); // Draw button frame
+                DrawTextureRec(Bouton_pauseHorror, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, DARKPURPLE); // Draw button frame
             }
-
-            //DrawTexturePro(player.texture, sourceRecPlayer, destRecPlayer, originPlayer, 0, WHITE);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
@@ -439,7 +486,9 @@ int carte_horreur(){
     UnloadTexture(Bouton_Music);
     UnloadTexture(Bouton_pauseHorror);
     UnloadTexture(backG);
+    UnloadTexture(Victory);
     UnloadTexture(invisible);
+    UnloadMusicStream(map_Horror_sound);
 
     //CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
