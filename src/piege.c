@@ -212,13 +212,13 @@ void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touch
     */
 }
 
-void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePresse) {
+void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePresse, int nb_Joueur) {
     // Déclenche le piege
     if (!p->actif) {
         Rectangle r = {1000, 1000, p->rectColition.width,p->rectColition.height};
         item[p->positionItem].rect  = r;
     }
-    if (touchePresse && !p->termine) {
+    if ((touchePresse || nb_Joueur == 1) && !p->termine && proxi(pl,p,nb_Joueur)) {
             p->actif = true;
             item[p->positionItem].rect  = p->rectColition ;
             p->cheminLineaire.x = GetTime();

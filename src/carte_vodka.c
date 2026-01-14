@@ -308,7 +308,7 @@ int carte_vodka(int nbJoueur){
         UpdatePoursuivant(player, &(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
         UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
         UpdateBallDemolition(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_I), nbJoueur);
-		UpdateLiquideTueur(player, &(envPieges[12]), envItems, IsKeyPressed(KEY_G));
+		UpdateLiquideTueur(player, &(envPieges[12]), envItems, IsKeyPressed(KEY_G),nbJoueur);
         if (IsKeyPressed(KEY_Z))
         {
             mortCanard = false;
