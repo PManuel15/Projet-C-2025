@@ -23,6 +23,7 @@ int main(void)
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
     const int screenHeight = 600;
+    int score = 0;
 
     InitWindow(screenWidth, screenHeight, "Our Game Menu");
     InitAudioDevice();
@@ -978,7 +979,7 @@ int main(void)
                         currentScreen = TITLE;
                     }
                 }
-            
+            score=9999-(temp_debut-temp_fin);
 
             }break;
 
@@ -1162,6 +1163,7 @@ int main(void)
                     }
 
                 } break;
+
                 case MAP_CHOICE:
                 {
                     DrawRectangle(0, 0, screenWidth, screenHeight,DARKBLUE);
@@ -1322,7 +1324,6 @@ int main(void)
 
                 } break;
 
-
                 case GAMEPLAY:
                 {
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
@@ -1363,6 +1364,7 @@ int main(void)
                     
 
                 } break;
+
                 default: break;
             }
 
