@@ -180,8 +180,8 @@ int carte_horreur(int nbJoueur){
     /* 3*/ {Poursuivant, false, false, {330+225,(615 + (4 * FLOOR_HEIGHT)),100,100},{330+225,(615 + (4 * FLOOR_HEIGHT)),100,100}, 4, {400,1}, boss_clown, 37, {800, (615 + (4 * FLOOR_HEIGHT))}, origine, {330+225,(615 + (4 * FLOOR_HEIGHT)),100,100}, sourceRecClown, NULL },
     
     /* 4*/ {Pique, false, false, {1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34},{1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique, 38, {0,0}, origine, {1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34}, sourceRecPique, NULL },
-    /* 5*/ {Pique, false, false, {350,(615 + (3 * FLOOR_HEIGHT))-50,200,34},{350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 39, {0,0}, origine, {350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, sourceRecPique2, NULL },
-    /* 6*/ {Pique, false, false, {1350,(615 + (3 * FLOOR_HEIGHT)-50),200,34},{1350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 40, {0,0}, origine, {1350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, sourceRecPique2, NULL },
+    /* 5*/ {Pique, false, false, {350,(615 + (3 * FLOOR_HEIGHT))-50,200,34},{350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 39, {0,0}, origine, {350,(615 + (3 * FLOOR_HEIGHT))-50,150,34}, sourceRecPique2, NULL },
+    /* 6*/ {Pique, false, false, {1350,(615 + (3 * FLOOR_HEIGHT)-50),200,34},{1350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 40, {0,0}, origine, {1350,(615 + (3 * FLOOR_HEIGHT))-50,150,34}, sourceRecPique2, NULL },
     
     /* 7*/ {Poursuivant, false, false, {330+225,(615 + (2 * FLOOR_HEIGHT)),100,100},{330+225,(615 + (2 * FLOOR_HEIGHT)),100,100}, 4, {0,0}, boss_chucky, 41, {100,(615 + (2 * FLOOR_HEIGHT))}, origine, {330+225,(615 + (2 * FLOOR_HEIGHT)),100,100}, sourceRecChucky, NULL },
     /* 8*/ {Poursuivant, false, false, {700,615,347,300},{700,615,347,300}, 4, {200,0}, final_boss, 42, {100,615}, origine, {700,615,347,300}, sourceRecBoss, NULL },
