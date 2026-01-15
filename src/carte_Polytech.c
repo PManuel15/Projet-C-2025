@@ -71,6 +71,9 @@ int carte_Polytech(int nbJoueur){
     Texture2D biere = LoadTexture("./image/piege/biere.png");
     Rectangle sourceRecBiere = {0.0f, 0.0f, biere.width, biere.height};
 
+    Texture2D BallDemilitionTexture = LoadTexture("./image/piege/BallDemolition.png");
+    Rectangle sourceBallDemilition = {0.0f, 0.0f, BallDemilitionTexture.width, BallDemilitionTexture.height};
+
     //Game boutons 
     Texture2D Bouton_PausePoly = LoadTexture("image/mapPolytech/Bouton_pause_polytech.png");
     Texture2D Bouton_Music = LoadTexture("image/mapPolytech/Bouton_music_polytech.png");
@@ -129,6 +132,7 @@ int carte_Polytech(int nbJoueur){
         {LiquideTueur, false, false,{4950,-100,200,300},{4950,-100,200,300}, 2, {ParticulePositionHaut, WATER}, biere, 79, {0,0}, origine, {5000,170,100,200},sourceRecBiere, NULL },
         {Poursuivant, false, false, {7300,560,190,190},{7300,560,190,190}, 4, {250,0}, windows, 80, {800,504}, origine, {7320,560,150,100}, sourceRecwindows, NULL },
         {Poursuivant, false, false, {8500,504,100,100},{8500,504,100,100}, 4, {20,0}, russian, 81, {50,504}, origine, {8500,504,70,65}, sourceRecRussian, NULL },
+        {BallDemolition, false, false, {2850,-242,85,85},{2850,-242,85,85}, 4, {2.0f,0}, BallDemilitionTexture, 82, {500.0f, 0.0f}, {2350,-242}, {2855,-237,75,75}, sourceBallDemilition, NULL }
     };
 
     int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
@@ -277,6 +281,7 @@ int carte_Polytech(int nbJoueur){
      {envPieges[5].rectColition, envPieges[5].blocking, BLANK},
      {envPieges[6].rectColition, envPieges[6].blocking, BLANK},
      {envPieges[7].rectColition, envPieges[7].blocking, BLANK},
+     {envPieges[8].rectColition, envPieges[8].blocking, BLANK}
 
     };
 
@@ -349,6 +354,7 @@ int carte_Polytech(int nbJoueur){
         UpdateLiquideTueur(player, &(envPieges[5]), envItems, IsKeyPressed(KEY_G),nbJoueur);
         UpdatePoursuivant(player, &(envPieges[6]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
         UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdateBallDemolition(player, &(envPieges[8]), envItems, IsKeyPressed(KEY_I), nbJoueur);
 
         if (IsKeyPressed(KEY_Z))
         {
@@ -483,16 +489,24 @@ int carte_Polytech(int nbJoueur){
                 }
 
 
+                DrawRectangleRec(player.rectP, BLANK);
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
-
-                DrawRectangleRec(player.rectP, RED);
-
                 DrawTexturePro(player.texture, sourceRecPlayer, destInWorld, originPlayer, 0, WHITE);
 
 
                 //draw tout les pieges
                 for (int i = 0; i < envPiegesLength; i++) {
+                    if (envPieges[i].idpiege == BallDemolition ) {
+                        Vector2 pb = {
+                            envPieges[i].zoneAffichageActuelle.x + envPieges[i].zoneAffichageActuelle.width/2,
+                            envPieges[i].zoneAffichageActuelle.y + envPieges[i].zoneAffichageActuelle.width/2
+                        };
+                        DrawLineEx(envPieges[i].positionIni, pb, 3.5f, DARKGRAY);
+                        DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, origine, 0, WHITE);
+                    }
+                    else {
                         DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, envPieges[i].positionIni, 0, WHITE);
+                    }
                 }
                 //afichage liquide tueur
                 for (int i = 0 ; i < envPiegesLength; i++) {
