@@ -32,10 +32,8 @@ void UpdateCameraCenterPolytech(Camera2D *camera, Player *player, EnvItem *envIt
 void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength, float delta);
 
 int carte_Polytech(int nbJoueur){
-    struct Piege envPieges[] = {};
-    int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
 
-
+    Vector2 origine = {0,0};
     mortPolytech = false;
     pausePolytech = false;
     victoirePolytech = false;
@@ -59,6 +57,13 @@ int carte_Polytech(int nbJoueur){
 
     Texture2D backG = LoadTexture("image/mapPolytech/mapPopofinal2.png");
     Texture2D fireworks = LoadTexture("image/mapPolytech/fireworks.png");
+
+    //Texture des pièges
+    Texture2D russian = LoadTexture("./image/piege/piegesujet.png");
+    Rectangle sourceRecRussian = {0.0f, 0.0f, russian.width, russian.height};
+
+    Texture2D windows = LoadTexture("./image/piege/piegewindows.png");
+    Rectangle sourceRecwindows = {0.0f, 0.0f, windows.width, windows.height};
 
     //Game boutons 
     Texture2D Bouton_PausePoly = LoadTexture("image/mapPolytech/Bouton_pause_polytech.png");
@@ -108,6 +113,14 @@ int carte_Polytech(int nbJoueur){
     player.cameraPlayer = destRecPlayer;
     player.cameraPlayerUP = destRecPlayerUP;
     player.cameraPlayerDOWN = destRecPlayerDown;
+
+    struct Piege envPieges[] = {
+        {Poursuivant, false, false, {400,504,100,100},{400,504,100,100}, 4, {400,0}, russian, 74, {800,504}, origine, {420,504,70,65}, sourceRecRussian, NULL },
+        {Poursuivant, false, false, {1100,504,100,100},{1100,504,100,100}, 4, {400,0}, windows, 75, {800,504}, origine, {1100,504,70,65}, sourceRecwindows, NULL },
+
+    };
+
+    int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
 
 
     //positionnement des colisions pour le back ground 
@@ -243,7 +256,10 @@ int carte_Polytech(int nbJoueur){
         {{ 9500, 0, 10, 1100 }, 1, DARKGRAY},
 
         //sol
-        {{ 11000, 504, 600, 150 }, 1, GOLD}
+        {{ 11000, 504, 600, 150 }, 1, GOLD},
+
+     {envPieges[0].rectColition, envPieges[0].blocking, BLANK},
+     {envPieges[1].rectColition, envPieges[1].blocking, GRAY},
 
     };
 
@@ -274,8 +290,7 @@ int carte_Polytech(int nbJoueur){
     SetTargetFPS(60);
 
     //game loop du main  
-    while (((!findujeu)&&(!ending))||((!findujeu)&&(!gotomenu))){
-
+    while (((!findujeu)&&(!ending))||((!findujeu)&&(!gotomenu))) {
         UpdateMusicStream(map_Polytech_sound);
 
         //Mise à jour du rectangle par rapport à la position actuelle du joueur
@@ -290,6 +305,8 @@ int carte_Polytech(int nbJoueur){
         PbtnAction = false;
         
         UpdatePlayerPolytech(&player, envItems, envItemsLength, deltaTime);
+        UpdatePoursuivant(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
 
         if (IsKeyPressed(KEY_Z))
         {
@@ -335,8 +352,8 @@ int carte_Polytech(int nbJoueur){
 
             if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
         }
-            else MbtnState = 0;
-                
+        else MbtnState = 0;
+
         // Check Menu button state
         if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
         {
@@ -397,41 +414,48 @@ int carte_Polytech(int nbJoueur){
         }
 
 
-    //Appel camera
-    UpdateCameraCenterPolytech(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
+        //Appel camera
+        UpdateCameraCenterPolytech(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
 
 
         if (IsKeyPressed(KEY_P)){
-        pausePolytech = !pausePolytech; // Bascule l'état (true devient false, false devient true)
+            pausePolytech = !pausePolytech; // Bascule l'état (true devient false, false devient true)
         }
-
         BeginDrawing(); 
         
             ClearBackground(RAYWHITE);
             BeginMode2D(camera);
 
-            Rectangle destInWorld = { 
-                player.position.x, 
-                player.position.y, 
-                Perso.width * zoomperso, 
-                Perso.height * zoomperso 
-               
-            };
+                Rectangle destInWorld = {
+                    player.position.x,
+                    player.position.y,
+                    Perso.width * zoomperso,
+                    Perso.height * zoomperso
 
-            //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
-            
-            for (int i = 0; i < envItemsLength; i++){
-                DrawRectangleRec(envItems[i].rect, envItems[i].color);
-            }
+                };
 
-            DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
-            DrawRectangleRec(player.rectP, BLANK);
-            DrawTexturePro(player.texture, sourceRecPlayer, destInWorld, originPlayer, 0, WHITE);
+                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
 
-            if (victoirePolytech) {
-                // On dessine l'image un peu au dessus du joueur
-                DrawTexture(fireworks, 9300 - fireworks.width/2, 80, WHITE);
-            }
+                for (int i = 0; i < envItemsLength; i++){
+                    DrawRectangleRec(envItems[i].rect, envItems[i].color);
+                }
+
+
+
+                DrawRectangleRec(player.rectP, BLANK);
+
+                DrawTexturePro(player.texture, sourceRecPlayer, destInWorld, originPlayer, 0, WHITE);
+
+                //draw tout les pieges
+                for (int i = 0; i < envPiegesLength; i++) {
+                        DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, envPieges[i].positionIni, 0, WHITE);
+                }
+
+
+                if (victoirePolytech) {
+                    // On dessine l'image un peu au dessus du joueur
+                    DrawTexture(fireworks, 9300 - fireworks.width/2, 80, WHITE);
+                }
 
             EndMode2D();
         
@@ -623,7 +647,7 @@ void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength,
         Vector2 *p = &(player->position);
         EnvItem *ei = envItems + i;
 
-        if(ei->blocking == 2 && (CheckCollisionRecs(ei->rect,player->rectP) ||(ei->blocking &&
+        if((ei->blocking == 2 || ei->blocking == 4) && (CheckCollisionRecs(ei->rect,player->rectP) ||(ei->blocking &&
             ei->rect.x <= p->x + 20 &&
             ei->rect.x + ei->rect.width >= p->x  - 20 &&
             ei->rect.y >= p->y &&
@@ -643,7 +667,7 @@ void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength,
         EnvItem *ei = envItems + i;
         Vector2 *p = &(player->position);
 
-        if (ei->blocking &&
+        if ((ei->blocking < 4) &&
             ei->rect.x <= p->x + 15 &&
             ei->rect.x + ei->rect.width >= p->x  - 15 &&
             ei->rect.y >= p->y &&
@@ -654,7 +678,7 @@ void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength,
             p->y = ei->rect.y;
             break;
         }
-        if (ei->blocking &&
+        if ((ei->blocking < 4) &&
             ei->rect.x <= p->x + 15 &&
             ei->rect.x + ei->rect.width >= p->x - 15 &&
             ei->rect.y + ei->rect.height <= p->y - 50 &&
@@ -680,7 +704,7 @@ void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength,
     bool hitObstacleX_R = false;
     for (int i = 0; i < envItemsLength; i++) {
         EnvItem *ei = &envItems[i];
-        if (!ei->blocking) continue;
+        if (!(ei->blocking < 4)) continue;
         
         // Vérifie si le joueur est à la même hauteur que l'obstacle
         // On utilise -70 car le rectangle monte depuis les pieds
@@ -702,7 +726,7 @@ void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength,
     bool hitObstacleX_L = false;
     for (int i = 0; i < envItemsLength; i++) {
         EnvItem *ei = &envItems[i];
-        if (!ei->blocking) continue;
+        if (!(ei->blocking < 4)) continue;
 
         if (player->position.y > ei->rect.y && 
             player->position.y - 50 < ei->rect.y + ei->rect.height) {
