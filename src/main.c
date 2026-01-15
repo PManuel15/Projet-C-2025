@@ -992,7 +992,8 @@ int main(void)
                         currentScreen = TITLE;
                     }
                 }
-            score=9999-(temp_debut-temp_fin);
+            score= 9999 - (temp_fin-temp_debut)*10;
+                    printf("score : %i\n",score);
 
             }break;
 
