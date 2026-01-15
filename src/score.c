@@ -132,20 +132,3 @@ int setScoreCourant(int score, char * nom) {
 int getScoreCourant() {
     return score_courant;
 }
-
-int main() {
-    char * score;
-    score = getScores();
-    if (score==0) {
-        return 0;
-    }
-    //printf("%s\n",score);
-    //printf("\n");
-    if (setScoreCourant(88,"lol") < 0) {
-        printf("erreur");
-    } else
-    {
-        //printf("%s\n",getScores());
-    }
-    free(score);
-}
