@@ -1,0 +1,10 @@
+manuel0   ;9100
+manuel1   ;0090
+manuel2   ;0090
+manuel3   ;0090
+manuel4   ;0090
+manuel5   ;0090
+manuel6   ;0090
+manuel7   ;0090
+manuel8   ;0090
+lol       ;0088
