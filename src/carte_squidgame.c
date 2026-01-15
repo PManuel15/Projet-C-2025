@@ -439,8 +439,8 @@ int carte_squidGame(int nbJoueur){
                 DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), (Color){0, 0, 0, 100});
 
                 // Texte "PAUSE"
-                DrawText("PAUSE",
-                GetScreenWidth()/2 - MeasureText("PAUSE", 60)/2,
+                DrawText("PAUSESQUID",
+                GetScreenWidth()/2 - MeasureText("PAUSESQUID", 60)/2,
                 GetScreenHeight()/3.5 - 20,
                 60, WHITE);
 
