@@ -33,7 +33,7 @@ int main(void)
 
     //----------------IMAGES/TEXTURES/SOUNDS-------------------------------------------------------
 
-    Music menu_sound = LoadMusicStream("./Sound/logobi-musiccc.mp3");   // Load menu music
+    Music menu_sound = LoadMusicStream("./Sound/menu_sound.mp3");   // Load menu music
     Music map_vodka_sound = LoadMusicStream("./Sound/music_duck.mp3");   // Load map_vodka music
     Music map_SG_sound = LoadMusicStream("./Sound/Squidgame_music.mp3");   // Load map_SquidGame music
     Music map_Polytech_sound = LoadMusicStream("./Sound/Polytech_song.mp3");   // Load map_Polytech music
