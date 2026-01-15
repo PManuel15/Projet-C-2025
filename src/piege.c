@@ -235,7 +235,7 @@ void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePr
     }
 
     //desactivation automatique
-    if (p->actif && GetTime()-p->cheminLineaire.x >= 15) {
+    if (p->actif && GetTime()-p->cheminLineaire.x >= 10) {
         p->termine = true;
         p->actif = false;
     }
