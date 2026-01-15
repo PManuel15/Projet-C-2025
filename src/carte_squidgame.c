@@ -499,7 +499,7 @@ int carte_squidGame(int nbJoueur){
                 }
                 else {
                     findujeu = true ;
-                    gotomenu = true ;
+                    ending = true ;
                 }
         }
 

@@ -635,7 +635,7 @@ int carte_Polytech(int nbJoueur){
                 }
                 else {
                     findujeu = true ;
-                    gotomenu = true ;
+                    ending = true ;
                 }
             }
 

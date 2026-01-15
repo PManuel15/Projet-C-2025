@@ -644,7 +644,7 @@ int carte_vodka(int nbJoueur){
                 }
                 else {
                     findujeu = true ;
-                    gotomenu = true ;
+                    ending = true ;
                 }
             }
         EndDrawing();

@@ -353,6 +353,11 @@ int carte_horreur(int nbJoueur){
                     victoryHorror = true;
                 }
             }
+
+            if (victoryHorror){
+                findujeu = true;
+                ending = true;
+            }
             
             
         }
@@ -671,10 +676,13 @@ int carte_horreur(int nbJoueur){
         return 2;
     }
 
+
+
     // De-Initialization
     //--------------------------------------------------------------------------------------
     findujeu = false;
     ending = true;
+    victoryHorror = false;
     
 
     //CloseWindow();        // Close window and OpenGL context
