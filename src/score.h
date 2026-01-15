@@ -23,7 +23,7 @@ void * readFichierScore();
 
 char * getScores();
 
-void setScoreCourant(int score);
+int setScoreCourant(int score, char * nom);
 
 int getScoreCourant();
 
