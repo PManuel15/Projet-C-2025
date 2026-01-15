@@ -219,8 +219,9 @@ void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePr
         Rectangle r = {1000, 1000, p->rectColition.width,p->rectColition.height};
         item[p->positionItem].rect  = r;
     }
-    if ((touchePresse || nb_Joueur == 1) && !p->termine && proxi(pl,p,nb_Joueur)) {
+    if (((touchePresse && nb_Joueur == 2) || nb_Joueur == 1) && !p->termine && proxi(pl,p,nb_Joueur) && !p->termine) {
             p->actif = true;
+            p->termine = true;
             item[p->positionItem].rect  = p->rectColition ;
             p->cheminLineaire.x = GetTime();
     }
@@ -235,8 +236,7 @@ void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePr
     }
 
     //desactivation automatique
-    if (p->actif && GetTime()-p->cheminLineaire.x >= 15) {
-        p->termine = true;
+    if (p->actif && GetTime()-p->cheminLineaire.x >= 10) {
         p->actif = false;
     }
 }

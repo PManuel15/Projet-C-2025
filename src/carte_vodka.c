@@ -174,7 +174,7 @@ int carte_vodka(int nbJoueur){
     /*11*/ {HELICO, false, false, {6048,250,498,222},{6048,250,498,222}, 1, {0,0}, canard_helico, 51, {0,0}, origine, {6176,0,498,1000}, sourceCanard_helico, NULL },
         //ATTENTION à créer le envItem associer
     /*12*/ {LiquideTueur, false, false,{332,234,100,100},{332,234,100,100}, 2, {ParticulePositionHaut, WATER}, tuyau , 52, {0,0}, origine, {332,334,100,127},sourceRecTuyau, NULL },
-    /*12*/ {LiquideTueur, false, false,{4256,-562,100,100},{4256,-562,100,100}, 2, {ParticulePositionHaut, WATER}, tuyau , 52, {0,0}, origine, {4256,-462,100,384},sourceRecTuyau, NULL }
+    /*13*/ {LiquideTueur, false, false,{4256,-562,100,100},{4256,-562,100,100}, 2, {ParticulePositionHaut, WATER}, tuyau , 53, {0,0}, origine, {4256,-462,100,384},sourceRecTuyau, NULL }
     };
 
     int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
@@ -257,7 +257,8 @@ int carte_vodka(int nbJoueur){
         {envPieges[9].rectColition, envPieges[9].blocking, GRAY},
         {envPieges[10].rectColition, envPieges[10].blocking, GRAY},
         {envPieges[11].rectColition, envPieges[11].blocking, GRAY},
- 		{envPieges[12].rectColition, envPieges[12].blocking, GRAY}
+ 		{envPieges[12].rectColition, envPieges[12].blocking, GRAY},
+ 		{envPieges[13].rectColition, envPieges[13].blocking, GRAY}
     };
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
 
