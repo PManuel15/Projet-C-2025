@@ -1,9 +1,12 @@
+#include <stdio.h>
+
 #include "raylib.h"
 #include "carte_vodka.h"
 #include "carte_horreur.h"
 #include "carte_squidgame.h"
 #include "carte_Polytech.h"
 #include <unistd.h>
+#include "score.h"
 
 //------------------------------------------------------------------------------------------
 // Types and Structures Definition
@@ -23,6 +26,7 @@ int main(void)
     //--------------------------------------------------------------------------------------
     const int screenWidth = 800;
     const int screenHeight = 600;
+    int score = 0;
 
     InitWindow(screenWidth, screenHeight, "Our Game Menu");
     InitAudioDevice();
@@ -194,6 +198,14 @@ int main(void)
     Rectangle SSGbtnBounds = { 0.0f, 0.0f, (float)STORY_SQUIDGAME.width, SSGframeHeight }; // Squid Game Image
     Rectangle SPbtnBounds = { 0.0f, 0.0f, (float)STORY_HORROR.width, SPframeHeight }; // Horror Mental Hospital Image
     Rectangle SPopobtnBounds = { 0.0f, 0.0f, (float)STORY_POLYTECH.width, SPopoframeHeight }; // Polytech Image
+
+    //--------------------TEXTE BOX--------------------
+    char text[11] = "\0";
+    int letterCount = 0;
+    Rectangle textBox = { 250, 150, 300, 50 };
+    bool mouseOnText = false;
+    bool envoi = false;
+    //--------------------TEXTE BOX--------------------
     
 
     
@@ -230,7 +242,7 @@ int main(void)
 
     Vector2 mousePoint = { 0.0f, 0.0f }; // IMPORTANT POUR NOUS GUIDER
 
-    GameScreen currentScreen = LOGO; 
+    GameScreen currentScreen = TITLE;
 
     NbPlayer numberplayer;
 
@@ -980,12 +992,53 @@ int main(void)
                         currentScreen = TITLE;
                     }
                 }
-            
+            score= 9999 - (temp_fin-temp_debut)*10;
+                    printf("score : %i\n",score);
 
             }break;
 
             case ENDING:
             {
+                //Check text box
+                if (CheckCollisionPointRec(GetMousePosition(), textBox))
+                {
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+                    {
+                        mouseOnText = true;
+                    }
+
+                } else if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+                {
+                    mouseOnText = false;
+                }
+                    if (mouseOnText )
+                    {
+                        int key = GetCharPressed();
+                        while (key > 0)
+                        {
+                            if ((key >= 32) && (key <= 125) && (letterCount < 10))
+                            {
+                                text[letterCount] = (char)key;
+                                letterCount++;
+                                text[letterCount] = '\0';
+                            }
+                            key = GetCharPressed();
+                        }
+                        if (IsKeyPressed(KEY_BACKSPACE))
+                        {
+                            letterCount--;
+                            if (letterCount < 0) letterCount = 0;
+                            text[letterCount] = '\0';
+                        }
+                    }
+                    if (!envoi && IsKeyPressed(KEY_ENTER))
+                    {
+                        if (setScoreCourant(score,text)==-1)
+                        {
+                            printf("ERREUR\n");
+                        }
+                        envoi = true;
+                    }
 
                 // Check Music button state
                 if (CheckCollisionPointRec(mousePoint, MbtnBounds))
@@ -1033,6 +1086,7 @@ int main(void)
                     if (framesCounter > 80){
                         usleep(250000);
                         currentScreen = TITLE;
+                        envoi = false;
                     }
                 }
                 if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
@@ -1164,6 +1218,7 @@ int main(void)
                     }
 
                 } break;
+
                 case MAP_CHOICE:
                 {
                     DrawRectangle(0, 0, screenWidth, screenHeight,DARKBLUE);
@@ -1388,7 +1443,6 @@ int main(void)
 
                 } break;
 
-
                 case GAMEPLAY:
                 {
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
@@ -1404,7 +1458,20 @@ int main(void)
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
                     DrawTextureRec(ImageEnding, EndingsourceRec, (Vector2){ EndingbtnBounds.x, EndingbtnBounds.y }, WHITE); // Draw ending image
 
-                    DrawText("THE END", 300, 60, 40, PINK);
+                    DrawText("THE END", 300, 20, 40, PINK);
+                        char buf[200];
+                        snprintf(buf, sizeof buf, "Votre score : %i", score);
+                    DrawText(buf, screenWidth/2 - 150, screenHeight/2 - 200, 30, WHITE);
+                        DrawText(getScores(), screenWidth/2 - 80 , screenHeight/2 - 50, 20, WHITE);
+
+                        DrawText("Tapez votre nom", screenWidth/2-60 , screenHeight/2 - 165, 15, WHITE);
+                        DrawRectangle(textBox.x, textBox.y, textBox.width-1, textBox.height-1, VIOLET);
+                        DrawRectangleLines(textBox.x, textBox.y, textBox.width, textBox.height, mouseOnText ? PINK : DARKGRAY);
+
+                        // Affichage du texte
+                        DrawText(text, textBox.x + 5, textBox.y + 15, 20, PINK);
+
+
 
                     //add music button
                     DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
@@ -1429,6 +1496,7 @@ int main(void)
                     
 
                 } break;
+
                 default: break;
             }
 
