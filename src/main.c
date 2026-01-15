@@ -8,7 +8,7 @@
 //------------------------------------------------------------------------------------------
 // Types and Structures Definition
 //------------------------------------------------------------------------------------------
-typedef enum GameScreen { LOGO = 0, REGLES, TITLE, PLAYER, MAP_CHOICE, STORY, COUNTDOWN, GAMEPLAY, ENDING } GameScreen;
+typedef enum GameScreen { LOGO = 0, TITLE, REGLES, PLAYER, MAP_CHOICE, STORY, COUNTDOWN, GAMEPLAY, ENDING } GameScreen;
 
 typedef enum NbPlayer { ONE = 1, TWO = 2 } NbPlayer;
 
@@ -287,46 +287,11 @@ int main(void)
                 // Wait for 2 seconds (120 frames) before jumping to REGLES screen
                 if (framesCounter > 120)
                 {
-                    currentScreen = REGLES;
-                }
-            } break;
-
-            case REGLES:
-            {
-                // Check Music button state
-                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
-                {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
-                        MbtnState = 2;
-                        countclick++;
-                    }
-                    else MbtnState = 1;
-
-                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
-                }
-                else MbtnState = 0;
-
-                // Calculate music button frame rectangle to draw depending on button state
-                MsourceRec.y = MbtnState*MframeHeight;
-
-                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
-                {
-                    if(countclick % 2 != 0){
-                        StopMusicStream(menu_sound);
-                    }else{
-                        PlayMusicStream(menu_sound);
-                    }
-                }
-
-                // Press enter to change to TITLE screen
-                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
-                {
-                    usleep(250000);
                     currentScreen = TITLE;
                 }
-
             } break;
-            
+
+
             case TITLE:
             {
                 framesCounter++;
@@ -376,7 +341,7 @@ int main(void)
                 {
                     if (framesCounter > 120){
                         usleep(250000);
-                        currentScreen = PLAYER;
+                        currentScreen = REGLES;
                     }
                 }
                 
@@ -392,6 +357,43 @@ int main(void)
                     }else{
                         PlayMusicStream(menu_sound);
                     }
+                }
+
+            } break;
+
+
+            case REGLES:
+            {
+                // Check Music button state
+                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
+                    else MbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
+                }
+                else MbtnState = 0;
+
+                // Calculate music button frame rectangle to draw depending on button state
+                MsourceRec.y = MbtnState*MframeHeight;
+
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
+                    }
+                }
+
+                // Press enter to change to TITLE screen
+                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
+                {
+                    usleep(250000);
+                    currentScreen = PLAYER;
                 }
 
             } break;
@@ -949,7 +951,7 @@ int main(void)
 
                 if (map_choice == SquidGame){
                     map_choice = NONE;
-                    int page = carte_squidGame();
+                    int page = carte_squidGame(numberplayer);
                     if (page == 1){
                         temp_fin = (int)GetTime();
                         StopMusicStream(map_SG_sound);
@@ -1071,32 +1073,13 @@ int main(void)
 
                 } break;
 
-                case REGLES:
-                {
-                    DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
-                    DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
-
-                    DrawText("GAME RULES", 250, 50, 40, PINK);
-                    DrawText("BLABLABLAAAAAAAA", 280, 120, 20, WHITE);
-                    
-                    //add music button
-                    DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
-                    if (MbtnState == 1)
-                    {
-                        DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
-                    }
-
-                    DrawText("Press Enter to Pass", 280, 440, 20, WHITE);
-
-                } break;
-
 
                 case TITLE:
                 {
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
                     DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
 
-                    DrawText("Our Game Title", 250, 50, 40, PINK);
+                    DrawText("RUN YOUR STORY", 200, 50, 40, PINK);
                     DrawText("Press START Button !", 280, 120, 20, PINK);
                     //add start button
                     DrawTextureRec(start_button, SsourceRec, (Vector2){ SbtnBounds.x, SbtnBounds.y}, WHITE); // Draw button frame
@@ -1116,6 +1099,25 @@ int main(void)
                     {
                         DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
                     }
+
+                } break;
+
+                case REGLES:
+                {
+                    DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
+                    DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
+
+                    DrawText("GAME RULES", 250, 50, 40, PINK);
+                    DrawText("BLABLABLAAAAAAAA", 280, 120, 20, WHITE);
+                    
+                    //add music button
+                    DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
+                    if (MbtnState == 1)
+                    {
+                        DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
+                    }
+
+                    DrawText("Press Enter to Pass", 280, 440, 20, WHITE);
 
                 } break;
 
@@ -1168,10 +1170,10 @@ int main(void)
                     DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
 
                     DrawText("Choose MAP", 250, 20, 40, PINK);
-                    DrawText("Duck Thief MAP", 160, 260, 20, WHITE);
-                    DrawText("Squid Game MAP", 460, 260, 20, WHITE);
-                    DrawText("Horror MAP", 160, 460, 20, WHITE);
-                    DrawText("Polytech MAP", 460, 460, 20, WHITE);
+                    DrawText("Duck Thief MAP", 155, 260, 30, WHITE);
+                    DrawText("SquidGame MAP", 450, 260, 30, PINK);
+                    DrawText("Horror MAP", 160, 460, 40, RED);
+                    DrawText("Polytech MAP", 460, 460, 30, GOLD);
 
                     //add MAP_DUCK button
                     DrawTextureRec(MAP_DUCK, DsourceRec, (Vector2){ DbtnBounds.x, DbtnBounds.y }, WHITE); // Draw button frame
@@ -1229,7 +1231,7 @@ int main(void)
 
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
 
-                    if (map_choice == Duck ){
+                    if (map_choice == Duck){
                         DrawTextureRec(STORY_DUCK, SDsourceRec, (Vector2){ SDbtnBounds.x, SDbtnBounds.y }, WHITE); // Draw background
                         
                         //add music button
@@ -1245,6 +1247,19 @@ int main(void)
                         {
                             DrawTextureRec(Bouton_MenuDuck, MsourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, RED); // Draw button frame
                         }
+
+
+                        DrawText("Once upon a time, ", 25, 20, 40, WHITE);
+                        DrawText("There was agent Duck, the best duck of the secret services of all Russia.", 14, 120 , 20, WHITE);
+                        DrawText("You were sent on a mission to steal a brand new vodka prototype,", 14, 160, 20, WHITE);
+                        DrawText("secretly developed in an abandoned factory.", 30, 190, 20, WHITE);
+                        DrawText("The shadows of the night are your only allies, and every step could be your last.", 14, 230, 19, WHITE);
+                        DrawText("After being parachuted by Agent Anatra, you managed to retrieve the vodka without a hitch.", 13, 270, 17, WHITE);
+                        DrawText("Unfortunately, at the last moment you were spotted.", 14, 310, 20, WHITE);
+                        DrawText("Can you join Agent Anatra, who is waiting for you in his helicopter, ", 14, 350, 20, WHITE);
+                        DrawText("while you are being chased by the Russians?", 30, 380, 20, WHITE);
+                        DrawText("PRESS ENTER or TAP to JUMP to START GAME", 120, 550, 20, WHITE);
+
 
                     }else if (map_choice == SquidGame){
                         DrawTextureRec(STORY_SQUIDGAME, SSGsourceRec, (Vector2){ SSGbtnBounds.x, SSGbtnBounds.y }, WHITE); // Draw background
@@ -1262,7 +1277,25 @@ int main(void)
                         {
                             DrawTextureRec(Bouton_MenuSG, MsourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, RED); // Draw button frame
                         }
-                    }else if (map_choice == HORROR){
+
+                        DrawText("Once upon a time, ", 25, 20, 40, WHITE);
+                        DrawText("They received an invitation with only one promise : survive and you will win. ", 17, 120 , 20, WHITE);
+                        DrawText("They all accepted the invitation, attracted by this simple promise.", 17, 150, 20, WHITE);
+                        DrawText("Behind colorful decorations hides a cruel game. ", 17, 180, 20, WHITE);
+                        DrawText("A ruthless journey, filled with deadly traps,", 17, 210, 20, WHITE);
+                        DrawText(" unpredictable obstacles and relentless rules.", 30, 240, 20, WHITE);
+                        DrawText("Here, every step can be the last. The slightest mistake leads to elimination. ", 17, 270, 20, WHITE);
+                        DrawText("There is no turning back.", 17, 300, 20, WHITE);
+                        DrawText("Only one goal: to reach the end of the journey alive.", 17, 330, 20, WHITE);
+                        DrawText("Run. ", 30, 360, 20, WHITE);
+                        DrawText("Jump. ", 30, 380, 20, WHITE);
+                        DrawText("Avoid the traps.", 30, 400, 20, WHITE);
+                        DrawText("Those who fall... disappear. Those who hesitate... die. ", 17, 430, 20, WHITE);
+                        DrawText("In this game, survival is a skill, and victory belongs to those who dare to go all the way...", 14, 460, 19, WHITE);
+                        DrawText("PRESS ENTER or TAP to JUMP to START GAME", 120, 560, 20, WHITE);
+
+                    }
+                    else if (map_choice == HORROR){
                         DrawTextureRec(STORY_HORROR, SPsourceRec, (Vector2){ SPbtnBounds.x, SPbtnBounds.y }, WHITE); // Draw background
 
                         //add music button
@@ -1278,8 +1311,46 @@ int main(void)
                         {
                             DrawTextureRec(Bouton_MenuHorror, MsourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, RED); // Draw button frame
                         }
-                    }else{
+
+
+                        
+                        DrawText("Once upon a time,", 25, 20, 40, WHITE);
+                        DrawText("You were a vampire, asleep for 1,500 years.", 15, 120, 20, WHITE);
+                        DrawText("Upon awakening, you discover that you are trapped inside a sinister building,", 12, 160, 20, WHITE);
+                        DrawText("filled with dansgers and hostile creatures... ", 15, 200, 20, WHITE);
+                        DrawText("Some you might recognize ;) ", 30, 220, 20, WHITE);
+                        DrawText("To regain your freedom, you must survive each floor,", 13, 260, 20, WHITE);
+                        DrawText("use the single staircase to progress, and face increasingly deadly trials. ", 30, 280, 20, WHITE);
+                        DrawText("Every step tests your wits and your strength, ", 17, 320, 20, WHITE);
+                        DrawText("and it just keeps geting harder", 30, 340, 20, WHITE);
+                        DrawText("At the very top, a final boss awaits you.", 15, 380, 20, WHITE);
+                        DrawText("Will you reach the rooftop… or remain trapped forever?", 15, 420, 20, WHITE);
+                        DrawText("PRESS ENTER or TAP to JUMP to START GAME", 120, 560, 20, WHITE);
+
+
+                    } 
+                    else{
                         DrawTextureRec(STORY_POLYTECH, SPoposourceRec, (Vector2){ SPopobtnBounds.x, SPopobtnBounds.y }, WHITE); // Draw background
+
+                        DrawText("Once upon a time, ", 25, 20, 40, WHITE);
+                        DrawText("A young dragon awoke at the heart of Polytech,", 17, 80 , 20, WHITE);
+                        DrawText("driven by only one obsession: the BDE Festival. ", 30, 100, 20, WHITE);
+                        DrawText("But between him and the dreamt evening stood the hell of validation.", 17, 130, 20, WHITE);
+                        DrawText("Here, no care potions.", 17, 160, 20, WHITE);
+                        DrawText("Just warm coffee, too-short nights, ", 17, 190, 20, WHITE);
+                        DrawText("and algorithms that watch you crash without mercy.", 30, 210, 20, WHITE);
+                        DrawText("Exams don't test your level, they test your mind. ", 17, 240, 20, WHITE);
+                        DrawText("The AI loses you on purpose, and the slightest mistake  ", 17, 270, 20, WHITE);
+                        DrawText("reminds you that the first semester is never far away.", 30, 290, 20, WHITE);
+                        DrawText("Run.", 25, 320, 20, WHITE);
+                        DrawText("Move forward.", 25, 340, 20, WHITE);
+                        DrawText("Jump.", 25, 360, 20, WHITE);
+                        DrawText("Don't let a bug shatter your dreams.", 17, 390, 20, WHITE);
+                        DrawText("Glory does not await those who give up; it awaits those who survive until the dawn.", 17, 420, 19, WHITE);
+                        DrawText("The night is launched.", 17, 450, 20, WHITE);
+                        DrawText("Until the BDE, each step counts ... ", 17, 480, 19, WHITE);
+                        DrawText("Will you survive or be sent back to the start? ", 17, 500, 19, WHITE);
+                        DrawText("PRESS ENTER or TAP to JUMP to START GAME", 120, 550, 20, WHITE);
 
                         //add music button
                         DrawTextureRec(Bouton_MusicPoly, MsourceRecB, (Vector2){ MbtnBoundsB.x, MbtnBoundsB.y }, WHITE); // Draw button frame
@@ -1295,14 +1366,9 @@ int main(void)
                             DrawTextureRec(Bouton_MenuPoly, MsourceRecB, (Vector2){ MenubtnBoundsB.x, MenubtnBoundsB.y }, RED); // Draw button frame
                         }
                     }
- 
-                    DrawText("Once upon a time ...", 250, 20, 40, WHITE);
-                    DrawText("PRESS ENTER or TAP to JUMP to START GAME", 250, 450, 20, WHITE);
-
-           
-
+                    
                 } break;
-
+            
                 case COUNTDOWN:
                 {
     
