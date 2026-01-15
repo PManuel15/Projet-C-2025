@@ -173,7 +173,8 @@ int carte_vodka(int nbJoueur){
         // ce n'est pas un piege mais je vais utiliser ça pour faire la fin avec l'helico
     /*11*/ {HELICO, false, false, {6048,250,498,222},{6048,250,498,222}, 1, {0,0}, canard_helico, 51, {0,0}, origine, {6176,0,498,1000}, sourceCanard_helico, NULL },
         //ATTENTION à créer le envItem associer
-    /*12*/ {LiquideTueur, false, false,{332,234,100,100},{332,234,100,100}, 2, {ParticulePositionHaut, WATER}, tuyau , 52, {0,0}, origine, {332,334,100,127},sourceRecTuyau, NULL }
+    /*12*/ {LiquideTueur, false, false,{332,234,100,100},{332,234,100,100}, 2, {ParticulePositionHaut, WATER}, tuyau , 52, {0,0}, origine, {332,334,100,127},sourceRecTuyau, NULL },
+    /*12*/ {LiquideTueur, false, false,{4256,-562,100,100},{4256,-562,100,100}, 2, {ParticulePositionHaut, WATER}, tuyau , 52, {0,0}, origine, {4256,-462,100,384},sourceRecTuyau, NULL }
     };
 
     int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
@@ -309,6 +310,7 @@ int carte_vodka(int nbJoueur){
         UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
         UpdateBallDemolition(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_I), nbJoueur);
 		UpdateLiquideTueur(player, &(envPieges[12]), envItems, IsKeyPressed(KEY_G),nbJoueur);
+        UpdateLiquideTueur(player, &(envPieges[13]), envItems, IsKeyPressed(KEY_G),nbJoueur);
         if (IsKeyPressed(KEY_Z))
         {
             mortCanard = false;
