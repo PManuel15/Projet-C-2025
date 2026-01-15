@@ -6,12 +6,12 @@
 
 # Compilateur et options
 CC      = gcc
-CFLAGS  = -W -I./src -I"/opt/homebrew/Cellar/raylib/5.5/include"   # Chemin vers raylib.h A CHANGER SI BESOIN
-LDFLAGS = -lraylib -lm -L"/opt/homebrew/Cellar/raylib/5.5/lib"     # Chemin vers libraylib.a A CHANGER SI BESOIN
+#CFLAGS  = -W -I./src -I"/opt/homebrew/Cellar/raylib/5.5/include"   # Chemin vers raylib.h A CHANGER SI BESOIN
+#LDFLAGS = -lraylib -lm -L"/opt/homebrew/Cellar/raylib/5.5/lib"     # Chemin vers libraylib.a A CHANGER SI BESOIN
 
 #Pour Dhruvi
-#CFLAGS  = -W -I./src -I"C:\raylib\raylib\src" #Chemin vers raylib.h
-#LDFLAGS = -lraylib -lwinmm -lgdi32 -lopengl32 -lm -L"C:\raylib\raylib\src"  # Chemin vers libraylib.a
+CFLAGS  = -W -I./src -I"C:\raylib\raylib\src" #Chemin vers raylib.h
+LDFLAGS = -lraylib -lwinmm -lgdi32 -lopengl32 -lm -L"C:\raylib\raylib\src"  # Chemin vers libraylib.a
 
 # Répertoire source
 SRC_DIR = src

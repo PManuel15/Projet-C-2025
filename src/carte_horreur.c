@@ -1,13 +1,22 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "carte_horreur.h"
+#include "liquidetueurs.h"
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 
-#define G 2000
-#define PLAYER_JUMP_SPD 800.0f
+#define G 1800
+#define PLAYER_JUMP_SPD 1000.0f
 #define PLAYER_HOR_SPD 300.0f
  
+//#define HELICO 0
+//#define PlateformeTomb 1
+#define Poursuivant 2
+#define Pique 3
+#define BallDemolition 4
+#define LiquideTueur 5
 
 #define FLOOR_HEIGHT 680
 #define STAIRS_WIDTH 200
@@ -27,7 +36,9 @@ void UpdateCameraCenterHorror(Camera2D *camera, Player *player, EnvItem *envItem
 
 //Floor floors[NUM_FLOORS];
 
-int carte_horreur(){
+int carte_horreur(int nbJoueur){
+
+    Vector2 origine = {0,0};
 
     mortHorror = false;
     pauseHorror = false;
@@ -66,6 +77,35 @@ int carte_horreur(){
     
     Texture2D invisible = LoadTexture("image/piege/blank.png");
 
+    Texture2D boss_snake = LoadTexture("./image/map_horror/piege_horror/serpent.png");
+    Rectangle sourceRecSnake = {0.0f, 0.0f, boss_snake.width, boss_snake.height};
+
+    Texture2D boss_clown = LoadTexture("./image/map_horror/piege_horror/boss_clown.png");
+    Rectangle sourceRecClown = {0.0f, 0.0f, boss_clown.width, boss_clown.height};
+
+    Texture2D final_boss = LoadTexture("./image/map_horror/piege_horror/boss1.png");
+    Rectangle sourceRecBoss = {0.0f, 0.0f, final_boss.width, final_boss.height};
+
+    Texture2D boss_chucky = LoadTexture("./image/map_horror/piege_horror/chucky.png");
+    Rectangle sourceRecChucky = {0.0f, 0.0f, boss_chucky.width, boss_chucky.height};
+
+    Texture2D hache = LoadTexture("./image/map_horror/piege_horror/hache.png");
+    Rectangle sourceRecHache = {0.0f, 0.0f, hache.width, hache.height};
+
+    Texture2D tuyau = LoadTexture("./image/map_horror/piege_horror/tuyau_horror.png");
+    Rectangle sourceRecTuyau = {0.0f, 0.0f,tuyau.width, tuyau.height};
+
+    Texture2D pique = LoadTexture("./image/piege/spikes.png");
+    Rectangle sourceRecPique = {0.0f, 0.0f, pique.width, pique.height};
+
+    Texture2D pique2 = LoadTexture("./image/piege/spikes.png");
+    Rectangle sourceRecPique2 = {0.0f, 0.0f, 24, pique.height};
+
+    Texture2D etage = LoadTexture("./image/map_horror/etage.png");
+    float EtageframeHeight = (float)etage.height;
+    Rectangle sourceRecEtage = {0.0f, 0.0f, etage.width, etage.height};
+
+
     Texture2D Bouton_pauseHorror = LoadTexture("image/map_horror/bouton_horror_pause.png");
     Texture2D Bouton_Music = LoadTexture("image/map_horror/bouton_horror_music.png");
     Texture2D Bouton_Menu = LoadTexture("image/map_horror/bouton_horror_menu.png");
@@ -97,6 +137,15 @@ int carte_horreur(){
     Rectangle PbtnBounds = { 0.0f, screenHeight - Bouton_pauseHorror.height, (float)Bouton_pauseHorror.width, PframeHeight }; // pauseHorror Game Button
 
     Rectangle VbtnBounds = { 0.0f, 0.0f, (float)Victory.width, VframeHeight }; // Victory Image
+
+    Rectangle Etage1P1btnBounds = {330,(615 + (6 * FLOOR_HEIGHT))- 250, (float)etage.width, EtageframeHeight }; //Porte 1 Etage 1
+    Rectangle Etage1P2btnBounds = {755,(615 + (6 * FLOOR_HEIGHT))- 250, (float)etage.width, EtageframeHeight }; //Porte 2 Etage 1
+    Rectangle Etage1P3btnBounds = {1300,(615 + (6 * FLOOR_HEIGHT))- 250, (float)etage.width, EtageframeHeight }; //Porte 3 Etage 1
+    Rectangle Etage3P2btnBounds = {755, 615 + (4 * FLOOR_HEIGHT) - 250, (float)etage.width, EtageframeHeight }; //Porte 2 Etage 3
+    Rectangle Etage7P1btnBounds = {330, 615 - 250, (float)etage.width, EtageframeHeight }; //Porte 1 Etage 7
+    Rectangle Etage7P2btnBounds = {330, 615 - 200, (float)etage.width, EtageframeHeight }; //Porte 2 Etage 7
+    Rectangle Etage7P3btnBounds = {1300, 615  - 250, (float)etage.width, EtageframeHeight }; //Porte 3 Etage 7
+
     
     Vector2 originPlayer = { Perso.width/2, Perso.height };
 
@@ -128,12 +177,54 @@ int carte_horreur(){
 
     //les valeur des pièges sont initialisé
     struct Piege envPieges[] = {
-        //pour l'instant je met de coté les textures
+        //{idpiege, actif, termine, zoneAffichageOriginel, zoneAffichageActuelle, blocking, speed, texture, positionItem, cheminLineaire, positionIni, rectColition, sourcePiege}
+    /* 0*/ {Pique, false, false, {755,(615 + (7 * FLOOR_HEIGHT))-80,200,34},{755,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, 2, {0,0}, pique, 17, {0,0}, origine, {755,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, sourceRecPique, NULL },
+    /* 1*/ {Pique, false, false, {330,(615 + (7 * FLOOR_HEIGHT))-80,200,34},{330,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, 2, {0,0}, pique, 18, {0,0}, origine, {330,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, sourceRecPique, NULL },
+    
+    /* 2*/ {Poursuivant, false, false, {555, 4695, 100, 100},{555, 4695, 100, 100}, 4, {250,1}, boss_snake, 19, {100,4695}, origine, {565, 4705, 80, 80}, sourceRecSnake, NULL },
+    /* 3*/ {Poursuivant, false, false, {330+225,(615 + (4 * FLOOR_HEIGHT)),100,100},{330+225,(615 + (4 * FLOOR_HEIGHT)),100,100}, 4, {400,1}, boss_clown, 20, {800, (615 + (4 * FLOOR_HEIGHT))}, origine, {330+225,(615 + (4 * FLOOR_HEIGHT)),100,100}, sourceRecClown, NULL },
+    
+    /* 4*/ {Pique, false, false, {1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34},{1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique, 21, {0,0}, origine, {1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34}, sourceRecPique, NULL },
+    /* 5*/ {Pique, false, false, {350,(615 + (3 * FLOOR_HEIGHT))-50,200,34},{350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 22, {0,0}, origine, {350,(615 + (3 * FLOOR_HEIGHT))-50,150,34}, sourceRecPique2, NULL },
+    /* 6*/ {Pique, false, false, {1350,(615 + (3 * FLOOR_HEIGHT)-50),200,34},{1350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 23, {0,0}, origine, {1350,(615 + (3 * FLOOR_HEIGHT))-50,150,34}, sourceRecPique2, NULL },
+    
+    /* 7*/ {Poursuivant, false, false, {330+225,(615 + (2 * FLOOR_HEIGHT)),100,100},{330+225,(615 + (2 * FLOOR_HEIGHT)),100,100}, 4, {0,0}, boss_chucky, 24, {100,(615 + (2 * FLOOR_HEIGHT))}, origine, {330+225,(615 + (2 * FLOOR_HEIGHT)),100,100}, sourceRecChucky, NULL },
+    /* 8*/ {Poursuivant, false, false, {700,615,347,300},{700,615,347,300}, 4, {200,0}, final_boss, 25, {100,615}, origine, {700,615,347,300}, sourceRecBoss, NULL },
+    
+        // initialiser une BallDemolition n'est pas intuitif, il y a 2 point important dont l'un est calcular en fonction de l'autre ( zoneaffichage.x et .y 
+        // sont calculer à partir de positionIni) pour un bonne initialisation il faut faire le premier calcul soit même (voir le update dans piege.c)
+    /*9*/ {BallDemolition, false, false, {755,(615 + (0 * FLOOR_HEIGHT)),171,300},{755,(615 + (0 * FLOOR_HEIGHT)),171,300}, 4, {2.5f,0}, hache, 26, {350.0f, 0.0f}, {755 + 50, (615 + (0 * FLOOR_HEIGHT))}, {755,(615 + (0 * FLOOR_HEIGHT)),171,300}, sourceRecHache, NULL },
+    
+        //ATTENTION à créer le envItem associer
+    /*10*/ {LiquideTueur, false, false,{330+225,(615 + (5 * FLOOR_HEIGHT))-500,300,218},{330+225,(615 + (5 * FLOOR_HEIGHT))-500,300,218}, 2, {ParticulePositionHaut, WATER}, tuyau , 27, {0,0}, origine, {330+225,(615 + (5 * FLOOR_HEIGHT))-282,300,218},sourceRecTuyau, NULL }
     };
+
+    int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
+
+    //init des liquide tueur
+	for(int indice = 0; indice < envPiegesLength; indice++){
+		if(envPieges[indice].idpiege == LiquideTueur){
+			CircularBuffer *lb = (CircularBuffer*)malloc(sizeof(CircularBuffer));
+			if (!lb) {
+    			printf("ERREUR allocation CircularBuffer\n");
+    			return -1;
+			}
+			int possition = envPieges[indice].speed.x; // je reutilse la speed dans Piege pour eviter de rajouter des atribue dans la struct
+			int type = envPieges[indice].speed.y;	// pareille mais avec le type de particule
+			Rectangle r = envPieges[indice].rectColition;
+			//crée la zonne ou l'eau tombe et crée la colision a cette endroit
+			if(!init_particule(type, r.x, r.y, r.width, r.height, lb, possition)){ // initialise les particule
+    			printf("ERREUR init_particule\n");
+    			free(lb);
+    			return -1;
+			}
+			envPieges[indice].liquideBuffer = lb; // buffer des particule
+		}
+	}
 
     //positionnement des colitions (se sont des rectangles)
     // On crée des obstacles répétitifs pour chaque étage devant les portes
-    EnvItem envItems[60]; // Augmenté pour contenir les sols et les portes
+    EnvItem envItems[100]; // Augmenté pour contenir les sols et les portes
     int idex = 0;
     //Mur gauche
     envItems[idex++] = (EnvItem){{ -50,0, 50, 5380 }, 1, BLACK };
@@ -144,13 +235,39 @@ int carte_horreur(){
     for(int i = 0; i < 8; i++){
         envItems[idex++] = (EnvItem){{ 0, 615 + (i * FLOOR_HEIGHT), 1800, 20 }, 1, BLANK};
     }
-    //Obstacles devant les 3 portes de chaque étage
-    for(int i = 0; i < 8; i++) {
+    
+    //Plateforme devant les 3 portes de chaque étage
+    
+    /*for(int i = 0; i < 8; i++) {
         float floorY = 615 + (i * FLOOR_HEIGHT);
-        envItems[idex++] = (EnvItem){{ 330, floorY - 80, 225, 100 }, 1, RED}; // Porte 1
-        envItems[idex++] = (EnvItem){{ 755, floorY - 80, 225, 100 }, 1, RED}; // Porte 2
-        envItems[idex++] = (EnvItem){{ 1300, floorY - 80, 225, 100 }, 1, RED}; // Porte 3
-    }
+        envItems[idex++] = (EnvItem){{ 330, floorY - 280, 200, 47 }, 1, BLANK}; // Porte 1
+        envItems[idex++] = (EnvItem){{ 755, floorY - 280, 200, 47 }, 1, BLANK}; // Porte 2
+        envItems[idex++] = (EnvItem){{ 1300, floorY - 280, 200, 47 }, 1, BLANK}; // Porte 3
+    }*/
+
+    envItems[idex++] = (EnvItem){{ 330, 615 + (6 * FLOOR_HEIGHT) - 250, 200, 47 }, 1, BLANK}; // Porte 1 Etage 1
+    envItems[idex++] = (EnvItem){{ 755, 615 + (6 * FLOOR_HEIGHT)-250, 200, 47 }, 1, BLANK}; // Porte 2 Etage 1
+    envItems[idex++] = (EnvItem){{ 1300, 615 + (6 * FLOOR_HEIGHT)-250, 200, 47 }, 1, BLANK}; // Porte 3 Etage 1
+
+    envItems[idex++] = (EnvItem){{ 755, 615 + (4 * FLOOR_HEIGHT) - 250, 200, 47 }, 1, BLANK}; // Porte 2 Etage 3
+    
+    envItems[idex++] = (EnvItem){{ 330, 615 , 200, 47 }, 1, BLANK}; // Porte 1 Etage 7
+    envItems[idex++] = (EnvItem){{ 755, 615 - 250, 200, 47 }, 1, BLANK}; // Porte 2 Etage 7
+    envItems[idex++] = (EnvItem){{ 1300, 615 , 200, 47 }, 1, BLANK}; // Porte 3 Etage 7
+
+    envItems[idex++] = (EnvItem){envPieges[0].rectColition, envPieges[0].blocking, GRAY};
+    envItems[idex++] = (EnvItem){envPieges[1].rectColition, envPieges[1].blocking, GRAY};
+    envItems[idex++] = (EnvItem){envPieges[2].rectColition, envPieges[2].blocking, GRAY};
+    envItems[idex++] = (EnvItem){envPieges[3].rectColition, envPieges[3].blocking, GRAY};
+    envItems[idex++] = (EnvItem){envPieges[4].rectColition, envPieges[4].blocking, GRAY};
+    envItems[idex++] = (EnvItem){envPieges[5].rectColition, envPieges[5].blocking, GRAY};
+    envItems[idex++] = (EnvItem){envPieges[6].rectColition, envPieges[6].blocking, GRAY};
+    envItems[idex++] = (EnvItem){envPieges[7].rectColition, envPieges[7].blocking, GRAY};
+    envItems[idex++] = (EnvItem){envPieges[8].rectColition, envPieges[8].blocking, GRAY};
+    envItems[idex++] = (EnvItem){envPieges[9].rectColition, envPieges[9].blocking, GRAY};
+    envItems[idex++] = (EnvItem){envPieges[10].rectColition, envPieges[10].blocking, GRAY};
+
+
 
     //envItems[0]=(EnvItem){{ -410, 526, 10000, 200 }, 1, BLANK };
     int envItemsLength = idex;
@@ -197,8 +314,18 @@ int carte_horreur(){
 
         if (!pauseHorror && !mortHorror){
             UpdatePlayerHorror(&player, envItems, envItemsLength, deltaTime);
+            
+            UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+            UpdatePoursuivant(player, &(envPieges[3]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+            UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+            UpdatePoursuivant(player, &(envPieges[8]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+            
+            UpdateBallDemolition(player, &(envPieges[9]), envItems, IsKeyPressed(KEY_I), nbJoueur);
+		    UpdateLiquideTueur(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_G), nbJoueur);
 
-            //On verifie si le joueur a traverser l'etage
+
+
+        
             //Pour changer d'étages
             // Escaliers de gauche pour monter (KEY_UP)
             if (player.position.x > 1570 && currentFloor < 7) {
@@ -220,27 +347,22 @@ int carte_horreur(){
                 }
             }
 
-            //On vérifie si le joueur a gagné
-            if (currentFloor == 7 && player.position.x > 1570){
+            // Vérification victoire after floor 7
+            if (currentFloor == 8 && player.position.x > 1570){
                 if ((finishFloor || currentFloor==reachedfloormax) && (IsKeyPressed(KEY_UP))){
                     victoryHorror = true;
                 }
             }
             
+            
         }
-
-        camera.zoom += ((float)GetMouseWheelMove()*0.05f);
-
-        if (camera.zoom > 3.0f) camera.zoom = 3.0f;
-        else if (camera.zoom < 0.25f) camera.zoom = 0.25f;
-
 
         if (IsKeyPressed(KEY_Z))
         {
             mortHorror = false;
             pauseHorror = false;
             camera.zoom = 1.0f;
-            player.position = (Vector2){ 180, 640 };
+            player.position = (Vector2){ 180, 5340 };
         }
 
         if(IsKeyPressed(KEY_P))
@@ -249,7 +371,9 @@ int carte_horreur(){
             if(mortHorror){
                 mortHorror = false;
                 camera.zoom = 1.0f;
-                player.position = (Vector2){ 180, 640 };
+                player.position = (Vector2){ 180, 5340 };
+                currentFloor = 0;
+                reachedfloormax = 0; 
             }
         }
 
@@ -349,6 +473,7 @@ int carte_horreur(){
             ClearBackground(BLACK);
 
             BeginMode2D(camera);
+
                 //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, BLANK);
                 
                 //draw les collisions
@@ -360,16 +485,50 @@ int carte_horreur(){
                 
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
 
-                //draw les collisions
-                for (int i = 0; i < envItemsLength; i++) {
-                    DrawRectangleRec(envItems[i].rect, envItems[i].color);
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage1P1btnBounds.x, Etage1P1btnBounds.y }, WHITE); //Etage 1 Porte 1
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage1P2btnBounds.x, Etage1P2btnBounds.y }, WHITE); //Etage 1 Porte 1
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage1P3btnBounds.x, Etage1P3btnBounds.y }, WHITE); //Etage 1 Porte 1
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage3P2btnBounds.x, Etage3P2btnBounds.y }, WHITE); //Etage 3 Porte 2
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage7P1btnBounds.x, Etage7P1btnBounds.y }, WHITE); //Etage 7 Porte 1
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage7P2btnBounds.x, Etage7P2btnBounds.y }, WHITE); //Etage 7 Porte 2
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage7P3btnBounds.x, Etage7P3btnBounds.y }, WHITE); //Etage 7 Porte 3
+                
+
+                /*//draw les escaliers
+                DrawRectangle(0, player.position.y - 80 , 200, 100, Fade(GREEN, 0.3f)); // Zone descente (Gauche)
+                DrawRectangle(1570, player.position.y - 80, 200, 100, Fade(BLUE, 0.3f)); // Zone montée (Droite)*/
+
+                //draw tout les pieges
+                for (int i = 0; i < envPiegesLength; i++) {
+                    if (envPieges[i].idpiege == BallDemolition ) {
+                        Vector2 pb = {
+                            envPieges[i].zoneAffichageActuelle.x + envPieges[i].zoneAffichageActuelle.width/2, 
+                            envPieges[i].zoneAffichageActuelle.y + envPieges[i].zoneAffichageActuelle.width/2
+                        };
+                        DrawLineEx(envPieges[i].positionIni, pb, 3.5f, DARKGRAY);
+                        DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, origine, 0, WHITE);
+                    }
+                    else {
+                        DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, envPieges[i].positionIni, 0, WHITE);
+                    }
                 }
 
-                //draw les escaliers
-                DrawRectangle(0, player.position.y - 80 , 200, 100, Fade(GREEN, 0.3f)); // Zone descente (Gauche)
-                DrawRectangle(1570, player.position.y - 80, 200, 100, Fade(BLUE, 0.3f)); // Zone montée (Droite)
+                //afichage liquide tueur
+                for (int i = 0 ; i < envPiegesLength; i++) {
+                    struct Piege p = envPieges[i];
+                     if (p.idpiege == LiquideTueur && p.actif) {
+                        UpdateLiquideTueur_Draw(p.liquideBuffer);
+                    }
+                }
 
-                //DrawCircleV(player.position, 5.0f, GOLD);
+                //test
+                /*for (int i = 0; i < envPiegesLength; i++) {
+                    // On dessine le rectangle ACTUEL (celui qui bouge avec la physique)
+                    DrawRectangleLinesEx(envPieges[i].zoneAffichageActuelle, 2, RED); 
+    
+                    // Optionnel : dessiner aussi le rectangle de collision dans envItems pour vérifier la synchro
+                    DrawRectangleLinesEx(envItems[envPieges[i].positionItem].rect, 2, GREEN);
+                }*/
                 
 
             EndMode2D();
@@ -378,7 +537,7 @@ int carte_horreur(){
             if(mortHorror){
                 player.texture=PersoDeath;
             }
-            else if (IsKeyDown(KEY_W)) {
+            else if (IsKeyDown(KEY_W) || IsKeyDown(KEY_SPACE)) {
                 player.texture = PersoUP;
             }
             else if (IsKeyDown(KEY_S)) {
@@ -386,15 +545,18 @@ int carte_horreur(){
             }
             else if (IsKeyDown(KEY_E)) {
                 player.texture = PersoTaunt;
-            }
-            else {
+
+            }else if (!niveau_completerHorror){
                 player.texture = Perso;
             }
+            else {
+                player.texture = invisible;
+            }
 
-            if (IsKeyDown(KEY_D)) {
+            if (IsKeyDown(KEY_D) && !mortHorror) {
                 sourceRecPlayer.width = -Perso.width;
             }
-            else if (IsKeyDown(KEY_A)) {
+            else if (IsKeyDown(KEY_A) && !mortHorror) {
                 sourceRecPlayer.width = Perso.width;
             }
 
@@ -466,29 +628,54 @@ int carte_horreur(){
     }
 
     if (findujeu && ending){
-            return 1;
-        }
+        for(int i = 0 ;i < envPiegesLength ; i++){
+		    if(envPieges[i].idpiege == LiquideTueur){
+			    free(envPieges[i].liquideBuffer->particles);
+			    free(envPieges[i].liquideBuffer);
+		    }
+		}
+        UnloadTexture(Perso);
+        UnloadTexture(PersoUP);
+        UnloadTexture(PersoDOWN);
+        UnloadTexture(PersoDeath);
+        UnloadTexture(PersoTaunt);
+        UnloadTexture(Bouton_Menu);
+        UnloadTexture(Bouton_Music);
+        UnloadTexture(Bouton_pauseHorror);
+        UnloadTexture(backG);
+        UnloadTexture(Victory);
+        UnloadTexture(invisible);
+        UnloadMusicStream(map_Horror_sound);
+        return 1;
+    }
         
     if (findujeu && gotomenu){
-            return 2;
+            for(int i = 0 ;i < envPiegesLength ; i++){
+		    if(envPieges[i].idpiege == LiquideTueur){
+			    free(envPieges[i].liquideBuffer->particles);
+			    free(envPieges[i].liquideBuffer);
+		    }
+		}
+        UnloadTexture(Perso);
+        UnloadTexture(PersoUP);
+        UnloadTexture(PersoDOWN);
+        UnloadTexture(PersoDeath);
+        UnloadTexture(PersoTaunt);
+        UnloadTexture(Bouton_Menu);
+        UnloadTexture(Bouton_Music);
+        UnloadTexture(Bouton_pauseHorror);
+        UnloadTexture(backG);
+        UnloadTexture(Victory);
+        UnloadTexture(invisible);
+        UnloadMusicStream(map_Horror_sound);
+        return 2;
     }
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
     findujeu = false;
     ending = true;
-    UnloadTexture(Perso);
-    UnloadTexture(PersoUP);
-    UnloadTexture(PersoDOWN);
-    UnloadTexture(PersoDeath);
-    UnloadTexture(PersoTaunt);
-    UnloadTexture(Bouton_Menu);
-    UnloadTexture(Bouton_Music);
-    UnloadTexture(Bouton_pauseHorror);
-    UnloadTexture(backG);
-    UnloadTexture(Victory);
-    UnloadTexture(invisible);
-    UnloadMusicStream(map_Horror_sound);
+    
 
     //CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------

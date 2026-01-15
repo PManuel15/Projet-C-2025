@@ -4,7 +4,7 @@
 #include "piege.h"
 
 
-int carte_horreur();
+int carte_horreur(int nbJoueur);
 
 void UpdatePlayerHorror(Player *player, EnvItem *envItems, int envItemsLength, float delta);
 

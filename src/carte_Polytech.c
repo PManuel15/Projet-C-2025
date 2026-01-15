@@ -32,10 +32,8 @@ void UpdateCameraCenterPolytech(Camera2D *camera, Player *player, EnvItem *envIt
 void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength, float delta);
 
 int carte_Polytech(int nbJoueur){
-    struct Piege envPieges[] = {};
-    int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
 
-
+    Vector2 origine = {0,0};
     mortPolytech = false;
     pausePolytech = false;
     victoirePolytech = false;
@@ -59,6 +57,19 @@ int carte_Polytech(int nbJoueur){
 
     Texture2D backG = LoadTexture("image/mapPolytech/mapPopofinal2.png");
     Texture2D fireworks = LoadTexture("image/mapPolytech/fireworks.png");
+
+    //Texture des pièges
+    Texture2D russian = LoadTexture("./image/piege/piegesujet.png");
+    Rectangle sourceRecRussian = {0.0f, 0.0f, russian.width, russian.height};
+
+    Texture2D windows = LoadTexture("./image/piege/piegewindows.png");
+    Rectangle sourceRecwindows = {0.0f, 0.0f, windows.width, windows.height};
+
+    Texture2D pic = LoadTexture("./image/piege/spikes.png");
+    Rectangle sourceRecpic = {0.0f, 0.0f, pic.width, pic.height};
+
+    Texture2D biere = LoadTexture("./image/piege/biere.png");
+    Rectangle sourceRecBiere = {0.0f, 0.0f, biere.width, biere.height};
 
     //Game boutons 
     Texture2D Bouton_PausePoly = LoadTexture("image/mapPolytech/Bouton_pause_polytech.png");
@@ -108,6 +119,19 @@ int carte_Polytech(int nbJoueur){
     player.cameraPlayer = destRecPlayer;
     player.cameraPlayerUP = destRecPlayerUP;
     player.cameraPlayerDOWN = destRecPlayerDown;
+
+    struct Piege envPieges[] = {
+        {Poursuivant, false, false, {400,504,100,100},{400,504,100,100}, 4, {400,0}, russian, 74, {600,504}, origine, {420,504,70,65}, sourceRecRussian, NULL },
+        {Poursuivant, false, false, {1100,504,100,100},{1100,504,100,100}, 4, {400,0}, windows, 75, {800,504}, origine, {1100,504,60,55}, sourceRecwindows, NULL },
+        {Poursuivant, false, false, {3200,504,100,100},{3200,504,100,100}, 4, {350,0}, russian, 76, {400,504}, origine, {3200,504,70,65}, sourceRecRussian, NULL },
+        {Pique, false, false, {4590,490,50,34},{4590,490,50,34}, 2, {0,0}, pic, 77, {0,0}, origine, {4590,490,50,34}, sourceRecpic, NULL },
+        {Pique, false, false, {4790,490,50,34},{4790,490,50,34}, 2, {0,0}, pic, 78, {0,0}, origine, {4790,490,50,34}, sourceRecpic, NULL },
+        {LiquideTueur, false, false,{4950,-100,200,300},{4950,-100,200,300}, 2, {ParticulePositionHaut, WATER}, biere, 79, {0,0}, origine, {5000,170,100,200},sourceRecBiere, NULL },
+        {Poursuivant, false, false, {7300,560,190,190},{7300,560,190,190}, 4, {250,0}, windows, 80, {800,504}, origine, {7320,560,150,100}, sourceRecwindows, NULL },
+        {Poursuivant, false, false, {8500,504,100,100},{8500,504,100,100}, 4, {20,0}, russian, 81, {50,504}, origine, {8500,504,70,65}, sourceRecRussian, NULL },
+    };
+
+    int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
 
 
     //positionnement des colisions pour le back ground 
@@ -243,12 +267,42 @@ int carte_Polytech(int nbJoueur){
         {{ 9500, 0, 10, 1100 }, 1, DARKGRAY},
 
         //sol
-        {{ 11000, 504, 600, 150 }, 1, GOLD}
+        {{ 11000, 504, 600, 150 }, 1, GOLD},
+
+     {envPieges[0].rectColition, envPieges[0].blocking, BLANK},
+     {envPieges[1].rectColition, envPieges[1].blocking, BLANK},
+     {envPieges[2].rectColition, envPieges[2].blocking, BLANK},
+     {envPieges[3].rectColition, envPieges[3].blocking, BLANK},
+     {envPieges[4].rectColition, envPieges[4].blocking, BLANK},
+     {envPieges[5].rectColition, envPieges[5].blocking, BLANK},
+     {envPieges[6].rectColition, envPieges[6].blocking, BLANK},
+     {envPieges[7].rectColition, envPieges[7].blocking, BLANK},
 
     };
 
 
     int envItemsLength = sizeof(envItems)/sizeof(envItems[0]);
+
+    //init des liquide tueur
+    for(int indice = 0; indice < envPiegesLength; indice++){
+        if(envPieges[indice].idpiege == LiquideTueur){
+            CircularBuffer *lb = (CircularBuffer*)malloc(sizeof(CircularBuffer));
+            if (!lb) {
+                printf("ERREUR allocation CircularBuffer\n");
+                return -1;
+            }
+            int possition = envPieges[indice].speed.x; // je reutilse la speed dans Piege pour eviter de rajouter des atribue dans la struct
+            int type = envPieges[indice].speed.y;	// pareille mais avec le type de particule
+            Rectangle r = envPieges[indice].rectColition;
+            //crée la zonne ou l'eau tombe et crée la colision a cette endroit
+            if(!init_particule(type, r.x, r.y, r.width, r.height, lb, possition)){ // initialise les particule
+                printf("ERREUR init_particule\n");
+                free(lb);
+                return -1;
+            }
+            envPieges[indice].liquideBuffer = lb; // buffer des particule
+        }
+    }
 
     //initialisation de la caméra
     Camera2D camera = { 0 };
@@ -274,12 +328,11 @@ int carte_Polytech(int nbJoueur){
     SetTargetFPS(60);
 
     //game loop du main  
-    while (((!findujeu)&&(!ending))||((!findujeu)&&(!gotomenu))){
-
+    while (((!findujeu)&&(!ending))||((!findujeu)&&(!gotomenu))) {
         UpdateMusicStream(map_Polytech_sound);
 
         //Mise à jour du rectangle par rapport à la position actuelle du joueur
-        player.rectP = (Rectangle){ player.position.x - 15, player.position.y - 50, 30.0f, 50.0f };
+        player.rectP = (Rectangle){ player.position.x - 17, player.position.y - 75, 35.0f, 75.0f };
 
         float deltaTime = GetFrameTime();
 
@@ -290,6 +343,12 @@ int carte_Polytech(int nbJoueur){
         PbtnAction = false;
         
         UpdatePlayerPolytech(&player, envItems, envItemsLength, deltaTime);
+        UpdatePoursuivant(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdateLiquideTueur(player, &(envPieges[5]), envItems, IsKeyPressed(KEY_G),nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[6]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
 
         if (IsKeyPressed(KEY_Z))
         {
@@ -335,8 +394,8 @@ int carte_Polytech(int nbJoueur){
 
             if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
         }
-            else MbtnState = 0;
-                
+        else MbtnState = 0;
+
         // Check Menu button state
         if (CheckCollisionPointRec(mousePoint, MenubtnBounds))
         {
@@ -397,41 +456,57 @@ int carte_Polytech(int nbJoueur){
         }
 
 
-    //Appel camera
-    UpdateCameraCenterPolytech(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
+        //Appel camera
+        UpdateCameraCenterPolytech(&camera, &player, envItems, envItemsLength, deltaTime, screenWidth, screenHeight);
 
 
         if (IsKeyPressed(KEY_P)){
-        pausePolytech = !pausePolytech; // Bascule l'état (true devient false, false devient true)
+            pausePolytech = !pausePolytech; // Bascule l'état (true devient false, false devient true)
         }
-
         BeginDrawing(); 
         
             ClearBackground(RAYWHITE);
             BeginMode2D(camera);
 
-            Rectangle destInWorld = { 
-                player.position.x, 
-                player.position.y, 
-                Perso.width * zoomperso, 
-                Perso.height * zoomperso 
-               
-            };
+                Rectangle destInWorld = {
+                    player.position.x,
+                    player.position.y,
+                    Perso.width * zoomperso,
+                    Perso.height * zoomperso
 
-            //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
-            
-            for (int i = 0; i < envItemsLength; i++){
-                DrawRectangleRec(envItems[i].rect, envItems[i].color);
-            }
+                };
 
-            DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
-            DrawRectangleRec(player.rectP, BLANK);
-            DrawTexturePro(player.texture, sourceRecPlayer, destInWorld, originPlayer, 0, WHITE);
+                //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
 
-            if (victoirePolytech) {
-                // On dessine l'image un peu au dessus du joueur
-                DrawTexture(fireworks, 9300 - fireworks.width/2, 80, WHITE);
-            }
+                for (int i = 0; i < envItemsLength; i++){
+                    DrawRectangleRec(envItems[i].rect, envItems[i].color);
+                }
+
+
+                DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0.0f, WHITE);
+
+                DrawRectangleRec(player.rectP, RED);
+
+                DrawTexturePro(player.texture, sourceRecPlayer, destInWorld, originPlayer, 0, WHITE);
+
+
+                //draw tout les pieges
+                for (int i = 0; i < envPiegesLength; i++) {
+                        DrawTexturePro(envPieges[i].texture, envPieges[i].sourcePiege, envPieges[i].zoneAffichageActuelle, envPieges[i].positionIni, 0, WHITE);
+                }
+                //afichage liquide tueur
+                for (int i = 0 ; i < envPiegesLength; i++) {
+                    struct Piege p = envPieges[i];
+                    if (p.idpiege == LiquideTueur && p.actif) {
+                        UpdateLiquideTueur_Draw(p.liquideBuffer);
+                    }
+                }
+
+
+                if (victoirePolytech) {
+                    // On dessine l'image un peu au dessus du joueur
+                    DrawTexture(fireworks, 9300 - fireworks.width/2, 80, WHITE);
+                }
 
             EndMode2D();
         
@@ -623,7 +698,7 @@ void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength,
         Vector2 *p = &(player->position);
         EnvItem *ei = envItems + i;
 
-        if(ei->blocking == 2 && (CheckCollisionRecs(ei->rect,player->rectP) ||(ei->blocking &&
+        if((ei->blocking == 2 || ei->blocking == 4) && (CheckCollisionRecs(ei->rect,player->rectP) ||(ei->blocking &&
             ei->rect.x <= p->x + 20 &&
             ei->rect.x + ei->rect.width >= p->x  - 20 &&
             ei->rect.y >= p->y &&
@@ -643,7 +718,7 @@ void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength,
         EnvItem *ei = envItems + i;
         Vector2 *p = &(player->position);
 
-        if (ei->blocking &&
+        if ((ei->blocking < 4) &&
             ei->rect.x <= p->x + 15 &&
             ei->rect.x + ei->rect.width >= p->x  - 15 &&
             ei->rect.y >= p->y &&
@@ -654,7 +729,7 @@ void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength,
             p->y = ei->rect.y;
             break;
         }
-        if (ei->blocking &&
+        if ((ei->blocking < 4) &&
             ei->rect.x <= p->x + 15 &&
             ei->rect.x + ei->rect.width >= p->x - 15 &&
             ei->rect.y + ei->rect.height <= p->y - 50 &&
@@ -680,7 +755,7 @@ void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength,
     bool hitObstacleX_R = false;
     for (int i = 0; i < envItemsLength; i++) {
         EnvItem *ei = &envItems[i];
-        if (!ei->blocking) continue;
+        if (!(ei->blocking < 4)) continue;
         
         // Vérifie si le joueur est à la même hauteur que l'obstacle
         // On utilise -70 car le rectangle monte depuis les pieds
@@ -702,7 +777,7 @@ void UpdatePlayerPolytech(Player *player, EnvItem *envItems, int envItemsLength,
     bool hitObstacleX_L = false;
     for (int i = 0; i < envItemsLength; i++) {
         EnvItem *ei = &envItems[i];
-        if (!ei->blocking) continue;
+        if (!(ei->blocking < 4)) continue;
 
         if (player->position.y > ei->rect.y && 
             player->position.y - 50 < ei->rect.y + ei->rect.height) {
