@@ -1162,8 +1162,17 @@ int main(void)
                     DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
 
                     DrawText("GAME RULES", 250, 50, 40, PINK);
-                    DrawText("BLABLABLAAAAAAAA", 280, 120, 20, WHITE);
-                    
+                    DrawText("Press P to pause the game. ", 100, 150, 20, WHITE);
+                    DrawText("Press W to quickly restart from the beginning.", 100, 170, 20, WHITE);
+                    DrawText("Survivor Player Controls : ", 100, 200, 20, WHITE);
+                    DrawText("Press Q to move left.", 100, 230, 20, WHITE);
+                    DrawText("Press D to move right.", 100, 250, 20, WHITE);
+                    DrawText("Press Space to jump.", 100, 270, 20, WHITE);
+                    DrawText("Press E to change the player's appearance.", 100, 290, 20, WHITE);
+                    DrawText("Trap Controller Player Controls :", 100, 320, 20, WHITE);
+                    DrawText("Press I to activate all nearby traps.", 100, 350, 20, WHITE);
+                    DrawText("Press J to reset fallen platforms and refill emptied pipes.", 100, 370, 20, WHITE);
+
                     //add music button
                     DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
                     if (MbtnState == 1)
@@ -1370,16 +1379,22 @@ int main(void)
 
                         
                         DrawText("Once upon a time,", 25, 20, 40, WHITE);
-                        DrawText("You were a vampire, asleep for 1,500 years.", 15, 120, 20, WHITE);
-                        DrawText("Upon awakening, you discover that you are trapped inside a sinister building,", 12, 160, 20, WHITE);
-                        DrawText("filled with dansgers and hostile creatures... ", 15, 200, 20, WHITE);
-                        DrawText("Some you might recognize ;) ", 30, 220, 20, WHITE);
-                        DrawText("To regain your freedom, you must survive each floor,", 13, 260, 20, WHITE);
-                        DrawText("use the single staircase to progress, and face increasingly deadly trials. ", 30, 280, 20, WHITE);
-                        DrawText("Every step tests your wits and your strength, ", 17, 320, 20, WHITE);
-                        DrawText("and it just keeps geting harder", 30, 340, 20, WHITE);
-                        DrawText("At the very top, a final boss awaits you.", 15, 380, 20, WHITE);
-                        DrawText("Will you reach the rooftop… or remain trapped forever?", 15, 420, 20, WHITE);
+                        DrawText("You were a vampire, asleep for 1,500 years.", 15, 70, 20, WHITE);
+                        DrawText("Upon awakening, you discover that you are trapped inside a sinister building,", 12, 100, 19, WHITE);
+                        DrawText("filled with dansgers and hostile creatures... ", 15, 130, 20, WHITE);
+                        DrawText("Some you might recognize ;) ", 30, 160, 20, WHITE);
+                        DrawText("To regain your freedom, you must survive each floor,", 13, 190, 20, WHITE);
+                        DrawText("use the single staircase to progress, and face increasingly deadly trials. ", 30, 220, 20, WHITE);
+                        DrawText("Every step tests your wits and your strength, ", 17, 250, 20, WHITE);
+                        DrawText("and it just keeps geting harder", 30, 280, 20, WHITE);
+                        DrawText("At the very top, a final boss awaits you.", 15, 310, 20, WHITE);
+                        DrawText("Will you reach the rooftop… or remain trapped forever?", 15, 340, 20, WHITE);
+                        DrawText("You must complete each floor by moving from one end to the other (back and forth).", 15, 370, 19, WHITE);
+                        DrawText("You cannot access another floor unless you fully finish the current one.", 15, 400, 20, WHITE);
+                        DrawText("Once you reach a floor, you may move up or down between floors, ", 15, 430, 20, WHITE);
+                        DrawText("but you cannot go beyond the current floor until it is completed.", 30, 450, 20, WHITE);
+                        DrawText("Press Key_UP to move up to another floor (on the right side).", 15, 480 , 20, WHITE);
+                        DrawText("Press Key_UP to move up to another floor (on the right side).", 15, 505, 20, WHITE);
                         DrawText("PRESS ENTER or TAP to JUMP to START GAME", 120, 560, 20, WHITE);
 
 
