@@ -68,7 +68,7 @@ int carte_horreur(int nbJoueur){
     Texture2D PersoDeath = LoadTexture("image/map_horror/vampire_dead.png");
 
     Texture2D PersoDOWN = LoadTexture("image/map_horror/vampire_down.png");
-    Texture2D PersoUP = LoadTexture("image/map_horror/vampire_up.png");
+    Texture2D PersoUP = LoadTexture("image/map_horror/Vampire_up.png");
     Texture2D PersoTaunt = LoadTexture("image/map_horror/vampire_taunt.png");
 
     Texture2D backG = LoadTexture("./image/map_horror/map_horreur_floor_clear.png"); // 1 cube de 32 pixel <=> 64 pixel
