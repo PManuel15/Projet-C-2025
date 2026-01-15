@@ -142,9 +142,9 @@ int carte_horreur(int nbJoueur){
     Rectangle Etage1P2btnBounds = {755,(615 + (6 * FLOOR_HEIGHT))- 250, (float)etage.width, EtageframeHeight }; //Porte 2 Etage 1
     Rectangle Etage1P3btnBounds = {1300,(615 + (6 * FLOOR_HEIGHT))- 250, (float)etage.width, EtageframeHeight }; //Porte 3 Etage 1
     Rectangle Etage3P2btnBounds = {755, 615 + (4 * FLOOR_HEIGHT) - 250, (float)etage.width, EtageframeHeight }; //Porte 2 Etage 3
-    Rectangle Etage7P1btnBounds = {330, 615, (float)etage.width, EtageframeHeight }; //Porte 1 Etage 7
-    Rectangle Etage7P2btnBounds = {330, 615, (float)etage.width, EtageframeHeight }; //Porte 2 Etage 7
-    Rectangle Etage7P3btnBounds = {1300, 615 , (float)etage.width, EtageframeHeight }; //Porte 3 Etage 7
+    Rectangle Etage7P1btnBounds = {330, 615 - 250, (float)etage.width, EtageframeHeight }; //Porte 1 Etage 7
+    Rectangle Etage7P2btnBounds = {330, 615 - 200, (float)etage.width, EtageframeHeight }; //Porte 2 Etage 7
+    Rectangle Etage7P3btnBounds = {1300, 615  - 250, (float)etage.width, EtageframeHeight }; //Porte 3 Etage 7
 
     
     Vector2 originPlayer = { Perso.width/2, Perso.height };
@@ -185,8 +185,8 @@ int carte_horreur(int nbJoueur){
     /* 3*/ {Poursuivant, false, false, {330+225,(615 + (4 * FLOOR_HEIGHT)),100,100},{330+225,(615 + (4 * FLOOR_HEIGHT)),100,100}, 4, {400,1}, boss_clown, 20, {800, (615 + (4 * FLOOR_HEIGHT))}, origine, {330+225,(615 + (4 * FLOOR_HEIGHT)),100,100}, sourceRecClown, NULL },
     
     /* 4*/ {Pique, false, false, {1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34},{1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique, 21, {0,0}, origine, {1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34}, sourceRecPique, NULL },
-    /* 5*/ {Pique, false, false, {350,(615 + (3 * FLOOR_HEIGHT))-50,200,34},{350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 22, {0,0}, origine, {350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, sourceRecPique2, NULL },
-    /* 6*/ {Pique, false, false, {1350,(615 + (3 * FLOOR_HEIGHT)-50),200,34},{1350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 23, {0,0}, origine, {1350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, sourceRecPique2, NULL },
+    /* 5*/ {Pique, false, false, {350,(615 + (3 * FLOOR_HEIGHT))-50,200,34},{350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 22, {0,0}, origine, {350,(615 + (3 * FLOOR_HEIGHT))-50,150,34}, sourceRecPique2, NULL },
+    /* 6*/ {Pique, false, false, {1350,(615 + (3 * FLOOR_HEIGHT)-50),200,34},{1350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 23, {0,0}, origine, {1350,(615 + (3 * FLOOR_HEIGHT))-50,150,34}, sourceRecPique2, NULL },
     
     /* 7*/ {Poursuivant, false, false, {330+225,(615 + (2 * FLOOR_HEIGHT)),100,100},{330+225,(615 + (2 * FLOOR_HEIGHT)),100,100}, 4, {0,0}, boss_chucky, 24, {100,(615 + (2 * FLOOR_HEIGHT))}, origine, {330+225,(615 + (2 * FLOOR_HEIGHT)),100,100}, sourceRecChucky, NULL },
     /* 8*/ {Poursuivant, false, false, {700,615,347,300},{700,615,347,300}, 4, {200,0}, final_boss, 25, {100,615}, origine, {700,615,347,300}, sourceRecBoss, NULL },
@@ -352,6 +352,11 @@ int carte_horreur(int nbJoueur){
                 if ((finishFloor || currentFloor==reachedfloormax) && (IsKeyPressed(KEY_UP))){
                     victoryHorror = true;
                 }
+            }
+
+            if (victoryHorror){
+                findujeu = true;
+                ending = true;
             }
             
             
@@ -671,10 +676,13 @@ int carte_horreur(int nbJoueur){
         return 2;
     }
 
+
+
     // De-Initialization
     //--------------------------------------------------------------------------------------
     findujeu = false;
     ending = true;
+    victoryHorror = false;
     
 
     //CloseWindow();        // Close window and OpenGL context
