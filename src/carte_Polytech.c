@@ -63,7 +63,10 @@ int carte_Polytech(int nbJoueur){
     Rectangle sourceRecRussian = {0.0f, 0.0f, russian.width, russian.height};
 
     Texture2D windows = LoadTexture("./image/piege/piegewindows.png");
-    Rectangle sourceRecwindows = {0.0f, 0.0f, windows.width, windows.height};
+    Rectangle sourceRecwindows = {0.0f, 0.0f, windows.width*3, windows.height*2};
+
+    Texture2D pic = LoadTexture("./image/piege/spikes.png");
+    Rectangle sourceRecpic = {0.0f, 0.0f, pic.width, pic.height};
 
     //Game boutons 
     Texture2D Bouton_PausePoly = LoadTexture("image/mapPolytech/Bouton_pause_polytech.png");
@@ -115,8 +118,11 @@ int carte_Polytech(int nbJoueur){
     player.cameraPlayerDOWN = destRecPlayerDown;
 
     struct Piege envPieges[] = {
-        {Poursuivant, false, false, {400,504,100,100},{400,504,100,100}, 4, {400,0}, russian, 74, {800,504}, origine, {420,504,70,65}, sourceRecRussian, NULL },
-        {Poursuivant, false, false, {1100,504,100,100},{1100,504,100,100}, 4, {400,0}, windows, 75, {800,504}, origine, {1100,504,70,65}, sourceRecwindows, NULL },
+        {Poursuivant, false, false, {400,504,100,100},{400,504,100,100}, 4, {400,0}, russian, 74, {600,504}, origine, {420,504,70,65}, sourceRecRussian, NULL },
+        {Poursuivant, false, false, {1100,504,100,100},{1100,504,100,100}, 4, {400,0}, windows, 75, {800,504}, origine, {1100,504,60,55}, sourceRecwindows, NULL },
+        {Poursuivant, false, false, {3200,504,100,100},{3200,504,100,100}, 4, {350,0}, russian, 76, {400,504}, origine, {3200,504,70,65}, sourceRecRussian, NULL },
+        {Pique, false, false, {4590,490,50,34},{4590,490,50,34}, 2, {0,0}, pic, 77, {0,0}, origine, {4590,490,50,34}, sourceRecpic, NULL },
+        {Pique, false, false, {4790,490,50,34},{4790,490,50,34}, 2, {0,0}, pic, 78, {0,0}, origine, {4790,490,50,34}, sourceRecpic, NULL },
 
     };
 
@@ -259,7 +265,11 @@ int carte_Polytech(int nbJoueur){
         {{ 11000, 504, 600, 150 }, 1, GOLD},
 
      {envPieges[0].rectColition, envPieges[0].blocking, BLANK},
-     {envPieges[1].rectColition, envPieges[1].blocking, GRAY},
+     {envPieges[1].rectColition, envPieges[1].blocking, BLANK},
+     {envPieges[2].rectColition, envPieges[2].blocking, BLANK},
+     {envPieges[3].rectColition, envPieges[3].blocking, RED},
+     {envPieges[4].rectColition, envPieges[4].blocking, RED},
+
 
     };
 
@@ -294,7 +304,7 @@ int carte_Polytech(int nbJoueur){
         UpdateMusicStream(map_Polytech_sound);
 
         //Mise à jour du rectangle par rapport à la position actuelle du joueur
-        player.rectP = (Rectangle){ player.position.x - 15, player.position.y - 50, 30.0f, 50.0f };
+        player.rectP = (Rectangle){ player.position.x - 17, player.position.y - 75, 35.0f, 75.0f };
 
         float deltaTime = GetFrameTime();
 
@@ -307,6 +317,7 @@ int carte_Polytech(int nbJoueur){
         UpdatePlayerPolytech(&player, envItems, envItemsLength, deltaTime);
         UpdatePoursuivant(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
         UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
 
         if (IsKeyPressed(KEY_Z))
         {
@@ -442,7 +453,7 @@ int carte_Polytech(int nbJoueur){
 
 
 
-                DrawRectangleRec(player.rectP, BLANK);
+                DrawRectangleRec(player.rectP, RED);
 
                 DrawTexturePro(player.texture, sourceRecPlayer, destInWorld, originPlayer, 0, WHITE);
 
