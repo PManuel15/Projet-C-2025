@@ -930,7 +930,7 @@ int main(void)
 
                 if (map_choice == HORROR){
                     map_choice = NONE;
-                    int page = carte_horreur();
+                    int page = carte_horreur(numberplayer);
                     if (page == 1){
                         StopMusicStream(map_Horror_sound);
                         PlayMusicStream(menu_sound);  
