@@ -7,6 +7,10 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+int score_courant = 0;
+int fd_score = 0;
+
+
 int ouvireFicherScore(){
     fd_score = open( CHEMIN_FICHIER , O_RDWR |O_CREAT, 0644);
     if (fd_score == -1) {
@@ -47,7 +51,6 @@ char * getScores(){
 }
 
 char * rajouter(char * src,  int taille, char * text, int taille_t ,int dep_t) {
-    //printf("src '%s', taille %i, text '%s', taille_t %i,  dep_t %i\n",src,taille,text,taille_t,dep_t);
     char *res = malloc((size_t)taille + (size_t)taille_t + 1);
     if (!res)
         return NULL;
@@ -87,7 +90,6 @@ int setScoreCourant(int score, char * nom) {
             strncat(score_fichier,res, strlen(res));
             ftruncate(fd_score, 0);
             write(fd_score,score_fichier,strlen(score_fichier));
-            printf("fin\n");
             break;
         }
         char sc[5];
@@ -95,7 +97,6 @@ int setScoreCourant(int score, char * nom) {
         for (int j=11;j<15;j++)
         {
             int nb = j+i*16;
-            printf("score_fichier[nb] : %c\n",score_fichier[nb]);
             if (score_fichier[nb] == '0' && x != 0)
             {
                 sc[x]=score_fichier[nb];
@@ -109,7 +110,6 @@ int setScoreCourant(int score, char * nom) {
         }
         sc[x]='\0';
         int nb = atoi(sc);
-        printf("nb : '%i'\n",nb);
         if (nb<score)
         {
             char res[20];
