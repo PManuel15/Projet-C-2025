@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdio.h>
 
-#define CHEMIN_FICHIER "/score/"
+#define CHEMIN_FICHIER "./score/score.txt"
 #define NOM_FICHIER "score.txt"
 
 int score_courant = 0;
@@ -19,10 +19,12 @@ int fd_score = 0;
 
 int ouvireFicherScore();
 
-void getScores(int * score);
+void * readFichierScore();
+
+char * getScores();
+
+void setScoreCourant(int score);
 
 int getScoreCourant();
-
-void addScoreCourant(int temps);
 
 #endif
