@@ -348,12 +348,12 @@ int carte_Polytech(int nbJoueur){
         PbtnAction = false;
         
         UpdatePlayerPolytech(&player, envItems, envItemsLength, deltaTime);
-        UpdatePoursuivant(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-        UpdateLiquideTueur(player, &(envPieges[5]), envItems, IsKeyPressed(KEY_G),nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[6]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdateLiquideTueur(player, &(envPieges[5]), envItems, IsKeyPressed(KEY_I),nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[6]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
         UpdateBallDemolition(player, &(envPieges[8]), envItems, IsKeyPressed(KEY_I), nbJoueur);
 
         if (IsKeyPressed(KEY_Z))
@@ -379,7 +379,7 @@ int carte_Polytech(int nbJoueur){
                 pausePolytech = ! pausePolytech;
                 mortPolytech = false;
                 findujeu = true;
-                ending = true;
+                gotomenu = true;
             }
         }
 

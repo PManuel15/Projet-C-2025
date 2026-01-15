@@ -303,15 +303,15 @@ int carte_vodka(int nbJoueur){
 
 
         UpdatePlayerCanard(&player, envItems, envItemsLength, deltaTime);
-        UpdatePlatformeMobile(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_U), nbJoueur);
-        UpdatePlatformeMobile(player, &(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_U), nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePlatformeMobile(player, &(envPieges[0]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePlatformeMobile(player, &(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[1]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[5]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
         UpdateBallDemolition(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_I), nbJoueur);
-		UpdateLiquideTueur(player, &(envPieges[12]), envItems, IsKeyPressed(KEY_G),nbJoueur);
-        UpdateLiquideTueur(player, &(envPieges[13]), envItems, IsKeyPressed(KEY_G),nbJoueur);
+		UpdateLiquideTueur(player, &(envPieges[12]), envItems, IsKeyPressed(KEY_I),nbJoueur);
+        UpdateLiquideTueur(player, &(envPieges[13]), envItems, IsKeyPressed(KEY_I),nbJoueur);
         if (IsKeyPressed(KEY_Z))
         {
             mortCanard = false;
@@ -335,7 +335,7 @@ int carte_vodka(int nbJoueur){
                 pause_Canard = ! pause_Canard;
                 mortCanard = false;
                 findujeu = true;
-                ending = true;
+                gotomenu = true;
             }
         }
 

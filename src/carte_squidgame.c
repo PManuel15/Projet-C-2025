@@ -263,12 +263,12 @@ int carte_squidGame(int nbJoueur){
         PbtnAction = false;
 
         UpdatePlayerSquid(&player, envItems, envItemsLength, deltaTime);
-        UpdatePlatformeMobile(player, &(envPieges[6]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePlatformeMobile(player, &(envPieges[6]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
         UpdateBallDemolition(player, &(envPieges[8]), envItems, IsKeyPressed(KEY_I), nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-        UpdatePlatformeMobile(player, &(envPieges[10]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[13]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-        UpdatePoursuivant(player, &(envPieges[14]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePlatformeMobile(player, &(envPieges[10]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[13]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[14]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
         
 
 
@@ -299,7 +299,7 @@ int carte_squidGame(int nbJoueur){
                 pauseSquid = ! pauseSquid;
                 mortSquid = false;
                 findujeu = true;
-                ending = true;
+                gotomenu = true;
             }
         }
 
