@@ -1065,25 +1065,6 @@ int main(void)
 
                 } break;
 
-                case REGLES:
-                {
-                    DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
-                    DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
-
-                    DrawText("GAME RULES", 250, 50, 40, PINK);
-                    DrawText("BLABLABLAAAAAAAA", 280, 120, 20, WHITE);
-                    
-                    //add music button
-                    DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
-                    if (MbtnState == 1)
-                    {
-                        DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
-                    }
-
-                    DrawText("Press Enter to Pass", 280, 440, 20, WHITE);
-
-                } break;
-
 
                 case TITLE:
                 {
@@ -1110,6 +1091,25 @@ int main(void)
                     {
                         DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
                     }
+
+                } break;
+
+                case REGLES:
+                {
+                    DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
+                    DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
+
+                    DrawText("GAME RULES", 250, 50, 40, PINK);
+                    DrawText("BLABLABLAAAAAAAA", 280, 120, 20, WHITE);
+                    
+                    //add music button
+                    DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, WHITE); // Draw button frame
+                    if (MbtnState == 1)
+                    {
+                        DrawTextureRec(music_button, MsourceRec, (Vector2){ MbtnBounds.x, MbtnBounds.y }, RED); // Draw button frame
+                    }
+
+                    DrawText("Press Enter to Pass", 280, 440, 20, WHITE);
 
                 } break;
 
