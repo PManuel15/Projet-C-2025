@@ -7,8 +7,8 @@
 #include <stdlib.h>
 
 
-#define G 2000
-#define PLAYER_JUMP_SPD 1200.0f
+#define G 1800
+#define PLAYER_JUMP_SPD 1000.0f
 #define PLAYER_HOR_SPD 300.0f
  
 //#define HELICO 0
@@ -138,9 +138,14 @@ int carte_horreur(int nbJoueur){
 
     Rectangle VbtnBounds = { 0.0f, 0.0f, (float)Victory.width, VframeHeight }; // Victory Image
 
-    Rectangle Etage1btnBounds = {330,(615 + (6 * FLOOR_HEIGHT))- 280, (float)etage.width, EtageframeHeight }; //Etage 1
-    Rectangle Etage2btnBounds = {755,(615 + (6 * FLOOR_HEIGHT))- 280, (float)etage.width, EtageframeHeight }; //Etage 2
-    Rectangle Etage3btnBounds = {1300,(615 + (6 * FLOOR_HEIGHT))- 280, (float)etage.width, EtageframeHeight }; //Etage 3
+    Rectangle Etage1P1btnBounds = {330,(615 + (6 * FLOOR_HEIGHT))- 250, (float)etage.width, EtageframeHeight }; //Porte 1 Etage 1
+    Rectangle Etage1P2btnBounds = {755,(615 + (6 * FLOOR_HEIGHT))- 250, (float)etage.width, EtageframeHeight }; //Porte 2 Etage 1
+    Rectangle Etage1P3btnBounds = {1300,(615 + (6 * FLOOR_HEIGHT))- 250, (float)etage.width, EtageframeHeight }; //Porte 3 Etage 1
+    Rectangle Etage3P2btnBounds = {755, 615 + (4 * FLOOR_HEIGHT) - 250, (float)etage.width, EtageframeHeight }; //Porte 2 Etage 3
+    Rectangle Etage7P1btnBounds = {330, 615 - 250, (float)etage.width, EtageframeHeight }; //Porte 1 Etage 7
+    Rectangle Etage7P2btnBounds = {330, 615 - 200, (float)etage.width, EtageframeHeight }; //Porte 2 Etage 7
+    Rectangle Etage7P3btnBounds = {1300, 615  - 250, (float)etage.width, EtageframeHeight }; //Porte 3 Etage 7
+
     
     Vector2 originPlayer = { Perso.width/2, Perso.height };
 
@@ -173,25 +178,25 @@ int carte_horreur(int nbJoueur){
     //les valeur des pièges sont initialisé
     struct Piege envPieges[] = {
         //{idpiege, actif, termine, zoneAffichageOriginel, zoneAffichageActuelle, blocking, speed, texture, positionItem, cheminLineaire, positionIni, rectColition, sourcePiege}
-    /* 0*/ {Pique, false, false, {755,(615 + (7 * FLOOR_HEIGHT))-80,200,34},{755,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, 2, {0,0}, pique, 34, {0,0}, origine, {755,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, sourceRecPique, NULL },
-    /* 1*/ {Pique, false, false, {330,(615 + (7 * FLOOR_HEIGHT))-80,200,34},{330,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, 2, {0,0}, pique, 35, {0,0}, origine, {330,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, sourceRecPique, NULL },
+    /* 0*/ {Pique, false, false, {755,(615 + (7 * FLOOR_HEIGHT))-80,200,34},{755,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, 2, {0,0}, pique, 17, {0,0}, origine, {755,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, sourceRecPique, NULL },
+    /* 1*/ {Pique, false, false, {330,(615 + (7 * FLOOR_HEIGHT))-80,200,34},{330,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, 2, {0,0}, pique, 18, {0,0}, origine, {330,(615 + (7 * FLOOR_HEIGHT))-80,200,34}, sourceRecPique, NULL },
     
-    /* 2*/ {Poursuivant, false, false, {555, 4695, 100, 100},{555, 4695, 100, 100}, 4, {250,1}, boss_snake, 36, {100,4695}, origine, {565, 4705, 80, 80}, sourceRecSnake, NULL },
-    /* 3*/ {Poursuivant, false, false, {330+225,(615 + (4 * FLOOR_HEIGHT)),100,100},{330+225,(615 + (4 * FLOOR_HEIGHT)),100,100}, 4, {400,1}, boss_clown, 37, {800, (615 + (4 * FLOOR_HEIGHT))}, origine, {330+225,(615 + (4 * FLOOR_HEIGHT)),100,100}, sourceRecClown, NULL },
+    /* 2*/ {Poursuivant, false, false, {555, 4695, 100, 100},{555, 4695, 100, 100}, 4, {250,1}, boss_snake, 19, {100,4695}, origine, {565, 4705, 80, 80}, sourceRecSnake, NULL },
+    /* 3*/ {Poursuivant, false, false, {330+225,(615 + (4 * FLOOR_HEIGHT)),100,100},{330+225,(615 + (4 * FLOOR_HEIGHT)),100,100}, 4, {400,1}, boss_clown, 20, {800, (615 + (4 * FLOOR_HEIGHT))}, origine, {330+225,(615 + (4 * FLOOR_HEIGHT)),100,100}, sourceRecClown, NULL },
     
-    /* 4*/ {Pique, false, false, {1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34},{1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique, 38, {0,0}, origine, {1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34}, sourceRecPique, NULL },
-    /* 5*/ {Pique, false, false, {350,(615 + (3 * FLOOR_HEIGHT))-50,200,34},{350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 39, {0,0}, origine, {350,(615 + (3 * FLOOR_HEIGHT))-50,150,34}, sourceRecPique2, NULL },
-    /* 6*/ {Pique, false, false, {1350,(615 + (3 * FLOOR_HEIGHT)-50),200,34},{1350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 40, {0,0}, origine, {1350,(615 + (3 * FLOOR_HEIGHT))-50,150,34}, sourceRecPique2, NULL },
+    /* 4*/ {Pique, false, false, {1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34},{1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique, 21, {0,0}, origine, {1300,(615 + (5 * FLOOR_HEIGHT))-50,200,34}, sourceRecPique, NULL },
+    /* 5*/ {Pique, false, false, {350,(615 + (3 * FLOOR_HEIGHT))-50,200,34},{350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 22, {0,0}, origine, {350,(615 + (3 * FLOOR_HEIGHT))-50,150,34}, sourceRecPique2, NULL },
+    /* 6*/ {Pique, false, false, {1350,(615 + (3 * FLOOR_HEIGHT)-50),200,34},{1350,(615 + (3 * FLOOR_HEIGHT))-50,200,34}, 2, {0,0}, pique2, 23, {0,0}, origine, {1350,(615 + (3 * FLOOR_HEIGHT))-50,150,34}, sourceRecPique2, NULL },
     
-    /* 7*/ {Poursuivant, false, false, {330+225,(615 + (2 * FLOOR_HEIGHT)),100,100},{330+225,(615 + (2 * FLOOR_HEIGHT)),100,100}, 4, {0,0}, boss_chucky, 41, {100,(615 + (2 * FLOOR_HEIGHT))}, origine, {330+225,(615 + (2 * FLOOR_HEIGHT)),100,100}, sourceRecChucky, NULL },
-    /* 8*/ {Poursuivant, false, false, {700,615,347,300},{700,615,347,300}, 4, {200,0}, final_boss, 42, {100,615}, origine, {700,615,347,300}, sourceRecBoss, NULL },
+    /* 7*/ {Poursuivant, false, false, {330+225,(615 + (2 * FLOOR_HEIGHT)),100,100},{330+225,(615 + (2 * FLOOR_HEIGHT)),100,100}, 4, {0,0}, boss_chucky, 24, {100,(615 + (2 * FLOOR_HEIGHT))}, origine, {330+225,(615 + (2 * FLOOR_HEIGHT)),100,100}, sourceRecChucky, NULL },
+    /* 8*/ {Poursuivant, false, false, {700,615,347,300},{700,615,347,300}, 4, {200,0}, final_boss, 25, {100,615}, origine, {700,615,347,300}, sourceRecBoss, NULL },
     
         // initialiser une BallDemolition n'est pas intuitif, il y a 2 point important dont l'un est calcular en fonction de l'autre ( zoneaffichage.x et .y 
         // sont calculer à partir de positionIni) pour un bonne initialisation il faut faire le premier calcul soit même (voir le update dans piege.c)
-    /*9*/ {BallDemolition, false, false, {755,(615 + (0 * FLOOR_HEIGHT)),171,300},{755,(615 + (0 * FLOOR_HEIGHT)),171,300}, 4, {2.5f,0}, hache, 43, {350.0f, 0.0f}, {755 + 50, (615 + (0 * FLOOR_HEIGHT))}, {755,(615 + (0 * FLOOR_HEIGHT)),171,300}, sourceRecHache, NULL },
+    /*9*/ {BallDemolition, false, false, {755,(615 + (0 * FLOOR_HEIGHT)),171,300},{755,(615 + (0 * FLOOR_HEIGHT)),171,300}, 4, {2.5f,0}, hache, 26, {350.0f, 0.0f}, {755 + 50, (615 + (0 * FLOOR_HEIGHT))}, {755,(615 + (0 * FLOOR_HEIGHT)),171,300}, sourceRecHache, NULL },
     
         //ATTENTION à créer le envItem associer
-    /*10*/ {LiquideTueur, false, false,{330+225,(615 + (5 * FLOOR_HEIGHT))-580,300,218},{330+225,(615 + (5 * FLOOR_HEIGHT))-580,300,218}, 2, {ParticulePositionHaut, WATER}, tuyau , 44, {0,0}, origine, {330+225,(615 + (5 * FLOOR_HEIGHT))-580,300,218},sourceRecTuyau, NULL }
+    /*10*/ {LiquideTueur, false, false,{330+225,(615 + (5 * FLOOR_HEIGHT))-500,300,218},{330+225,(615 + (5 * FLOOR_HEIGHT))-500,300,218}, 2, {ParticulePositionHaut, WATER}, tuyau , 27, {0,0}, origine, {330+225,(615 + (5 * FLOOR_HEIGHT))-282,300,218},sourceRecTuyau, NULL }
     };
 
     int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
@@ -230,13 +235,25 @@ int carte_horreur(int nbJoueur){
     for(int i = 0; i < 8; i++){
         envItems[idex++] = (EnvItem){{ 0, 615 + (i * FLOOR_HEIGHT), 1800, 20 }, 1, BLANK};
     }
+    
     //Plateforme devant les 3 portes de chaque étage
-    for(int i = 0; i < 8; i++) {
+    
+    /*for(int i = 0; i < 8; i++) {
         float floorY = 615 + (i * FLOOR_HEIGHT);
         envItems[idex++] = (EnvItem){{ 330, floorY - 280, 200, 47 }, 1, BLANK}; // Porte 1
         envItems[idex++] = (EnvItem){{ 755, floorY - 280, 200, 47 }, 1, BLANK}; // Porte 2
         envItems[idex++] = (EnvItem){{ 1300, floorY - 280, 200, 47 }, 1, BLANK}; // Porte 3
-    }
+    }*/
+
+    envItems[idex++] = (EnvItem){{ 330, 615 + (6 * FLOOR_HEIGHT) - 250, 200, 47 }, 1, BLANK}; // Porte 1 Etage 1
+    envItems[idex++] = (EnvItem){{ 755, 615 + (6 * FLOOR_HEIGHT)-250, 200, 47 }, 1, BLANK}; // Porte 2 Etage 1
+    envItems[idex++] = (EnvItem){{ 1300, 615 + (6 * FLOOR_HEIGHT)-250, 200, 47 }, 1, BLANK}; // Porte 3 Etage 1
+
+    envItems[idex++] = (EnvItem){{ 755, 615 + (4 * FLOOR_HEIGHT) - 250, 200, 47 }, 1, BLANK}; // Porte 2 Etage 3
+    
+    envItems[idex++] = (EnvItem){{ 330, 615 , 200, 47 }, 1, BLANK}; // Porte 1 Etage 7
+    envItems[idex++] = (EnvItem){{ 755, 615 - 250, 200, 47 }, 1, BLANK}; // Porte 2 Etage 7
+    envItems[idex++] = (EnvItem){{ 1300, 615 , 200, 47 }, 1, BLANK}; // Porte 3 Etage 7
 
     envItems[idex++] = (EnvItem){envPieges[0].rectColition, envPieges[0].blocking, GRAY};
     envItems[idex++] = (EnvItem){envPieges[1].rectColition, envPieges[1].blocking, GRAY};
@@ -304,13 +321,11 @@ int carte_horreur(int nbJoueur){
             UpdatePoursuivant(player, &(envPieges[8]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
             
             UpdateBallDemolition(player, &(envPieges[9]), envItems, IsKeyPressed(KEY_I), nbJoueur);
-		    UpdateLiquideTueur(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_G));
+		    UpdateLiquideTueur(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_G), nbJoueur);
 
-            //On verifie si le joueur a traverser l'etage
-            if (player.position.x > 1570 && currentFloor == reachedfloormax && !finishFloor){
-                finishFloor = true; 
-            }
 
+
+        
             //Pour changer d'étages
             // Escaliers de gauche pour monter (KEY_UP)
             if (player.position.x > 1570 && currentFloor < 7) {
@@ -324,26 +339,23 @@ int carte_horreur(int nbJoueur){
                 }
             }
             // Escaliers de droite pour descendre (KEY_DOWN)
-            if (player.position.x < 200 && currentFloor > 0) {
+            if (player.position.x < 200 && currentFloor >= 0) {
+                finishFloor = (currentFloor==reachedfloormax);
                 if (currentFloor>0 && (IsKeyPressed(KEY_DOWN))){
                     currentFloor--;
                     player.position.y += FLOOR_HEIGHT;
-                    finishFloor = (currentFloor==reachedfloormax);
                 }
             }
 
             // Vérification victoire after floor 7
-            if (currentFloor == 7 && player.position.x > 1570 && finishFloor && IsKeyPressed(KEY_UP)){
-                victoryHorror = true;
+            if (currentFloor == 8 && player.position.x > 1570){
+                if ((finishFloor || currentFloor==reachedfloormax) && (IsKeyPressed(KEY_UP))){
+                    victoryHorror = true;
+                }
             }
             
+            
         }
-
-        camera.zoom += ((float)GetMouseWheelMove()*0.05f);
-
-        if (camera.zoom > 3.0f) camera.zoom = 3.0f;
-        else if (camera.zoom < 0.25f) camera.zoom = 0.25f;
-
 
         if (IsKeyPressed(KEY_Z))
         {
@@ -461,6 +473,7 @@ int carte_horreur(int nbJoueur){
             ClearBackground(BLACK);
 
             BeginMode2D(camera);
+
                 //DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, BLANK);
                 
                 //draw les collisions
@@ -472,12 +485,14 @@ int carte_horreur(int nbJoueur){
                 
                 DrawTexturePro(backG, sourceRecbackG, destRecbackG, originback, 0, WHITE);
 
-                //Etage 1
-                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage1btnBounds.x, Etage1btnBounds.y }, WHITE);
-                //Etage 2
-                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage2btnBounds.x, Etage2btnBounds.y }, WHITE);
-                //Etage 3
-                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage3btnBounds.x, Etage3btnBounds.y }, WHITE);
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage1P1btnBounds.x, Etage1P1btnBounds.y }, WHITE); //Etage 1 Porte 1
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage1P2btnBounds.x, Etage1P2btnBounds.y }, WHITE); //Etage 1 Porte 1
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage1P3btnBounds.x, Etage1P3btnBounds.y }, WHITE); //Etage 1 Porte 1
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage3P2btnBounds.x, Etage3P2btnBounds.y }, WHITE); //Etage 3 Porte 2
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage7P1btnBounds.x, Etage7P1btnBounds.y }, WHITE); //Etage 7 Porte 1
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage7P2btnBounds.x, Etage7P2btnBounds.y }, WHITE); //Etage 7 Porte 2
+                DrawTextureRec(etage, sourceRecEtage, (Vector2){ Etage7P3btnBounds.x, Etage7P3btnBounds.y }, WHITE); //Etage 7 Porte 3
+                
 
                 /*//draw les escaliers
                 DrawRectangle(0, player.position.y - 80 , 200, 100, Fade(GREEN, 0.3f)); // Zone descente (Gauche)

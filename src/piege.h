@@ -41,7 +41,7 @@ struct Piege {
     Vector2 speed ; // vitesse du piege {(0,0} si immobile ou s'il ne fait que tomber)
     Texture2D texture ; // la texture en question
     int positionItem ; //position dans envItems
-    Vector2 cheminLineaire ; //pour enregistrer un chemin linéaire {variationxmax,variationymax}
+    Vector2 cheminLineaire ; //pour enregistrer un chemin linéaire {variationxmax,variationymax} (pour les aller -retour avec x)
     Vector2 positionIni ;
     Rectangle rectColition ;
     Rectangle sourcePiege ;
@@ -56,7 +56,7 @@ void UpdatePoursuivant(Player pl, struct Piege *p, EnvItem item[], int gravite, 
 
 void UpdateBallDemolition(Player pl, struct Piege *p, EnvItem item[], bool touchePresse, int nbJoueur);
 
-void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePresse);
+void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePresse, int nb_Joueur);
 
 #endif
 
