@@ -43,7 +43,7 @@ int carte_squidGame(int nbJoueur){
     Texture2D Perso = LoadTexture("image/SquidGameImages/squigameperso.png");
     Texture2D PersoDOWN = LoadTexture("image/SquidGameImages/squigameperso.png"); // quand il regarde en bas
     Texture2D PersoUP = LoadTexture("image/SquidGameImages/squidsaute.png"); 
-    Texture2D PersoDeath = LoadTexture("image/SquidGameImages/squidmortSquid.png.webp"); // mortSquid 
+    Texture2D PersoDeath = LoadTexture("image/SquidGameImages/squidmort.png"); // mortSquid 
     Texture2D PersoTaunt = LoadTexture("image/SquidGameImages/squigameperso.png"); // la provocation quand mon perso gagne 
     Texture2D PersoDos = LoadTexture("image/SquidGameImages/persodos.png");// Perso Dos
 
@@ -59,13 +59,22 @@ int carte_squidGame(int nbJoueur){
     Rectangle sourceRecPique2 = {0.0f, 0.0f, 75.0f, pique2.height};
 
 
-    Texture2D platformetombante = LoadTexture("image/piege/rouuggeeeeeeeplatf.png"); // ca ne marche pas à revoir 
+    Texture2D platformetombante = LoadTexture("image/piege/rougeplatf.png"); 
     Rectangle sourceRecPlat = {0.0f, 0.0f, platformetombante.width, platformetombante.height};
 
-    //Texture2D tuyau = LoadTexture("image/piege/tuyausquid.png");
-    //Rectangle sourceRecTuyau = {0.0f, 0.0f,tuyau.width, tuyau.height};
+    Texture2D poursuivant = LoadTexture("image/SquidGameImages/suivantsquid.png"); 
+    Rectangle sourceRecpoursuivant = {0.0f, 0.0f, poursuivant.width, poursuivant.height};
+
+    Texture2D poursuivant2 = LoadTexture("image/SquidGameImages/suivantvert.png"); 
+    Rectangle sourceRecpoursuivant2 = {0.0f, 0.0f, poursuivant2.width, poursuivant2.height};
+
+    Texture2D poursuivant3 = LoadTexture("image/SquidGameImages/suivantjaune.png"); 
+    Rectangle sourceRecpoursuivant3 = {0.0f, 0.0f, poursuivant3.width, poursuivant3.height};
 
     
+   
+    Texture2D BallDemilitionTexture = LoadTexture("./image/piege/BallDemolition.png");
+    Rectangle sourceBallDemilition = {0.0f, 0.0f, BallDemilitionTexture.width, BallDemilitionTexture.height};    
 
     //Game boutons 
     Texture2D Bouton_PauseSG = LoadTexture("image/SquidGameImages/pause_squid.png");
@@ -112,49 +121,30 @@ int carte_squidGame(int nbJoueur){
     player.cameraPlayerACT = destRecPlayer;
     player.cameraPlayerUP = destRecPlayer;
 
-// Tableau des pieges 
+    // Tableau des pieges 
 
     struct Piege envPieges[] = {
-       /*0*/{Pique, false, false, {2000,492,240,34},{2000,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2000,492,140,34}, sourceRecPique, NULL },
+       /*0*/{Pique, false, false, {2000,492,240,34},{2000,492,140,34}, 2, {0,0}, pique, 42, {0,0}, origine, {2000,492,140,34}, sourceRecPique, NULL },
       /*1*/ {Pique, false, false, {2147,492,240,34},{2147,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2147,492,140,34}, sourceRecPique, NULL },
-      /*2*/ {Pique, false, false, {2295,492,240,34},{2295,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2295,492,140,34}, sourceRecPique, NULL },
-      /*3*/ {Pique, false, false, {2442,492,240,34},{2442,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2442,492,140,34}, sourceRecPique, NULL },
-      /*4*/ {Pique, false, false, {2589,492,240,34},{2589,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2589,492,140,34}, sourceRecPique, NULL },
-      /*5*/ {Pique, false, false, {2736,492,240,34},{2736,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2736,492,140,34}, sourceRecPique, NULL },
-      ///*6*/ {PlateformeTomb, false, false, {100,300,128,128},{100,300,128,128}, 3, {0,0}, platformetombante, 49, {0,0}, origine, {100,300,128,128}, sourceRecPlat, NULL },
-      /*7*/ {Pique, false, false, {2878,492,240,34},{2878,492,140,34}, 2, {0,0}, pique, 43, {0,0}, origine, {2878,492,140,34}, sourceRecPique, NULL },
-      /*8*/ {Pique, false, false, {7790,400,70,34},{7790,400,70,34}, 2, {0,0}, pique2, 43, {0,0}, origine, {7790,400,70,34}, sourceRecPique2, NULL }
-      ///*9*/ {LiquideTueur, false, false,{4300,234,100,100},{4300,234,100,100}, 2, {ParticulePositionHaut, WATER}, tuyau , 52, {0,0}, origine, {4300,334,100,127},sourceRecTuyau, NULL }
-    
+      /*2*/ {Pique, false, false, {2295,492,240,34},{2295,492,140,34}, 2, {0,0}, pique, 44, {0,0}, origine, {2295,492,140,34}, sourceRecPique, NULL },
+      /*3*/ {Pique, false, false, {2442,492,240,34},{2442,492,140,34}, 2, {0,0}, pique, 45, {0,0}, origine, {2442,492,140,34}, sourceRecPique, NULL },
+      /*4*/ {Pique, false, false, {2589,492,240,34},{2589,492,140,34}, 2, {0,0}, pique, 46, {0,0}, origine, {2589,492,140,34}, sourceRecPique, NULL },
+      /*5*/ {Pique, false, false, {2736,492,240,34},{2736,492,140,34}, 2, {0,0}, pique, 47, {0,0}, origine, {2736,492,140,34}, sourceRecPique, NULL },
+      /*6*/ {PlateformeTomb, false, false, {100,350,127,20},{100,350,127,20}, 3, {0,0}, platformetombante, 48, {0,0}, origine, {100,350,127,20}, sourceRecPlat, NULL },
+      /*7*/ {Pique, false, false, {2878,492,240,34},{2878,492,140,34}, 2, {0,0}, pique, 49, {0,0}, origine, {2878,492,140,34}, sourceRecPique, NULL },
+      /*8*/ {BallDemolition, false, false, {1530,-60,85,85},{1580,-60,85,85}, 4, {2.5f,0}, BallDemilitionTexture, 50, {300.0f, 0.0f}, {1270, 0}, {1535,-55,75,75}, sourceBallDemilition, NULL }, 
+      /*9*/ {Poursuivant, false, false, {3900,504,100,100},{3900,504,100,100}, 4, {200,0}, poursuivant, 51, {250,504}, origine, {3910,504,85,85}, sourceRecpoursuivant, NULL },
+      /*10*/ {PlateformeTomb, false, false, {7800,350,127,20},{7800,350,127,20}, 3, {0,0}, platformetombante, 52, {0,0}, origine, {7800,350,127,20}, sourceRecPlat, NULL },
+      /*11*/ {Pique, false, false, {7700,492,290,34},{7700,492,290,34}, 2, {0,0}, pique, 53, {0,0}, origine, {7700,492,290,34}, sourceRecPique, NULL },
+      /*12*/ {Pique, false, false, {100,492,240,34},{100,492,140,34}, 2, {0,0}, pique, 54, {0,0}, origine, {100,492,140,34}, sourceRecPique, NULL },
+      /*13*/ {Poursuivant, false, false, {6990,504,100,100},{6990,504,100,100}, 4, {100,0}, poursuivant2, 55, {220,504}, origine, {7000,504,85,85}, sourceRecpoursuivant2, NULL },
+      /*14*/ {Poursuivant, false, false, {1340,504,100,100},{1340,504,100,100}, 4, {200,0}, poursuivant3, 56, {250,504}, origine, {1350,504,85,85}, sourceRecpoursuivant3, NULL }
+      
       
     };
-
+    
     int envPiegesLength = sizeof(envPieges)/sizeof(envPieges[0]);
 
-
-
-    /*init des liquide tueur
-	for(int indice = 0; indice < envPiegesLength; indice++){
-		if(envPieges[indice].idpiege == LiquideTueur){
-			CircularBuffer *lb = (CircularBuffer*)malloc(sizeof(CircularBuffer));
-			if (!lb) {
-    			printf("ERREUR allocation CircularBuffer\n");
-    			return -1;
-			}
-			int possition = envPieges[indice].speed.x; // je reutilse la speed dans Piege pour eviter de rajouter des atribue dans la struct
-			int type = envPieges[indice].speed.y;	// pareille mais avec le type de particule
-			Rectangle r = envPieges[indice].rectColition;
-			//crée la zonne ou l'eau tombe et crée la colision a cette endroit
-			if(!init_particule(type, r.x, r.y, r.width, r.height, lb, possition)){ // initialise les particule
-    			printf("ERREUR init_particule\n");
-    			free(lb);
-    			return -1;
-			}
-			envPieges[indice].liquideBuffer = lb; // buffer des particule
-		}
-	}
-
-*/
 
     //positionnement des colisions pour le back ground 
     EnvItem envItems[] = { // vert, rouge, gold, bleu 
@@ -194,7 +184,6 @@ int carte_squidGame(int nbJoueur){
         {{ 5770, 500, 80, 20 }, 1, DARKGREEN},   
     
         {{ -100, 450, 127, 20 }, 1, DARKGREEN},  // marche 1 // 1er vert 
-        {{ 100, 350, 127, 20 }, 1, RED},   // marche 2       // 1er rouge 
         {{ 1450, 250, 100, 20 }, 1, RED},  //  2ème Rouge 
         {{ 2700, 300, 200, 20 }, 1, GOLD},  // 3ème gold 
 
@@ -207,9 +196,9 @@ int carte_squidGame(int nbJoueur){
         {{ 7000, 0, 100, 400}, 1, RED},   //8800
         {{ 7300, 410, 100, 100}, 1, GOLD},   //9100
 
-        {{ 7600, 400, 120, 30 }, 1, BLUE},   // marche 1 // 9400
+        {{ 7650, 400, 120, 30 }, 1, BLUE},   // marche 1 // 9400
         {{ 7800, 400, 120, 30 }, 1, BLANK},   // marche 2 //9600 // darkgreen
-        {{ 8000, 400, 120, 30 }, 1, RED},   // marche 3     //9800 
+        {{ 8000, 400, 120, 30 }, 1, GOLD},   // marche 3     //9800 
         
         {{ 8643, 480, 120, 30 }, 1, BLANK}, 
         {{ 8733, 425, 120, 90 }, 1, BLANK}, 
@@ -225,10 +214,16 @@ int carte_squidGame(int nbJoueur){
         {envPieges[3].rectColition, envPieges[3].blocking, BLANK},
         {envPieges[4].rectColition, envPieges[4].blocking, BLANK},
         {envPieges[5].rectColition, envPieges[5].blocking, BLANK},
-        //{envPieges[6].rectColition, envPieges[6].blocking, BLANK},
+        {envPieges[6].rectColition, envPieges[6].blocking, BLANK},
         {envPieges[7].rectColition, envPieges[7].blocking, BLANK},
-        {envPieges[8].rectColition, envPieges[8].blocking, BLANK}
-        //{envPieges[9].rectColition, envPieges[9].blocking, BLANK}
+        {envPieges[8].rectColition, envPieges[8].blocking, BLANK},
+        {envPieges[9].rectColition, envPieges[9].blocking, BLANK},
+        {envPieges[10].rectColition, envPieges[10].blocking, BLANK},
+        {envPieges[11].rectColition, envPieges[11].blocking, BLANK},
+        {envPieges[12].rectColition, envPieges[12].blocking, BLANK}, 
+        {envPieges[13].rectColition, envPieges[13].blocking, BLANK},
+        {envPieges[14].rectColition, envPieges[14].blocking, BLANK}
+
 
     };
 
@@ -268,6 +263,14 @@ int carte_squidGame(int nbJoueur){
         PbtnAction = false;
 
         UpdatePlayerSquid(&player, envItems, envItemsLength, deltaTime);
+        UpdatePlatformeMobile(player, &(envPieges[6]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdateBallDemolition(player, &(envPieges[8]), envItems, IsKeyPressed(KEY_I), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[9]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePlatformeMobile(player, &(envPieges[10]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[13]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        UpdatePoursuivant(player, &(envPieges[14]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+        
+
 
         if (IsKeyDown(KEY_A)) sourceRecPlayer.width = (float)Perso.width;  // à droite
         else if (IsKeyDown(KEY_D)) sourceRecPlayer.width = (float)-Perso.width; //  à gauche 
@@ -476,7 +479,7 @@ int carte_squidGame(int nbJoueur){
                 DrawTextureRec(Bouton_PauseSG, PsourceRec, (Vector2){ PbtnBounds.x, PbtnBounds.y }, MAROON); // Draw button frame
             }
 
-            if (CheckCollisionRecs(player.rectP, envItems[42].rect)){
+            if (CheckCollisionRecs(player.rectP, envItems[41].rect)){
                 niveau_completerSquid = true ;
             }
         

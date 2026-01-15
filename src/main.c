@@ -945,7 +945,7 @@ int main(void)
 
                 if (map_choice == SquidGame){
                     map_choice = NONE;
-                    int page = carte_squidGame();
+                    int page = carte_squidGame(numberplayer);
                     if (page == 1){
                         StopMusicStream(map_SG_sound);
                         PlayMusicStream(menu_sound);  
