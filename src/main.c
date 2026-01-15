@@ -8,7 +8,7 @@
 //------------------------------------------------------------------------------------------
 // Types and Structures Definition
 //------------------------------------------------------------------------------------------
-typedef enum GameScreen { LOGO = 0, REGLES, TITLE, PLAYER, MAP_CHOICE, STORY, COUNTDOWN, GAMEPLAY, ENDING } GameScreen;
+typedef enum GameScreen { LOGO = 0, TITLE, REGLES, PLAYER, MAP_CHOICE, STORY, COUNTDOWN, GAMEPLAY, ENDING } GameScreen;
 
 typedef enum NbPlayer { ONE = 1, TWO = 2 } NbPlayer;
 
@@ -287,46 +287,11 @@ int main(void)
                 // Wait for 2 seconds (120 frames) before jumping to REGLES screen
                 if (framesCounter > 120)
                 {
-                    currentScreen = REGLES;
-                }
-            } break;
-
-            case REGLES:
-            {
-                // Check Music button state
-                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
-                {
-                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
-                        MbtnState = 2;
-                        countclick++;
-                    }
-                    else MbtnState = 1;
-
-                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
-                }
-                else MbtnState = 0;
-
-                // Calculate music button frame rectangle to draw depending on button state
-                MsourceRec.y = MbtnState*MframeHeight;
-
-                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
-                {
-                    if(countclick % 2 != 0){
-                        StopMusicStream(menu_sound);
-                    }else{
-                        PlayMusicStream(menu_sound);
-                    }
-                }
-
-                // Press enter to change to TITLE screen
-                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
-                {
-                    usleep(250000);
                     currentScreen = TITLE;
                 }
-
             } break;
-            
+
+
             case TITLE:
             {
                 framesCounter++;
@@ -376,7 +341,7 @@ int main(void)
                 {
                     if (framesCounter > 120){
                         usleep(250000);
-                        currentScreen = PLAYER;
+                        currentScreen = REGLES;
                     }
                 }
                 
@@ -392,6 +357,43 @@ int main(void)
                     }else{
                         PlayMusicStream(menu_sound);
                     }
+                }
+
+            } break;
+
+
+            case REGLES:
+            {
+                // Check Music button state
+                if (CheckCollisionPointRec(mousePoint, MbtnBounds))
+                {
+                    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+                        MbtnState = 2;
+                        countclick++;
+                    }
+                    else MbtnState = 1;
+
+                    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) MbtnAction = true;
+                }
+                else MbtnState = 0;
+
+                // Calculate music button frame rectangle to draw depending on button state
+                MsourceRec.y = MbtnState*MframeHeight;
+
+                if ((CheckCollisionPointRec(mousePoint, MbtnBounds))&&(MbtnState == 2))
+                {
+                    if(countclick % 2 != 0){
+                        StopMusicStream(menu_sound);
+                    }else{
+                        PlayMusicStream(menu_sound);
+                    }
+                }
+
+                // Press enter to change to TITLE screen
+                if (IsKeyPressed(KEY_ENTER) || IsGestureDetected(GESTURE_TAP))
+                {
+                    usleep(250000);
+                    currentScreen = PLAYER;
                 }
 
             } break;
@@ -1077,7 +1079,7 @@ int main(void)
                     DrawRectangle(0, 0, screenWidth, screenHeight, DARKBLUE);
                     DrawTextureRec(Background, BsourceRec, (Vector2){ BbtnBounds.x, BbtnBounds.y }, WHITE); // Draw background
 
-                    DrawText("Our Game Title", 250, 50, 40, PINK);
+                    DrawText("RUN YOUR STORY", 200, 50, 40, PINK);
                     DrawText("Press START Button !", 280, 120, 20, PINK);
                     //add start button
                     DrawTextureRec(start_button, SsourceRec, (Vector2){ SbtnBounds.x, SbtnBounds.y}, WHITE); // Draw button frame
