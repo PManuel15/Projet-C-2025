@@ -242,7 +242,7 @@ int main(void)
 
     Vector2 mousePoint = { 0.0f, 0.0f }; // IMPORTANT POUR NOUS GUIDER
 
-    GameScreen currentScreen = TITLE;
+    GameScreen currentScreen = LOGO;
 
     NbPlayer numberplayer;
 

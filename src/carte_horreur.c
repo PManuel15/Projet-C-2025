@@ -68,7 +68,7 @@ int carte_horreur(int nbJoueur){
     Texture2D PersoDeath = LoadTexture("image/map_horror/vampire_dead.png");
 
     Texture2D PersoDOWN = LoadTexture("image/map_horror/vampire_down.png");
-    Texture2D PersoUP = LoadTexture("image/map_horror/vampire_up.png");
+    Texture2D PersoUP = LoadTexture("image/map_horror/Vampire_up.png");
     Texture2D PersoTaunt = LoadTexture("image/map_horror/vampire_taunt.png");
 
     Texture2D backG = LoadTexture("./image/map_horror/map_horreur_floor_clear.png"); // 1 cube de 32 pixel <=> 64 pixel
@@ -315,13 +315,13 @@ int carte_horreur(int nbJoueur){
         if (!pauseHorror && !mortHorror){
             UpdatePlayerHorror(&player, envItems, envItemsLength, deltaTime);
             
-            UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-            UpdatePoursuivant(player, &(envPieges[3]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-            UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
-            UpdatePoursuivant(player, &(envPieges[8]), envItems, G, deltaTime, IsKeyPressed(KEY_Y), nbJoueur);
+            UpdatePoursuivant(player, &(envPieges[2]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+            UpdatePoursuivant(player, &(envPieges[3]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+            UpdatePoursuivant(player, &(envPieges[7]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
+            UpdatePoursuivant(player, &(envPieges[8]), envItems, G, deltaTime, IsKeyPressed(KEY_I), nbJoueur);
             
             UpdateBallDemolition(player, &(envPieges[9]), envItems, IsKeyPressed(KEY_I), nbJoueur);
-		    UpdateLiquideTueur(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_G), nbJoueur);
+		    UpdateLiquideTueur(player, &(envPieges[10]), envItems, IsKeyPressed(KEY_I), nbJoueur);
 
 
 
@@ -387,7 +387,7 @@ int carte_horreur(int nbJoueur){
                 pauseHorror = ! pauseHorror;
                 mortHorror = false;
                 findujeu = true;
-                ending = true;
+                gotomenu = true;
             }
         }
 

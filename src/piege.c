@@ -228,7 +228,7 @@ void UpdateLiquideTueur(Player pl,struct Piege *p, EnvItem item[], bool touchePr
 
 
     // régénération au clavier
-    if (IsKeyPressed(KEY_R) && p->termine ) {
+    if (IsKeyPressed(KEY_J) && p->termine ) {
         p->actif = false ;
         p->termine = false ;
         Rectangle r = {1000, 1000, p->rectColition.width,p->rectColition.height};
